@@ -26,7 +26,7 @@ const FOOTER = `<footer class="ft">
         <span class="ft-status"><i></i>Launch Copy is live · Robinhood Chain</span>
       </div>
       <div class="ft-cols">
-        <div><h5>Product</h5><a href="create">Launch Copy</a><a href="gallery">Gallery</a><a href="app#studio">Studio</a><a href="app#pay">Pricing</a><a href="app#token">$OUTPIX</a></div>
+        <div><h5>Product</h5><a href="create">Launch Copy</a><a href="gallery">Gallery</a><a href="app#studio">Studio</a><a href="app#pay">Pricing</a><a href="launch">$OUTPIX</a></div>
         <div><h5>Community</h5><a href="https://x.com/getoutpix" target="_blank" rel="noopener">X / Twitter</a><a href="https://github.com/getoutpix-alt/outpix" target="_blank" rel="noopener">GitHub</a><a href="#" class="soon" data-buy>Buy on Pons</a></div>
         <div><h5>Resources</h5><a href="docs#roadmap">Roadmap</a><a href="docs">Docs</a><a href="docs#brand">Brand kit</a></div>
       </div>

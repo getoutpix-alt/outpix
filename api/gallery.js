@@ -1,4 +1,8 @@
+import crypto from 'node:crypto'
 import { userFrom, hasRedis, redis, parse } from './_lib.js'
+
+const cidOf = u => crypto.createHash('sha256').update('opx:' + u).digest('hex').slice(0, 10)
+const short = w => w ? w.slice(0, 6) + '\u2026' + w.slice(-4) : ''
 
 // GET: public gallery + launch counter. POST {id}: share one of your own results.
 // DELETE ?id=...: remove an entry (needs OUTPIX_ADMIN_TOKEN in the x-admin header).
@@ -13,6 +17,18 @@ export default async function handler(req, res) {
     try {
       const [list, n] = await redis([['LRANGE', 'opx:gallery', 0, 199], ['GET', 'opx:stats:launches']])
       let items = (list || []).map(parse).filter(Boolean)
+      // older entries have no creator yet: look it up from the saved launch
+      const missing = items.filter(i => !i.by)
+      if (missing.length) {
+        const owners = await redis(missing.map(i => ['GET', `opx:item:${i.id}`]))
+        const users = owners.map(o => (parse(o) || {}).user || '')
+        const wallets = await redis(users.map(u => ['GET', `opx:wallet:${u || '-'}`]))
+        missing.forEach((it, k) => { if (users[k]) { it.by = cidOf(users[k]); it.byn = short(wallets[k]) || 'creator-' + it.by.slice(0, 4) } })
+      }
+      if (req.query.id) {
+        const one = items.find(i => i.id === String(req.query.id))
+        return one ? res.status(200).json({ item: one }) : res.status(404).json({ error: 'Not found.' })
+      }
       if (items.length) {
         const [likes] = await redis([['HMGET', 'opx:likes', ...items.map(i => i.id)]])
         items.forEach((it, i) => { it.likes = Number((likes || [])[i]) || 0 })
@@ -21,6 +37,12 @@ export default async function handler(req, res) {
         const now = Date.now(), score = it => (it.likes + 1) / Math.pow((now - it.t) / 36e5 + 2, 1.3)
         items.sort((a, b) => score(b) - score(a))
       } else if (req.query.sort === 'top') items.sort((a, b) => b.likes - a.likes || b.t - a.t)
+      if (req.query.creator) {
+        const c = String(req.query.creator).replace(/[^a-f0-9]/g, '').slice(0, 10)
+        const mine = items.filter(i => i.by === c)
+        const creator = mine.length ? { id: c, name: mine[0].byn, count: mine.length, likes: mine.reduce((a, i) => a + (i.likes || 0), 0) } : null
+        return res.status(200).json({ creator, items: mine.sort((a, b) => b.t - a.t), launches: Number(n) || 0 })
+      }
       return res.status(200).json({ items: items.slice(0, 48), launches: Number(n) || 0 })
     } catch (e) { console.error('gallery', e.message); return res.status(200).json({ items: [], launches: 0 }) }
   }
@@ -69,7 +91,9 @@ export default async function handler(req, res) {
     if (n > SHARE_LIMIT) { await redis([['SREM', 'opx:gallery:ids', id], ['DECR', k]]); return res.status(429).json({ error: `You can share ${SHARE_LIMIT} launches per day.` }) }
     const c = it.copy || {}, ni = Math.max(0, Math.min(2, Number(body.name) || 0)), nm = (c.names && (c.names[ni] || c.names[0])) || {}
     const paths = body.pick === 1 && Array.isArray(c.logo_alt_paths) && c.logo_alt_paths.length ? c.logo_alt_paths : (c.logo_paths || [])
-    const entry = { id, t: Date.now(), name: String(nm.name || '').slice(0, 40), ticker: String(nm.ticker || '').replace(/^\$/, '').slice(0, 8), tagline: String(c.tagline || '').slice(0, 80), logo_paths: paths, style }
+    const [wal] = await redis([['GET', `opx:wallet:${user}`]])
+    const by = cidOf(user)
+    const entry = { id, by, byn: short(wal) || 'creator-' + by.slice(0, 4), t: Date.now(), name: String(nm.name || '').slice(0, 40), ticker: String(nm.ticker || '').replace(/^\$/, '').slice(0, 8), tagline: String(c.tagline || '').slice(0, 80), logo_paths: paths, style }
     await redis([['LPUSH', 'opx:gallery', JSON.stringify(entry)], ['LTRIM', 'opx:gallery', 0, 199]])
     return res.status(200).json({ ok: true })
   } catch (e) { console.error('share', e.message); return res.status(500).json({ error: 'Could not share right now, try again.' }) }

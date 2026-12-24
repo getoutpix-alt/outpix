@@ -531,6 +531,14 @@
     if(z){PI.size=z.dataset.ps;out.querySelectorAll('[data-ps]').forEach(function(x){x.classList.toggle('on',x===z)});postDraw()}
     if(d){var cv=out.querySelector('#pcv');try{dl('outpix-'+kTick().toLowerCase()+'-post-'+PI.tpl+'-'+PSIZE[PI.size].n.replace(':','x')+'.png',await cvBlob(cv))}catch(err){toast('Could not save the image. Try another layout.')}}
   });
+  // ---------- remix from gallery ----------
+  var REMIX=null;
+  (function(){var m=location.search.match(/[?&]remix=([a-z0-9]{4,16})/i),box=document.getElementById('remix');if(!m||!box)return;
+    fetch('/api/gallery?id='+m[1],{cache:'no-cache'}).then(function(r){return r.ok?r.json():null}).then(function(d){if(!d||!d.item)return;REMIX=d.item;
+      var st=(window.outpixLogo.STYLES[REMIX.style]||{}).name||'';
+      box.innerHTML='<span class="rxart">'+window.outpixLogo.svg(REMIX.logo_paths,REMIX.style)+'</span><span class="rxt"><b>Remixing $'+esc(REMIX.ticker)+'</b><span>Your launch gets the same '+esc(st)+' look. Write your own idea below.</span></span><button class="rxx" aria-label="Stop remixing">\u00d7</button>';
+      box.hidden=false;box.querySelector('.rxx').addEventListener('click',function(){REMIX=null;box.hidden=true;history.replaceState(null,'',location.pathname)});
+    }).catch(function(){})})();
   // ---------- meme generator ----------
   var MEMES=null;
   function memeHTML(){
@@ -625,7 +633,7 @@
     var names=(c.names||[]).map(function(n,i){return '<div class="nm'+(i===namePick?' on':'')+'" data-nm="'+i+'"><b>'+esc(n.name)+'</b><span class="tk">$'+esc(String(n.ticker||'').replace(/^\$/,''))+'</span><span class="use">'+(i===namePick?'Using':'Use')+'</span><p>'+esc(n.why)+(n.mine?'<span class="mine">your pick</span>':'')+'</p></div>'}).join('');
     var namesTxt=(c.names||[]).map(function(n){return n.name+' ($'+String(n.ticker||'').replace(/^\$/,'')+')'}).join('\n');
     var thread=(c.thread||[]).map(function(t,i){store['t'+i]=t;return '<div class="tw"><i>'+(i+1)+'/'+(c.thread.length)+'</i><span>'+esc(t)+'</span><button class="cpy" data-c="t'+i+'">Copy</button></div>'}).join('');
-    if(id!==currentRenderId){VID.head='';MEMES=null;if(!c._st){var ks=Object.keys(LOGO_STYLES);c._st=ks[Math.floor(Math.random()*ks.length)]}lastStyle=c._st;currentRenderId=id;logoPick=0;aiLogo=null;stickerImgs=null;bgColor='';kitData=c;setTimeout(function(){loadAiLogo(c,id)},0)}
+    if(id!==currentRenderId){VID.head='';MEMES=null;if(!c._st&&REMIX&&REMIX.style)c._st=REMIX.style;if(!c._st){var ks=Object.keys(LOGO_STYLES);c._st=ks[Math.floor(Math.random()*ks.length)]}lastStyle=c._st;currentRenderId=id;logoPick=0;aiLogo=null;stickerImgs=null;bgColor='';kitData=c;setTimeout(function(){loadAiLogo(c,id)},0)}
     kitData=c;lastPaths=pathsFor(c,logoPick===1?1:0);lastSVG=lastPaths.length?logoSVG(lastPaths,lastStyle,bgColor):'';
     var tk=curName(c).ticker?String(curName(c).ticker).replace(/^\$/,'').toLowerCase():'logo';lastName='outpix-'+tk;
     var logo=lastSVG?'<div class="ob lg"><div class="oh"><span class="lbl">Logo</span><span class="dls">'+(currentId?'<button class="cpy shr" data-share>'+(sharedIds[currentId]?'Shared \u2713':'Share to gallery')+'</button>':'')+'<button class="cpy" data-dl="png">PNG</button><button class="cpy" data-dl="svg">SVG</button></span></div><div class="lgart">'+logoArt()+'</div>'+lopts(c)+'<div class="chips lst lstyles"'+(useMine&&customLogo||showingAi()?' hidden':'')+'>'+Object.keys(LOGO_STYLES).map(function(k){return '<span class="chip'+(k===lastStyle?' on':'')+'" data-st="'+k+'">'+LOGO_STYLES[k].name+'</span>'}).join('')+'</div>'+bgRow()+'</div>':'';

@@ -3,12 +3,17 @@
 // and redeploy: every "Buy $OUTPIX" / "Buy on Pons" button and contract field switches on by itself.
 window.OUTPIX_LAUNCH = {
   ca: '',   // contract address, e.g. 0x1234...abcd
-  pons: ''  // full link to the $OUTPIX page on Pons
+  pons: '', // full link to the $OUTPIX page on Pons
+  at: ''    // optional launch time for the countdown on /launch, e.g. '2026-12-30T14:00:00Z'
 };
 
 (function () {
   var L = window.OUTPIX_LAUNCH || {};
-  if (!/^0x[0-9a-fA-F]{40}$/.test(L.ca || '')) return; // not launched yet: buttons keep showing "Coming soon"
+  if (!/^0x[0-9a-fA-F]{40}$/.test(L.ca || '')) {
+    // not launched yet: the header "Buy $OUTPIX" button opens the launch page
+    document.querySelectorAll('.tbuy').forEach(function (a) { a.classList.remove('soon'); a.href = 'launch' });
+    return
+  }
   var url = /^https:\/\//.test(L.pons || '') ? L.pons : 'https://robinhoodchain.blockscout.com/token/' + L.ca;
   document.documentElement.classList.add('launched');
   document.querySelectorAll('.tbuy,[data-buy]').forEach(function (a) {

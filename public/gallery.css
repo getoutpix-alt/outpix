@@ -54,3 +54,10 @@
 @media(max-width:600px){.gtc{flex-basis:140px}.gtimg{width:140px;height:140px}.gth{padding:0 18px}.gtrack{padding:18px 18px 4px;scroll-padding:0 18px}.gtsub{display:none}.gth b{margin-right:auto}}
 .gitem:target{border-color:rgba(93,255,154,.6);box-shadow:0 0 0 3px rgba(93,255,154,.15)}
 .gtc{width:168px;min-width:0}.gtn{overflow:hidden}.gtn b{min-width:0;flex:1}@media(max-width:600px){.gtc{width:140px}}
+.gtabs[hidden]{display:none}
+.gby{display:block;margin:2px 0 8px;font-family:var(--mono);font-size:11px;color:#d6d6dc;text-decoration:none;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gby:hover{color:#fff;text-decoration:underline}
+.gremix{position:absolute;right:12px;top:-44px;padding:6px 12px;border-radius:99px;background:rgba(10,10,12,.78);border:1px solid rgba(255,255,255,.18);color:#fff;font-family:var(--mono);font-size:11.5px;text-decoration:none;opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s;backdrop-filter:blur(6px)}
+.gitem:hover .gremix,.gitem:focus-within .gremix{opacity:1;transform:none}
+@media(hover:none){.gremix{opacity:1;transform:none}}
+.gpage .sub a{color:#fff}
