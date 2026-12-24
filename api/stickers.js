@@ -1,4 +1,4 @@
-import { userFrom, takeLimit, clientIp, fal, isFalUrl } from './_lib.js'
+import { userFrom, charge, clientIp, fal, isFalUrl } from './_lib.js'
 
 // Telegram sticker pack: the user's mascot in six poses (fal FLUX.2 edit), then background removed (BiRefNet).
 const POSES = [
@@ -18,8 +18,8 @@ export default async function handler(req, res) {
   const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {})
   const src = String(body.mascot_url || '')
   if (!isFalUrl(src)) return res.status(400).json({ error: 'Generate your mascot first, then make stickers.' })
-  const lim = await takeLimit('stk', user, clientIp(req), { user: Number(process.env.OUTPIX_STICKER_LIMIT) || 2, ip: 5, global: Number(process.env.OUTPIX_STICKER_DAILY_CAP) || 40, cooldown: 30 })
-  if (!lim.ok) return res.status(429).json({ error: lim.error })
+  const lim = await charge('stk', user, clientIp(req), { user: Number(process.env.OUTPIX_FREE_STICKERS) || 1, ip: 5, global: Number(process.env.OUTPIX_STICKER_DAILY_CAP) || 40, cooldown: 30 })
+  if (!lim.ok) return res.status(lim.status).json({ error: lim.error, code: lim.code })
   try {
     const out = await Promise.all(POSES.map(async ([label, pose]) => {
       const e = await fal('fal-ai/flux-2/edit', { prompt: `The same character as in the reference image, ${pose}. Full body, centered, cute sticker style with a thick white outline, flat plain white background, no text, no letters.`, image_urls: [src], image_size: { width: 768, height: 768 }, num_images: 1, output_format: 'png', enable_safety_checker: true })

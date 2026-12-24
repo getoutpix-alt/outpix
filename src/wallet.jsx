@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import { PrivyProvider, usePrivy, useWallets } from '@privy-io/react-auth'
-import { defineChain } from 'viem'
+import { defineChain, toHex } from 'viem'
 
 export const robinhood = defineChain({
   id: 4663,
@@ -31,6 +31,14 @@ function Button() {
     document.addEventListener('click', f); return () => document.removeEventListener('click', f)
   }, [])
   useEffect(() => { window.outpixAuth = { ready, authenticated, login, getToken: getAccessToken }; document.dispatchEvent(new CustomEvent('outpix:auth', { detail: { ready, authenticated } })) }, [ready, authenticated, login, getAccessToken])
+  useEffect(() => {
+    const w = wallets.find(x => x.address?.toLowerCase() === addr?.toLowerCase()) || wallets[0]
+    window.outpixWalletApi = authenticated && w ? {
+      address: w.address,
+      async sign(msg) { const p = await w.getEthereumProvider(); return p.request({ method: 'personal_sign', params: [toHex(msg), w.address] }) },
+      async send(tx) { try { await w.switchChain(4663) } catch {} const p = await w.getEthereumProvider(); return p.request({ method: 'eth_sendTransaction', params: [{ from: w.address, ...tx }] }) }
+    } : null
+  }, [authenticated, wallets, addr])
   useEffect(() => { window.outpixWallet = authenticated ? addr : null; document.dispatchEvent(new CustomEvent('outpix:wallet', { detail: window.outpixWallet })) }, [authenticated, addr])
 
   if (!ready) return <button className="btn btn-w btn-sm wbtn" disabled>Loading…</button>

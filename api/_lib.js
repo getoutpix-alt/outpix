@@ -60,8 +60,9 @@ export async function takeLimit(kind, user, ip, lim) {
     memL.set(cd, Date.now()); nu = memIncr(ks[0], 1); ni = memIncr(ks[1], 1); ng = memIncr(ks[2], 1)
   }
   const refund = async () => { if (hasRedis) { try { await redis(ks.map(k => ['DECR', k])) } catch {} } else ks.forEach(k => memIncr(k, -1)) }
-  const over = nu > lim.user ? `Daily limit reached (${lim.user} per day during beta). Come back tomorrow.` : ni > lim.ip ? 'Daily limit reached for this network. Come back tomorrow.' : ng > lim.global ? 'At full capacity for today. Come back tomorrow.' : ''
-  if (over) { await refund(); return { ok: false, error: over } }
+  const reason = nu > lim.user ? 'user' : ni > lim.ip ? 'ip' : ng > lim.global ? 'global' : ''
+  const over = reason === 'user' ? `Free daily limit reached (${lim.user} per day).` : reason === 'ip' ? 'Free daily limit reached for this network.' : reason === 'global' ? 'Free tier is at full capacity for today.' : ''
+  if (over) { await refund(); return { ok: false, error: over, reason } }
   return { ok: true, left: lim.user - nu, refund }
 }
 
@@ -73,3 +74,74 @@ export async function fal(model, input) {
   return data
 }
 export const isFalUrl = u => { try { const h = new URL(u).hostname; return /^https:/.test(u) && (h === 'fal.media' || h.endsWith('.fal.media')) } catch { return false } }
+
+/* ---------- credits: free daily -> $OUTPIX holder daily credits -> paid USDG credits ---------- */
+export const RPC = 'https://rpc.mainnet.chain.robinhood.com'
+export const USDG = '0x5fc5360d0400a0fd4f2af552add042d716f1d168'
+export const TREASURY = (process.env.OUTPIX_TREASURY || '0x9C10b907f507cF6738d94E101A7Cd0ce46707fe0').toLowerCase()
+export const TOKEN_CA = (process.env.OUTPIX_TOKEN_CA || '').toLowerCase()
+export const COSTS = { copy: 1, mascot: 2, stk: 6 }
+export const PACKS = [{ usdg: 5, credits: 25 }, { usdg: 20, credits: 120 }, { usdg: 50, credits: 350 }]
+export const RATE = 5 // credits per USDG for amounts that don't match a pack
+// "min_tokens:daily_credits,..." e.g. 1000000:10 means holding 1M $OUTPIX gives 10 credits every day
+export const TIERS = String(process.env.OUTPIX_HOLD_TIERS || '1000000:10,5000000:30,20000000:80').split(',').map(x => x.split(':').map(Number)).filter(t => t[0] > 0 && t[1] > 0).sort((a, b) => a[0] - b[0])
+const today = () => new Date().toISOString().slice(0, 10)
+
+export async function rpc(method, params) {
+  const r = await fetch(RPC, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) })
+  const d = await r.json()
+  if (d.error) throw new Error('rpc ' + (d.error.message || ''))
+  return d.result
+}
+const pad = a => a.toLowerCase().replace(/^0x/, '').padStart(64, '0')
+const decCache = {}
+export async function decimals(token) {
+  if (decCache[token] != null) return decCache[token]
+  const r = await rpc('eth_call', [{ to: token, data: '0x313ce567' }, 'latest'])
+  return (decCache[token] = parseInt(r, 16))
+}
+export async function walletOf(user) { if (!hasRedis) return null; const [w] = await redis([['GET', `opx:wallet:${user}`]]); return w || null }
+
+// Holder info for a user: token balance (whole tokens) and daily credits from the tiers. Cached 10 minutes.
+export async function holder(user, wallet) {
+  wallet = wallet || await walletOf(user)
+  if (!TOKEN_CA || !wallet) return { enabled: !!TOKEN_CA, balance: 0, daily: 0 }
+  const ck = `opx:bal:${wallet}`
+  let [bal] = await redis([['GET', ck]])
+  if (bal == null) {
+    try {
+      const raw = await rpc('eth_call', [{ to: TOKEN_CA, data: '0x70a08231' + pad(wallet) }, 'latest'])
+      const dec = await decimals(TOKEN_CA)
+      bal = Number(BigInt(raw || '0x0') / 10n ** BigInt(dec))
+      await redis([['SET', ck, String(bal), 'EX', 600]])
+    } catch (e) { console.error('holder', e.message); bal = 0 }
+  }
+  bal = Number(bal) || 0
+  let daily = 0; for (const [min, cr] of TIERS) if (bal >= min) daily = cr
+  return { enabled: true, balance: bal, daily }
+}
+
+// Lua: take `cost` from a paid balance only if it is enough.
+const TAKE_PAID = "local v=tonumber(redis.call('GET',KEYS[1]) or '0') if v>=tonumber(ARGV[1]) then return redis.call('DECRBY',KEYS[1],ARGV[1]) else return -1 end"
+
+// Charge one generation. Tries the free daily quota, then holder credits, then paid credits.
+// Returns { ok, via, left, refund } or { ok:false, status, error, code }.
+export async function charge(kind, user, ip, lim) {
+  const free = await takeLimit(kind, user, ip, lim)
+  if (free.ok) return { ...free, via: 'free' }
+  if (!free.reason || !hasRedis) return { ok: false, status: 429, error: free.error }
+  const cost = COSTS[kind] || 1
+  try {
+    const h = await holder(user)
+    if (h.daily > 0) {
+      const k = `opx:hold:${today()}:${user}`
+      const [used] = await redis([['INCRBY', k, cost], ['EXPIRE', k, 90000]])
+      if (used <= h.daily) return { ok: true, via: 'holder', left: h.daily - used, refund: async () => { try { await redis([['DECRBY', k, cost]]) } catch {} } }
+      await redis([['DECRBY', k, cost]])
+    }
+    const pk = `opx:paid:${user}`
+    const [v] = await redis([['EVAL', TAKE_PAID, 1, pk, cost]])
+    if (v >= 0) return { ok: true, via: 'paid', left: v, refund: async () => { try { await redis([['INCRBY', pk, cost]]) } catch {} } }
+  } catch (e) { console.error('charge', e.message); return { ok: false, status: 503, error: 'Busy right now, try again in a minute.' } }
+  return { ok: false, status: 402, code: 'no_credits', error: `${free.error} Top up credits with USDG to keep going.` }
+}

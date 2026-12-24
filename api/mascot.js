@@ -1,4 +1,5 @@
 import crypto from 'node:crypto'
+import { charge } from './_lib.js'
 
 // Mascot image generation through fal.ai (FLUX.2), behind Privy login and daily limits.
 const APP_ID = process.env.VITE_PRIVY_APP_ID
@@ -92,8 +93,8 @@ export default async function handler(req, res) {
   if (prompt.length < 10) return res.status(400).json({ error: 'Write your launch first, then generate the mascot.' })
 
   const ip = String(req.headers['x-real-ip'] || (req.headers['x-forwarded-for'] || '').split(',')[0] || 'unknown').trim()
-  const lim = await take(user, ip)
-  if (!lim.ok) return res.status(429).json({ error: lim.error })
+  const lim = await charge('mascot', user, ip, { user: Number(process.env.OUTPIX_FREE_MASCOT) || 1, ip: IP_LIMIT, global: GLOBAL_CAP, cooldown: COOLDOWN })
+  if (!lim.ok) return res.status(lim.status).json({ error: lim.error, code: lim.code })
 
   try {
     const r = await fetch(`https://fal.run/${FAL_MODEL}`, {
@@ -107,7 +108,7 @@ export default async function handler(req, res) {
     if (!url || (data.has_nsfw_concepts && data.has_nsfw_concepts[0])) throw new Error('empty')
     return res.status(200).json({ url, left: lim.left })
   } catch (e) {
-    await refund(user, ip)
+    await lim.refund()
     return res.status(502).json({ error: 'Mascot generation failed. No use was counted, try again.' })
   }
 }

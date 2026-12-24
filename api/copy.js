@@ -1,4 +1,5 @@
 import crypto from 'node:crypto'
+import { charge } from './_lib.js'
 
 const APP_ID = process.env.VITE_PRIVY_APP_ID
 const KEY = process.env.ANTHROPIC_API_KEY
@@ -117,8 +118,8 @@ export default async function handler(req, res) {
   if (idea.length < 3) return res.status(400).json({ error: 'Describe your token idea first.' })
 
   const ip = String(req.headers['x-real-ip'] || (req.headers['x-forwarded-for'] || '').split(',')[0] || 'unknown').trim()
-  const lim = await take(user, ip)
-  if (!lim.ok) return res.status(429).json({ error: lim.error })
+  const lim = await charge('copy', user, ip, { user: Number(process.env.OUTPIX_FREE_COPY) || 2, ip: IP_LIMIT, global: GLOBAL_CAP, cooldown: COOLDOWN })
+  if (!lim.ok) return res.status(lim.status).json({ error: lim.error, code: lim.code })
   const left = lim.left
 
   try {
@@ -156,7 +157,7 @@ export default async function handler(req, res) {
     }
     return res.status(200).json({ copy: out, left, id })
   } catch (e) {
-    await refund(user, ip)
+    await lim.refund()
     return res.status(502).json({ error: 'Generation failed. No use was counted, try again.' })
   }
 }

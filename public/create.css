@@ -116,3 +116,20 @@
 .swc input{position:absolute;inset:-6px;width:40px;height:40px;opacity:0;cursor:pointer}
 .kshd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:18px 0 10px;flex-wrap:wrap}
 .lg .lgart img.mine{border-radius:22%}
+/* credits */
+.credits{margin-top:22px;padding:18px;border:1px solid var(--bd2);border-radius:16px;background:rgba(255,255,255,.02);transition:border-color .3s,box-shadow .3s}
+.credits.hl{border-color:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.08)}
+.crh{display:flex;flex-direction:column;gap:2px}.crh b{font-family:var(--disp);font-weight:600;font-size:16px}.crh span{color:var(--mu);font-size:13.5px}
+.crg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.crc{background:var(--s2);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.crk{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu)}
+.crv{font-size:14px;color:var(--tx)}.crv.mu{color:var(--tx2)}.crv.big{font-family:var(--disp);font-size:22px;font-weight:600}
+.crc .cpy{align-self:flex-start}
+.crt{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.crt span{font-family:var(--mono);font-size:11.5px;color:var(--tx2);border:1px solid var(--bd2);border-radius:99px;padding:4px 10px}
+.crcost{margin-top:14px;font-size:13px;color:var(--tx2)}
+.crp{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.crpk{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 14px;border-radius:12px;border:1px solid var(--bd2);background:var(--s1);color:var(--tx);cursor:pointer;font-family:var(--sans);text-align:left;transition:border-color .2s,background .2s}
+.crpk:hover{border-color:#5a5a62;background:var(--s2)}.crpk:disabled{opacity:.6;cursor:wait}
+.crpk b{font-family:var(--disp);font-weight:600;font-size:16px}.crpk span{font-family:var(--mono);font-size:12px;color:#5dff9a}
+.crfoot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;font-size:12.5px;color:var(--mu)}
+@media(max-width:640px){.crg{grid-template-columns:1fr}.crp{grid-template-columns:repeat(3,1fr)}.crpk{padding:10px}.crpk b{font-size:14px}}

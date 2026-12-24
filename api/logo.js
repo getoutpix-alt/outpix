@@ -10,7 +10,7 @@ export default async function handler(req, res) {
   const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {})
   const prompt = String(body.prompt || '').replace(/\s+/g, ' ').trim().slice(0, 500)
   if (prompt.length < 10) return res.status(400).json({ error: 'Nothing to draw yet.' })
-  const lim = await takeLimit('logo', user, clientIp(req), { user: Number(process.env.OUTPIX_LOGO_LIMIT) || 8, ip: 20, global: Number(process.env.OUTPIX_LOGO_DAILY_CAP) || 300, cooldown: 10 })
+  const lim = await takeLimit('logo', user, clientIp(req), { user: Number(process.env.OUTPIX_LOGO_LIMIT) || 60, ip: 80, global: Number(process.env.OUTPIX_LOGO_DAILY_CAP) || 300, cooldown: 10 })
   if (!lim.ok) return res.status(429).json({ error: lim.error })
   try {
     const d = await fal('fal-ai/flux-2', { prompt: `${prompt}. Crypto token logo, app icon, one bold centered symbol, clean vector style, smooth shapes, strong silhouette, subtle 3D shading, plain dark background, no text, no letters, no watermark.`, image_size: { width: 1024, height: 1024 }, num_images: 1, output_format: 'png', enable_safety_checker: true })

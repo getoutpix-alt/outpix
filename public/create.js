@@ -157,7 +157,8 @@
       var token=await A.getToken();
       var r=await fetch('/api/mascot',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({prompt:lastMascot})});
       var d=await r.json().catch(function(){return{}});
-      if(!r.ok)throw new Error(d.error||'Mascot generation failed. Try again.');
+      if(!r.ok){if(d.code==='no_credits'&&window.outpixCredits)window.outpixCredits.show();throw new Error(d.error||'Mascot generation failed. Try again.')}
+      if(window.outpixCredits)window.outpixCredits.refresh();
       lastMascotUrl=d.url;
       setTimeout(postDraw,50);
       mShow('<img src="'+esc(d.url)+'" alt="Generated mascot"><div class="mact"><button class="cpy" data-m="dl">Download PNG</button><button class="cpy" data-m="go">Regenerate</button><span class="hint">'+(typeof d.left==='number'?d.left+' left today':'')+'</span></div>');
@@ -280,9 +281,10 @@
     var A=window.outpixAuth;if(!A||!A.authenticated){A&&A.login();return}
     var old=b.textContent;b.disabled=true;b.textContent='Drawing 6 stickers\u2026';
     try{var token=await A.getToken();var r=await fetch('/api/stickers',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({mascot_url:lastMascotUrl})});var d=await r.json().catch(function(){return{}});
-      if(!r.ok)throw new Error(d.error||'Sticker generation failed.');
+      if(!r.ok){if(d.code==='no_credits'&&window.outpixCredits)window.outpixCredits.show();throw new Error(d.error||'Sticker generation failed.')}
+      if(window.outpixCredits)window.outpixCredits.refresh();
       stickerImgs=await Promise.all(d.stickers.map(function(st){return new Promise(function(res){var im=new Image();im.crossOrigin='anonymous';im.onload=function(){res(im)};im.onerror=function(){res(null)};im.src=st.url})}));
-      kitDraw();b.textContent='Remake AI stickers';toast('Stickers ready'+(typeof d.left==='number'?' \u00b7 '+d.left+' left today':''));
+      kitDraw();b.textContent='Remake AI stickers';toast('Stickers ready');
     }catch(err){b.textContent=old;toast(err.message)}
     b.disabled=false;
   }
@@ -408,7 +410,7 @@
       (lastSVG?postHTML():'')+
       (lastSVG?kitHTML():'')+
       block('thread','Launch thread',thread,true,(c.thread||[]).join('\n\n'))+
-      block('mascot','Mascot','<div class="mwrap"><div class="mimg" id="mimg"><div class="mph"><b>Turn the prompt into a mascot</b><span>1024\u00d71024 PNG \u00b7 3 free per day during beta</span><button class="btn btn-w btn-sm" data-m="go">Generate mascot</button></div></div><div class="mtxt"><span class="lbl">Prompt</span><div class="ot" style="color:var(--tx2);font-size:15px">'+esc(c.mascot_prompt)+'</div></div></div>',true,c.mascot_prompt);
+      block('mascot','Mascot','<div class="mwrap"><div class="mimg" id="mimg"><div class="mph"><b>Turn the prompt into a mascot</b><span>1024\u00d71024 PNG \u00b7 1 free per day, then 2 credits</span><button class="btn btn-w btn-sm" data-m="go">Generate mascot</button></div></div><div class="mtxt"><span class="lbl">Prompt</span><div class="ot" style="color:var(--tx2);font-size:15px">'+esc(c.mascot_prompt)+'</div></div></div>',true,c.mascot_prompt);
     lastMascot=c.mascot_prompt||'';lastMascotUrl='';
     kitData=c;
     if(lastSVG){vMount(c);kitDraw();postDraw()}
@@ -433,10 +435,9 @@
       var token=await A.getToken();
       var r=await fetch('/api/copy',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({idea:text,vibe:vibe})});
       var d=await r.json().catch(function(){return{}});
-      if(!r.ok)throw new Error(d.error||'Something went wrong. Try again.');
-      render(d.copy,d.id);
+      if(!r.ok){if(d.code==='no_credits'&&window.outpixCredits)window.outpixCredits.show();throw new Error(d.error||'Something went wrong. Try again.')}
+      render(d.copy,d.id);if(window.outpixCredits)window.outpixCredits.refresh();
       if(d.id){hist.unshift({id:d.id,t:Date.now(),idea:text,vibe:vibe,copy:d.copy});renderHist()}
-      if(typeof d.left==='number')quota.textContent=d.left+' left today · free during beta';
     }catch(e){fail(e.message)}
     busy=false;go.disabled=false;go.innerHTML=label;
   });
