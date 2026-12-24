@@ -137,6 +137,11 @@ export default async function handler(req, res) {
     let out = (data.content || []).find(c => c.type === 'tool_use')?.input
     if (!out) { const txt = (data.content || []).filter(c => c.type === 'text').map(c => c.text).join(''); const m = txt.match(/\{[\s\S]*\}/); if (m) { try { out = JSON.parse(m[0]) } catch {} } }
     if (!out) throw new Error('empty')
+    // X bios max out at 160 characters: trim at the last full sentence or word that fits
+    if (typeof out.x_bio === 'string' && out.x_bio.length > 160) {
+      const cut = out.x_bio.slice(0, 160), dot = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '))
+      out.x_bio = dot > 80 ? cut.slice(0, dot + 1) : cut.slice(0, cut.lastIndexOf(' ')).replace(/[,;:\s]+$/, '')
+    }
     out.logo_paths = (Array.isArray(out.logo_paths) ? out.logo_paths : []).map(x => String((x && x.d) || x || '')).filter(d => d.length > 4 && d.length < 6000 && /^[MmLlHhVvCcSsQqTtAaZz0-9.,\s\-eE]+$/.test(d)).slice(0, 8).map(d => ({ d }))
     const id = crypto.randomBytes(6).toString('hex')
     if (R_URL && R_TOKEN) {

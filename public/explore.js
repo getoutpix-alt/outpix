@@ -13,7 +13,7 @@
     chips.addEventListener('click',function(e){var c=e.target.closest('[data-s]');if(!c)return;clearInterval(timer);show(c.dataset.s)});
   }
   // ---- live data: launches counter + fresh gallery strip ----
-  fetch('/api/gallery').then(function(r){return r.json()}).then(function(d){
+  fetch('/api/gallery',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(d){
     var n=d.launches||0,lc=document.getElementById('lcount');
     if(lc&&n>=25){lc.querySelector('b').textContent=n.toLocaleString('en-US');lc.hidden=false}
     var items=(d.items||[]).slice(0,8),strip=document.getElementById('gstrip'),sec=document.getElementById('fresh');

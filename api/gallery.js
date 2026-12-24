@@ -7,7 +7,9 @@ export default async function handler(req, res) {
   if (!hasRedis) return res.status(req.method === 'GET' ? 200 : 503).json(req.method === 'GET' ? { items: [], launches: 0 } : { error: 'Gallery is not available yet.' })
 
   if (req.method === 'GET') {
-    res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300')
+    // browsers always revalidate; Vercel's edge keeps it for 20s
+    res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate')
+    res.setHeader('Vercel-CDN-Cache-Control', 'max-age=20, stale-while-revalidate=60')
     try {
       const [list, n] = await redis([['LRANGE', 'opx:gallery', 0, 47], ['GET', 'opx:stats:launches']])
       return res.status(200).json({ items: (list || []).map(parse).filter(Boolean), launches: Number(n) || 0 })
