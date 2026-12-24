@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Gallery admin · Outpix</title>
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="gallery.css">
+<style>
+.adm{padding:48px 0 80px;max-width:760px}
+.adm h1{text-align:left;margin:0 0 8px}
+.tok{display:flex;gap:10px;margin:24px 0}
+.tok input{flex:1;background:var(--s2);border:1px solid var(--bd2);border-radius:12px;color:var(--tx);padding:12px 14px;font-family:var(--mono);font-size:14px}
+.row{display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:center;padding:12px;border:1px solid var(--bd);border-radius:16px;background:var(--s1);margin-bottom:10px}
+.row .gart{width:64px;height:64px;border-radius:12px;overflow:hidden}
+.row b{font-family:var(--disp)}.row p{color:var(--tx2);font-size:14px}
+.del{background:#2a1212;border:1px solid #5a2a2a;color:#f2c4c4;border-radius:10px;padding:8px 12px;cursor:pointer;font-weight:600}
+.msg{font-family:var(--mono);font-size:13px;color:var(--mu)}
+</style>
+</head>
+<body>
+<main class="wrap adm">
+  <div class="eb">Admin</div>
+  <h1>Gallery admin</h1>
+  <p class="sub">Paste your OUTPIX_ADMIN_TOKEN to remove entries. It stays in this browser tab only.</p>
+  <div class="tok"><input id="tk" type="password" placeholder="Admin token" autocomplete="off"><button class="btn btn-w" id="save">Use token</button></div>
+  <p class="msg" id="msg"></p>
+  <div id="list"></div>
+</main>
+<script src="logo-render.js"></script>
+<script>
+(function(){
+  var L=window.outpixLogo,tk=document.getElementById('tk'),list=document.getElementById('list'),msg=document.getElementById('msg');
+  try{tk.value=sessionStorage.getItem('opx_admin')||''}catch(e){}
+  document.getElementById('save').onclick=function(){try{sessionStorage.setItem('opx_admin',tk.value.trim())}catch(e){}msg.textContent='Token set for this tab.'};
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function load(){fetch('/api/gallery',{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
+    var it=d.items||[];if(!it.length){list.innerHTML='<p class="msg">The gallery is empty.</p>';return}
+    list.innerHTML=it.map(function(x){return '<div class="row"><div class="gart">'+L.svg(x.logo_paths,x.style)+'</div><div><b>'+esc(x.name)+' $'+esc(x.ticker)+'</b><p>'+esc(x.tagline)+'</p></div><button class="del" data-id="'+esc(x.id)+'">Remove</button></div>'}).join('')})}
+  list.addEventListener('click',function(e){var b=e.target.closest('[data-id]');if(!b)return;var t=tk.value.trim();if(!t){msg.textContent='Paste the admin token first.';return}
+    if(!confirm('Remove this entry from the public gallery?'))return;
+    b.disabled=true;fetch('/api/gallery?id='+encodeURIComponent(b.dataset.id),{method:'DELETE',headers:{'x-admin':t}}).then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})}).then(function(r){
+      msg.textContent=r.ok?(r.j.removed?'Removed.':'Not found.'):'Wrong token.';b.disabled=false;if(r.ok)setTimeout(load,800)})});
+  load();
+})();
+</script>
+</body>
+</html>
