@@ -122,7 +122,7 @@
       VID.busy = false; btn.textContent = old;
       var mime = (rec.mimeType || type || 'video/webm'), ext = mime.indexOf('mp4') > -1 ? 'mp4' : 'webm';
       dl(lastName + '-teaser-' + VID.ratio + '.' + ext, new Blob(chunks, { type: mime.split(';')[0] }));
-      if (ext === 'webm') toast('Saved as WebM. For X, open it in Safari or convert to MP4.');
+      if (ext === 'webm') toast('Saved as WebM. Convert it to MP4 before posting on X.');
     };
     rec.start(200); vPlay(cv, function () { setTimeout(function () { rec.stop() }, 150) });
   }

@@ -45,7 +45,8 @@ const seo = (s, f) => {
   s = s.replace(/<meta property="og:[^>]*>\n?/g, '')
   const tags = [
     `<link rel="canonical" href="${url}">`,
-    `<link rel="apple-touch-icon" href="/logo-3d.webp">`,
+    `<link rel="apple-touch-icon" href="/apple-touch-icon.png">`,
+    `<link rel="manifest" href="/site.webmanifest">`,
     `<meta property="og:type" content="website">`,
     `<meta property="og:site_name" content="Outpix">`,
     `<meta property="og:title" content="${title}">`,
@@ -77,6 +78,7 @@ const brand = () => ({
       s = s.split('<a href="#" class="soon">X</a>').join('<a href="https://x.com/getoutpix" target="_blank" rel="noopener">X</a>')
       s = navIcons(s)
       s = seo(s, f)
+      s = s.replace(/<link rel="icon"[^>]*>/, '<link rel="icon" href="/favicon.ico" sizes="48x48">\n<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">\n<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">')
       s = s.split('X and Telegram live').join('X community live')
       // launch wiring: contract field and buy buttons switch on from launch.js
       s = s.split('<code>Announced at launch on Pons</code>').join('<code data-ca>Announced at launch on Pons</code>')
