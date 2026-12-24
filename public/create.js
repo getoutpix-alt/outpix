@@ -61,7 +61,7 @@
     var size = R.logo * (.55 + .45 * a) * (1 - .22 * settle), cx = W / 2, cy = H * (R.cy0 - (R.cy0 - R.cy1) * settle);
     if (VID.img) {
       ctx.save(); ctx.translate(cx, cy); ctx.rotate((1 - a) * -0.9 + Math.sin(t * 1.2) * .02);
-      ctx.shadowColor = acc; ctx.shadowBlur = 60 * a; ctx.globalAlpha *= a;
+      vHalo(ctx, 0, 0, size * .75, acc, a); ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 40 * a; ctx.shadowOffsetY = 16 * a; ctx.globalAlpha *= a;
       ctx.drawImage(VID.img, -size / 2, -size / 2, size, size); ctx.restore();
       ctx.globalAlpha = fin * fout;
       // light sweep across the logo
@@ -106,6 +106,7 @@
     ctx.font = '500 20px "Geist Mono", ui-monospace, monospace'; ctx.fillText('made with outpix.xyz', W - 40, 52);
     ctx.globalAlpha = 1; ctx.textAlign = 'center';
   }
+  function vHalo(c, x, y, r, col, k) { var g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); c.save(); c.globalAlpha *= .16 * (k == null ? 1 : k); c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.restore() }
   function vRound(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath() }
   function vPlay(cv, onEnd) {
     cancelAnimationFrame(VID.raf); var ctx = cv.getContext('2d'), t0 = performance.now();
@@ -214,14 +215,14 @@
       var acc=useMine&&customLogo?'#5dff9a':(ACC[lastStyle]||'#fff'),tk=kTick(),nm=kName(),tag=(kitData&&kitData.tagline)||'';
       // banner: content sits right of the corner X covers with the profile photo
       var c=ban.getContext('2d'),W=1500,H=500;kBg(c,W,H);
-      c.save();c.shadowColor=acc;c.shadowBlur=50;fitImg(c,im,1230,250,300);c.restore();
+      vHalo(c,1230,250,260,acc);c.save();c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=35;c.shadowOffsetY=12;fitImg(c,im,1230,250,300);c.restore();
       c.textAlign='left';c.fillStyle='#fafafa';c.font='600 104px Sora, system-ui, sans-serif';c.fillText('$'+tk,480,232);
       c.fillStyle='#8d8d96';c.font='500 26px "Geist Mono", ui-monospace, monospace';c.fillText(nm.toUpperCase(),484,282);
       c.fillStyle='#d6d6dc';c.font='500 34px Sora, system-ui, sans-serif';var tl=vWrap(c,tag,620);tl.slice(0,2).forEach(function(l,i){c.fillText(l,482,346+i*44)});
       c.font='500 20px "Geist Mono", ui-monospace, monospace';var lab='LAUNCHING ON PONS \u00b7 ROBINHOOD CHAIN',lw=c.measureText(lab).width+64;
       c.fillStyle='rgba(20,20,23,.9)';c.strokeStyle='rgba(255,255,255,.16)';c.lineWidth=2;vRound(c,480,52,lw,46,23);c.fill();c.stroke();
       c.fillStyle=acc;c.beginPath();c.arc(504,75,6,0,7);c.fill();c.fillStyle='#e4e4ea';c.fillText(lab,520,82);
-      var p=out.querySelector('#kpfp').getContext('2d');kBg(p,400,400);p.save();p.shadowColor=acc;p.shadowBlur=30;fitImg(p,im,200,200,useMine&&customLogo?300:400);p.restore();
+      var p=out.querySelector('#kpfp').getContext('2d');kBg(p,400,400);p.save();p.shadowColor='rgba(0,0,0,.55)';p.shadowBlur=21;p.shadowOffsetY=8;fitImg(p,im,200,200,useMine&&customLogo?300:400);p.restore();
       out.querySelectorAll('[data-si]').forEach(function(cv){var s=cv.getContext('2d'),i=+cv.dataset.si,txt=STICK[i].replace('TICKER',tk);
         s.clearRect(0,0,512,512);s.save();s.shadowColor='rgba(0,0,0,.45)';s.shadowBlur=18;s.shadowOffsetY=8;fitImg(s,im,256,214,340);s.restore();
         s.font='700 '+(txt.length>8?54:72)+'px Sora, system-ui, sans-serif';var tw=s.measureText(txt).width+56,th=txt.length>8?80:96;
@@ -289,19 +290,19 @@
         c.fillStyle='#fafafa';c.textAlign='center';var fs=Math.round((PI.size==='wide'?88:96)*sc);c.font='600 '+fs+'px Sora, system-ui, sans-serif';
         var lines=vWrap(c,'\u201C'+tag+'\u201D',W-200*sc),y0=H/2-(lines.length-1)*fs*.6-40*sc;
         lines.forEach(function(l,i){c.fillStyle=i?'#c9c9d1':'#fafafa';c.fillText(l,W/2,y0+i*fs*1.15)});
-        var ly=H-170*sc;c.save();c.shadowColor=acc;c.shadowBlur=30;fitImg(c,logo,W/2-150*sc,ly,110*sc);c.restore();
+        var ly=H-170*sc;c.save();c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=21;c.shadowOffsetY=8;fitImg(c,logo,W/2-150*sc,ly,110*sc);c.restore();
         c.textAlign='left';c.fillStyle='#fff';c.font='600 '+Math.round(46*sc)+'px Sora, system-ui, sans-serif';c.fillText('$'+tk,W/2-80*sc,ly+4*sc);
         c.fillStyle='#8d8d96';c.font='500 '+Math.round(20*sc)+'px "Geist Mono", ui-monospace, monospace';c.fillText(nm.toUpperCase(),W/2-78*sc,ly+38*sc);wm();return;
       }
       // launch layout
       if(PI.size==='wide'){
-        c.save();c.shadowColor=acc;c.shadowBlur=70;fitImg(c,logo,W*.72,H/2,520*sc*1.25);c.restore();
+        vHalo(c,W*.72,H/2,520*sc,acc);c.save();c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=49;c.shadowOffsetY=18;fitImg(c,logo,W*.72,H/2,520*sc*1.25);c.restore();
         pill(110*sc,H/2-230*sc,'NOW LIVE ON PONS',false);
         c.textAlign='left';c.fillStyle='#fff';c.font='600 '+Math.round(150*sc)+'px Sora, system-ui, sans-serif';c.fillText('$'+tk,104*sc,H/2-40*sc);
         c.fillStyle='#8d8d96';c.font='500 '+Math.round(28*sc)+'px "Geist Mono", ui-monospace, monospace';c.fillText(nm.toUpperCase(),110*sc,H/2+20*sc);
         c.fillStyle='#d6d6dc';c.font='500 '+Math.round(44*sc)+'px Sora, system-ui, sans-serif';vWrap(c,tag,W*.5).slice(0,2).forEach(function(l,i){c.fillText(l,108*sc,H/2+110*sc+i*58*sc)});
       }else{
-        var top=PI.size==='tall'?.34:.36;c.save();c.shadowColor=acc;c.shadowBlur=70;fitImg(c,logo,W/2,H*top,(PI.size==='tall'?560:500)*sc);c.restore();
+        var top=PI.size==='tall'?.34:.36;vHalo(c,W/2,H*top,460*sc,acc);c.save();c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=49;c.shadowOffsetY=18;fitImg(c,logo,W/2,H*top,(PI.size==='tall'?560:500)*sc);c.restore();
         c.textAlign='center';c.fillStyle='#fff';c.font='600 '+Math.round(130*sc)+'px Sora, system-ui, sans-serif';c.fillText('$'+tk,W/2,H*(PI.size==='tall'?.66:.71));
         c.fillStyle='#d6d6dc';c.font='500 '+Math.round(42*sc)+'px Sora, system-ui, sans-serif';vWrap(c,tag,W-180*sc).slice(0,2).forEach(function(l,i){c.fillText(l,W/2,H*(PI.size==='tall'?.73:.79)+i*54*sc)});
         pill(W/2,H-(PI.size==='tall'?150:100)*sc,'NOW LIVE ON PONS \u00b7 ROBINHOOD CHAIN',true);
