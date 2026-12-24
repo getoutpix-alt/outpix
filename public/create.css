@@ -73,3 +73,24 @@
 .hmeta em{font-style:normal;color:#c9ffd9;border:1px solid rgba(93,255,154,.3);border-radius:999px;padding:2px 7px;font-size:10px}
 .shr{color:#c9ffd9!important;border-color:rgba(93,255,154,.3)!important}
 @media(max-width:720px){.hlist{grid-template-columns:1fr}}
+.opt{color:var(--mu);text-transform:none;letter-spacing:0;font-family:var(--sans);font-size:12px;margin-left:6px}
+.up{display:flex;align-items:center;gap:14px;margin-top:8px;padding:14px 16px;border:1px dashed var(--bd2);border-radius:14px;background:var(--s2);cursor:pointer;transition:border-color .2s,background .2s}
+.up:hover,.up.drag{border-color:#6a6a72;background:var(--s3)}
+.up[hidden]{display:none}
+.upi{width:40px;height:40px;border-radius:10px;background:var(--s3);display:grid;place-items:center;flex:none;color:var(--tx2)}
+.upi svg{width:20px;height:20px}
+.upt{display:flex;flex-direction:column;gap:2px;font-size:13.5px;color:var(--tx2);line-height:1.45}
+.upt b{color:var(--tx);font-weight:600;font-size:14.5px}
+.upd{display:flex;align-items:center;gap:14px;margin-top:8px;padding:10px 12px;border:1px solid var(--bd2);border-radius:14px;background:var(--s2)}
+.upd[hidden]{display:none}
+.upd img{width:52px;height:52px;object-fit:contain;border-radius:10px;background:#0b0b0c}
+.upn{flex:1;min-width:0;display:flex;flex-direction:column;font-size:12.5px;color:var(--mu)}
+.upn b{color:var(--tx);font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lg .lgart img.mine{width:100%;height:100%;object-fit:contain;background:#0b0b0c;display:block}
+.lg .lstyles[hidden]{display:none}
+.kit .kgrid{display:grid;grid-template-columns:3fr 1fr;gap:12px}
+.kit canvas{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--bd)}
+.krow{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-family:var(--mono);font-size:11.5px;color:var(--mu)}
+.kst{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.ks canvas{background:repeating-conic-gradient(#141417 0 25%,#1b1b1f 0 50%) 0 0/24px 24px}
+@media(max-width:720px){.kit .kgrid{grid-template-columns:1fr}.kp{max-width:220px}.kst{grid-template-columns:repeat(3,1fr)}}

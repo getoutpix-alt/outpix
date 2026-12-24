@@ -30,6 +30,7 @@
   function vEase(x) { return 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3) }
   function vSeg(t, a, b) { return Math.min(1, Math.max(0, (t - a) / (b - a))) }
   function vLoadLogo(svg, cb) {
+    if (useMine && customLogo) { VID.img = customLogo.img; cb && cb(); return }
     var u = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })), im = new Image();
     im.onload = function () { VID.img = im; cb && cb() }; im.onerror = function () { VID.img = null; cb && cb() }; im.src = u;
   }
@@ -139,7 +140,7 @@
     var b = e.target.closest('[data-r]'); if (!b || VID.busy) return; var cv = out.querySelector('#vcv'); if (!cv) return;
     vSetRatio(cv, b.dataset.r); out.querySelectorAll('[data-r]').forEach(function (x) { x.classList.toggle('on', x === b) }); vPlay(cv);
   });
-  out.addEventListener('click',function(e){var st=e.target.closest('[data-st]');if(st&&lastPaths.length){lastStyle=st.dataset.st;lastSVG=logoSVG(lastPaths,lastStyle);out.querySelector('.lgart').innerHTML=lastSVG;out.querySelectorAll('[data-st]').forEach(function(x){x.classList.toggle('on',x===st)});var cv=out.querySelector('#vcv');if(cv)vLoadLogo(lastSVG,function(){if(!VID.busy)vPlay(cv)});return}
+  out.addEventListener('click',function(e){var st=e.target.closest('[data-st]');if(st&&lastPaths.length){lastStyle=st.dataset.st;lastSVG=logoSVG(lastPaths,lastStyle);out.querySelector('.lgart').innerHTML=lastSVG;out.querySelectorAll('[data-st]').forEach(function(x){x.classList.toggle('on',x===st)});var cv=out.querySelector('#vcv');if(cv)vLoadLogo(lastSVG,function(){if(!VID.busy)vPlay(cv)});kitDraw();return}
     var b=e.target.closest('[data-dl]');if(!b||!lastSVG)return;
     if(b.dataset.dl==='svg'){dl(lastName+'-'+lastStyle+'.svg',new Blob([lastSVG],{type:'image/svg+xml'}));return}
     var img=new Image(),u=URL.createObjectURL(new Blob([lastSVG],{type:'image/svg+xml'}));
@@ -165,6 +166,92 @@
     if(b.dataset.m==='go')return mGo();
     if(b.dataset.m==='dl'&&lastMascotUrl){fetch(lastMascotUrl).then(function(r){return r.blob()}).then(function(bl){dl(lastName+'-mascot.png',bl)}).catch(function(){window.open(lastMascotUrl,'_blank','noopener')})}
   });
+  // ---------- your own logo (stays in the browser) ----------
+  var customLogo=null,useMine=false,kitData=null;
+  function logoArt(){return useMine&&customLogo?'<img class="mine" src="'+customLogo.url+'" alt="Your logo">':lastSVG}
+  var upEl=$('#up'),upf=$('#upf'),upd=$('#upd');
+  function setUpload(file){
+    if(!file)return;
+    if(!/^image\/(png|jpeg|webp|svg\+xml)$/.test(file.type)){toast('Use a PNG, JPG, WebP or SVG image.');return}
+    if(file.size>5*1024*1024){toast('That image is over 5 MB.');return}
+    var url=URL.createObjectURL(file),im=new Image();
+    im.onload=function(){customLogo={img:im,url:url,name:file.name};useMine=true;
+      $('#upimg').src=url;$('#upn').textContent=file.name;upd.hidden=false;upEl.hidden=true;toast('Logo added');refreshLogo()};
+    im.onerror=function(){toast('Could not read that image.')};im.src=url;
+  }
+  if(upf){upf.addEventListener('change',function(){setUpload(upf.files[0]);upf.value=''});
+    ['dragover','dragenter'].forEach(function(ev){upEl.addEventListener(ev,function(e){e.preventDefault();upEl.classList.add('drag')})});
+    ['dragleave','drop'].forEach(function(ev){upEl.addEventListener(ev,function(e){e.preventDefault();upEl.classList.remove('drag')})});
+    upEl.addEventListener('drop',function(e){setUpload(e.dataTransfer.files[0])});
+    $('#uprm').addEventListener('click',function(){customLogo=null;useMine=false;upd.hidden=true;upEl.hidden=false;refreshLogo()});}
+  function refreshLogo(){if(kitData&&lastSVG)render(kitData,currentId)}
+  out.addEventListener('click',function(e){var b=e.target.closest('[data-ls]');if(!b)return;useMine=b.dataset.ls==='mine';
+    out.querySelector('.lgart').innerHTML=logoArt();out.querySelectorAll('[data-ls]').forEach(function(x){x.classList.toggle('on',x===b)});
+    var st=out.querySelector('.lstyles');if(st)st.hidden=useMine;
+    var cv=out.querySelector('#vcv');if(cv)vLoadLogo(lastSVG,function(){if(!VID.busy)vPlay(cv)});kitDraw()});
+
+  // ---------- launch kit: X banner, PFP, Telegram stickers ----------
+  var STICK=['GM','LFG','WAGMI','HODL','$TICKER','TO THE MOON'];
+  function kitHTML(){
+    return '<div class="ob wide kit"><div class="oh"><span class="lbl">Launch kit \u00b7 banner, PFP, stickers</span><span class="dls"><button class="cpy" data-k="all">Download all (.zip)</button></span></div>'+
+      '<div class="kgrid"><div class="kb"><canvas id="kban" width="1500" height="500"></canvas><div class="krow"><span>X banner \u00b7 1500\u00d7500</span><button class="cpy" data-k="ban">PNG</button></div></div>'+
+      '<div class="kp"><canvas id="kpfp" width="400" height="400"></canvas><div class="krow"><span>PFP \u00b7 400\u00d7400</span><button class="cpy" data-k="pfp">PNG</button></div></div></div>'+
+      '<div class="lbl" style="margin:18px 0 10px">Telegram stickers \u00b7 512\u00d7512</div><div class="kst">'+STICK.map(function(_,i){return '<div class="ks"><canvas data-si="'+i+'" width="512" height="512"></canvas></div>'}).join('')+'</div></div>';
+  }
+  function kitLogo(cb){
+    if(useMine&&customLogo)return cb(customLogo.img);
+    var im=new Image();im.onload=function(){cb(im)};im.src=URL.createObjectURL(new Blob([lastSVG],{type:'image/svg+xml'}));
+  }
+  function kTick(){var d=kitData||{};return String((d.names&&d.names[0]&&d.names[0].ticker)||'TOKEN').replace(/^\$/,'').toUpperCase()}
+  function kName(){var d=kitData||{};return (d.names&&d.names[0]&&d.names[0].name)||''}
+  function fitImg(ctx,im,cx,cy,box){var r=Math.min(box/im.width,box/im.height),w=im.width*r,h=im.height*r;ctx.drawImage(im,cx-w/2,cy-h/2,w,h)}
+  function kBg(ctx,W,H){var g=ctx.createRadialGradient(W*.7,H*.4,20,W*.6,H*.5,W*.8);g.addColorStop(0,'#202026');g.addColorStop(.6,'#0b0b0d');g.addColorStop(1,'#040405');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='rgba(255,255,255,.05)';for(var y=24;y<H;y+=30)for(var x=24;x<W;x+=30)ctx.fillRect(x,y,2,2)}
+  function kitDraw(){
+    var ban=out.querySelector('#kban');if(!ban)return;
+    kitLogo(function(im){
+      var acc=useMine&&customLogo?'#5dff9a':(ACC[lastStyle]||'#fff'),tk=kTick(),nm=kName(),tag=(kitData&&kitData.tagline)||'';
+      // banner: content sits right of the corner X covers with the profile photo
+      var c=ban.getContext('2d'),W=1500,H=500;kBg(c,W,H);
+      c.save();c.shadowColor=acc;c.shadowBlur=50;fitImg(c,im,1230,250,300);c.restore();
+      c.textAlign='left';c.fillStyle='#fafafa';c.font='600 104px Sora, system-ui, sans-serif';c.fillText('$'+tk,480,232);
+      c.fillStyle='#8d8d96';c.font='500 26px "Geist Mono", ui-monospace, monospace';c.fillText(nm.toUpperCase(),484,282);
+      c.fillStyle='#d6d6dc';c.font='500 34px Sora, system-ui, sans-serif';var tl=vWrap(c,tag,620);tl.slice(0,2).forEach(function(l,i){c.fillText(l,482,346+i*44)});
+      c.font='500 20px "Geist Mono", ui-monospace, monospace';var lab='LAUNCHING ON PONS \u00b7 ROBINHOOD CHAIN',lw=c.measureText(lab).width+64;
+      c.fillStyle='rgba(20,20,23,.9)';c.strokeStyle='rgba(255,255,255,.16)';c.lineWidth=2;vRound(c,480,52,lw,46,23);c.fill();c.stroke();
+      c.fillStyle=acc;c.beginPath();c.arc(504,75,6,0,7);c.fill();c.fillStyle='#e4e4ea';c.fillText(lab,520,82);
+      var p=out.querySelector('#kpfp').getContext('2d');kBg(p,400,400);p.save();p.shadowColor=acc;p.shadowBlur=30;fitImg(p,im,200,200,useMine&&customLogo?300:400);p.restore();
+      out.querySelectorAll('[data-si]').forEach(function(cv){var s=cv.getContext('2d'),i=+cv.dataset.si,txt=STICK[i].replace('TICKER',tk);
+        s.clearRect(0,0,512,512);s.save();s.shadowColor='rgba(0,0,0,.45)';s.shadowBlur=18;s.shadowOffsetY=8;fitImg(s,im,256,214,340);s.restore();
+        s.font='700 '+(txt.length>8?54:72)+'px Sora, system-ui, sans-serif';var tw=s.measureText(txt).width+56,th=txt.length>8?80:96;
+        s.save();s.translate(256,424);s.rotate((i%2?1:-1)*.05);s.fillStyle='#fff';s.strokeStyle='#000';s.lineWidth=6;vRound(s,-tw/2,-th/2,tw,th,th/2);s.fill();s.stroke();
+        s.fillStyle='#09090a';s.textAlign='center';s.textBaseline='middle';s.fillText(txt,0,4);s.restore()});
+    });
+  }
+  function cvBlob(cv){return new Promise(function(r){cv.toBlob(r,'image/png')})}
+  out.addEventListener('click',async function(e){var b=e.target.closest('[data-k]');if(!b)return;var k=b.dataset.k,tk=kTick().toLowerCase();
+    if(k==='ban')return dl('outpix-'+tk+'-x-banner.png',await cvBlob(out.querySelector('#kban')));
+    if(k==='pfp')return dl('outpix-'+tk+'-pfp.png',await cvBlob(out.querySelector('#kpfp')));
+    var files=[['x-banner.png',out.querySelector('#kban')],['pfp.png',out.querySelector('#kpfp')]];
+    out.querySelectorAll('[data-si]').forEach(function(cv,i){files.push(['stickers/sticker-'+(i+1)+'-'+STICK[i].replace('$TICKER',tk).toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.png',cv])});
+    var parts=[];for(var i=0;i<files.length;i++)parts.push([files[i][0],new Uint8Array(await (await cvBlob(files[i][1])).arrayBuffer())]);
+    dl('outpix-'+tk+'-launch-kit.zip',zipStore(parts));
+  });
+  // minimal ZIP writer (stored, no compression): enough for PNGs, which are already compressed
+  var CRC=(function(){var t=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+  function crc32(d){var c=0xFFFFFFFF;for(var i=0;i<d.length;i++)c=CRC[(c^d[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+  function zipStore(files){
+    var chunks=[],central=[],off=0,enc=new TextEncoder();
+    function u16(v){return [v&255,(v>>>8)&255]}function u32(v){return [v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255]}
+    files.forEach(function(f){var name=enc.encode(f[0]),data=f[1],crc=crc32(data);
+      var head=[].concat([0x50,0x4b,3,4],u16(20),u16(0),u16(0),u16(0),u16(0x21),u32(crc),u32(data.length),u32(data.length),u16(name.length),u16(0));
+      chunks.push(new Uint8Array(head),name,data);
+      central.push(new Uint8Array([].concat([0x50,0x4b,1,2],u16(20),u16(20),u16(0),u16(0),u16(0),u16(0x21),u32(crc),u32(data.length),u32(data.length),u16(name.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(off))),name);
+      off+=head.length+name.length+data.length});
+    var csize=central.reduce(function(a,b){return a+b.length},0);
+    var end=new Uint8Array([].concat([0x50,0x4b,5,6],u16(0),u16(0),u16(files.length),u16(files.length),u32(csize),u32(off),u16(0)));
+    return new Blob(chunks.concat(central,[end]),{type:'application/zip'});
+  }
   // ---------- share to gallery ----------
   out.addEventListener('click',async function(e){var b=e.target.closest('[data-share]');if(!b||!currentId||sharedIds[currentId])return;
     var A=window.outpixAuth;if(!A||!A.authenticated){A&&A.login();return}
@@ -199,17 +286,19 @@
     var thread=(c.thread||[]).map(function(t,i){store['t'+i]=t;return '<div class="tw"><i>'+(i+1)+'/'+(c.thread.length)+'</i><span>'+esc(t)+'</span><button class="cpy" data-c="t'+i+'">Copy</button></div>'}).join('');
     lastPaths=c.logo_paths||[];lastSVG=lastPaths.length?logoSVG(lastPaths,lastStyle):'';
     var tk=(c.names&&c.names[0]&&c.names[0].ticker)?String(c.names[0].ticker).replace(/^\$/,'').toLowerCase():'logo';lastName='outpix-'+tk;
-    var logo=lastSVG?'<div class="ob lg"><div class="oh"><span class="lbl">Logo</span><span class="dls">'+(currentId?'<button class="cpy shr" data-share>'+(sharedIds[currentId]?'Shared \u2713':'Share to gallery')+'</button>':'')+'<button class="cpy" data-dl="png">PNG</button><button class="cpy" data-dl="svg">SVG</button></span></div><div class="lgart">'+lastSVG+'</div><div class="chips lst">'+Object.keys(LOGO_STYLES).map(function(k){return '<span class="chip'+(k===lastStyle?' on':'')+'" data-st="'+k+'">'+LOGO_STYLES[k].name+'</span>'}).join('')+'</div></div>':'';
+    var logo=lastSVG?'<div class="ob lg"><div class="oh"><span class="lbl">Logo</span><span class="dls">'+(currentId?'<button class="cpy shr" data-share>'+(sharedIds[currentId]?'Shared \u2713':'Share to gallery')+'</button>':'')+'<button class="cpy" data-dl="png">PNG</button><button class="cpy" data-dl="svg">SVG</button></span></div><div class="lgart">'+logoArt()+'</div>'+(customLogo?'<div class="chips lst lsrc"><span class="chip'+(useMine?' on':'')+'" data-ls="mine">Your logo</span><span class="chip'+(useMine?'':' on')+'" data-ls="gen">Outpix logo</span></div>':'')+'<div class="chips lst lstyles"'+(useMine&&customLogo?' hidden':'')+'>'+Object.keys(LOGO_STYLES).map(function(k){return '<span class="chip'+(k===lastStyle?' on':'')+'" data-st="'+k+'">'+LOGO_STYLES[k].name+'</span>'}).join('')+'</div></div>':'';
     out.innerHTML=logo+
       block('names','Name ideas',names,false,namesTxt)+
       block('tag','Tagline','<div class="ot big">'+esc(c.tagline)+'</div>',false,c.tagline)+
       block('bio','X bio · '+String(c.x_bio||'').length+' chars','<div class="ot">'+esc(c.x_bio)+'</div>',false,c.x_bio)+
       block('pons','Pons listing','<div class="ot">'+esc(c.pons_description)+'</div>',!lastSVG,c.pons_description)+
       (lastSVG?'<div class="ob wide vid"><div class="oh"><span class="lbl">Launch video · 7s · 1080×1080</span><span class="dls"><button class="cpy" data-v="play">Replay</button><button class="cpy" data-v="rec">Download MP4</button></span></div><canvas id="vcv" width="1080" height="1080"></canvas><div class="chips lst">'+Object.keys(RATIOS).map(function(k){return '<span class="chip'+(k===VID.ratio?' on':'')+'" data-r="'+k+'">'+RATIOS[k].name+'</span>'}).join('')+'</div><p class="vnote">Plays in real time while it records, keep this tab open.</p></div>':'')+
+      (lastSVG?kitHTML():'')+
       block('thread','Launch thread',thread,true,(c.thread||[]).join('\n\n'))+
       block('mascot','Mascot','<div class="mwrap"><div class="mimg" id="mimg"><div class="mph"><b>Turn the prompt into a mascot</b><span>1024\u00d71024 PNG \u00b7 3 free per day during beta</span><button class="btn btn-w btn-sm" data-m="go">Generate mascot</button></div></div><div class="mtxt"><span class="lbl">Prompt</span><div class="ot" style="color:var(--tx2);font-size:15px">'+esc(c.mascot_prompt)+'</div></div></div>',true,c.mascot_prompt);
     lastMascot=c.mascot_prompt||'';lastMascotUrl='';
-    if(lastSVG)vMount(c);
+    kitData=c;
+    if(lastSVG){vMount(c);kitDraw()}
   }
   function loading(){
     var sk='<div class="sk" style="width:70%"></div><div class="sk"></div><div class="sk" style="width:55%"></div>';
