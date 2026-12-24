@@ -88,6 +88,7 @@ const brand = () => ({
       else s = s.replace('<nav class="bnav"', FOOTER + '\n\n<nav class="bnav"')
       s = s.replace('</head>', '<link rel="stylesheet" href="fx.css">\n</head>')
       if (!s.includes('src="launch.js"')) s = s.replace('<div class="toast"', '<script src="launch.js"></script>\n<div class="toast"')
+      if (s.includes('assets/wallet.js') && !s.includes('src="notify.js"')) s = s.replace('</body>', '<script src="notify.js"></script>\n</body>')
       if (f === 'index.html') {
         s = s.replace('<body>', '<body class="home">')
         s = s.replace('<section class="hero">', '<section class="hero">\n<div class="bglogo" aria-hidden="true"><img src="logo-bg.webp" alt=""></div>')

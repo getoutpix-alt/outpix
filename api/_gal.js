@@ -66,3 +66,53 @@ export function board(items, profs) {
     .sort((a, b) => b.score - a.score || b.likes - a.likes)
     .slice(0, 20)
 }
+
+// ---- weekly challenge ----
+// Weeks start Monday 00:00 UTC. The theme rotates by itself; an admin can override it (opx:chtheme:<week>).
+export const THEMES = [
+  ['AI Agent Week', 'Agents that trade, watch and work while you sleep.', 'an AI agent mascot that never sleeps'],
+  ['Stock Bulls', 'Bulls, charts and tokenized stocks on Robinhood Chain.', 'a bull that only buys tokenized stocks'],
+  ['Night Traders', 'Owls, moons and the after-hours crowd.', 'a night owl that trades after the bell'],
+  ['Robot Week', 'Bots, droids and metal mascots.', 'a friendly trading robot'],
+  ['Chart Wizards', 'Candles, lines and magic on the chart.', 'a wizard who reads candlestick charts'],
+  ['Dev Watch', 'Tools that keep the dev honest.', 'an eye that watches the dev wallet'],
+  ['Earnings Season', 'Reports, beats and big quarters.', 'a bot that reads earnings reports'],
+  ['Space Run', 'Rockets, orbits and the trip up.', 'a rocket made of green candles']
+]
+export function weekOf(ts = Date.now()) {
+  const d = new Date(ts), day = (d.getUTCDay() + 6) % 7
+  const start = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - day * 864e5
+  return { key: new Date(start).toISOString().slice(0, 10), start, end: start + 7 * 864e5, n: Math.floor(start / (7 * 864e5)) }
+}
+export async function themeOf(wk) {
+  const [o] = await redis([['GET', `opx:chtheme:${wk.key}`]])
+  const p = parse(o)
+  if (p && p.name) return { name: String(p.name).slice(0, 40), desc: String(p.desc || '').slice(0, 120), prompt: String(p.prompt || '').slice(0, 120) }
+  const t = THEMES[((wk.n % THEMES.length) + THEMES.length) % THEMES.length]
+  return { name: t[0], desc: t[1], prompt: t[2] }
+}
+export async function challenge(items) {
+  const wk = weekOf(), last = weekOf(wk.start - 1)
+  const [ids, lastIds] = await redis([['SMEMBERS', `opx:ch:${wk.key}`], ['SMEMBERS', `opx:ch:${last.key}`]])
+  const pick = set => items.filter(i => (set || []).includes(i.id)).sort((a, b) => (b.likes || 0) - (a.likes || 0) || a.t - b.t)
+  const cur = pick(ids), prev = pick(lastIds)
+  let winner = prev[0] || null
+  // remember last week's winner once the week is over, for the creator badge
+  if (winner && winner.by) await redis([['HSETNX', 'opx:winners', last.key, winner.by]])
+  return { week: wk.key, ends: wk.end, theme: await themeOf(wk), count: cur.length, top: cur.slice(0, 6), last: winner ? { theme: (await themeOf(last)).name, item: winner } : null, ids: ids || [] }
+}
+
+// ---- badges ----
+export async function badgesOf(cid, items, profs) {
+  const mine = items.filter(i => i.by === cid), likes = mine.reduce((a, i) => a + (i.likes || 0), 0), out = []
+  const [wins, hold] = await redis([['HVALS', 'opx:winners'], ['HGET', 'opx:holders', cid]])
+  if (mine.length) out.push({ id: 'first', name: 'First launch' })
+  if (mine.length >= 5) out.push({ id: 'five', name: '5 launches' })
+  if (likes >= 10) out.push({ id: 'liked', name: '10 likes' })
+  const rank = board(items, profs).findIndex(b => b.id === cid)
+  if (rank > -1 && rank < 3) out.push({ id: 'top3', name: 'Top 3 this week' })
+  const w = (wins || []).filter(v => v === cid).length
+  if (w) out.push({ id: 'winner', name: w > 1 ? `Challenge winner x${w}` : 'Challenge winner' })
+  if (Number(hold) > 0) out.push({ id: 'holder', name: '$OUTPIX holder' })
+  return out
+}

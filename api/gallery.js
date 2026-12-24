@@ -1,5 +1,5 @@
-import { userFrom, hasRedis, redis, parse } from './_lib.js'
-import { cidOf, short, cleanCid, loadItems, creatorOf, board } from './_gal.js'
+import { userFrom, hasRedis, redis, parse, holder } from './_lib.js'
+import { cidOf, short, cleanCid, loadItems, creatorOf, board, challenge, badgesOf, weekOf } from './_gal.js'
 
 const RESERVED = /^(outpix|admin|official|support|team|mod|moderator|pons|robinhood|privy|dev|founder)$/i
 
@@ -16,8 +16,11 @@ export default async function handler(req, res) {
       const user = await userFrom(req)
       if (!user) return res.status(401).json({ error: 'Not signed in.' })
       const cid = cidOf(user)
-      const [p] = await redis([['HGET', 'opx:profiles', cid]])
-      return res.status(200).json({ cid, profile: parse(p) || {} })
+      const [{ items }, [p, seen]] = await Promise.all([loadItems(), redis([['HGET', 'opx:profiles', cid], ['HGET', 'opx:seen', cid]])])
+      const likes = items.filter(i => i.by === cid).reduce((a, i) => a + (i.likes || 0), 0)
+      // remember holder status for the creator badge (only once $OUTPIX is live)
+      try { const h = await holder(user); if (h.enabled) await redis([['HSET', 'opx:holders', cid, h.balance > 0 ? 1 : 0]]) } catch {}
+      return res.status(200).json({ cid, profile: parse(p) || {}, likes, seen: seen == null ? likes : Number(seen) || 0 })
     }
     // browsers always revalidate; Vercel's edge keeps it for 20s
     res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate')
@@ -29,19 +32,33 @@ export default async function handler(req, res) {
         return one ? res.status(200).json({ item: one }) : res.status(404).json({ error: 'Not found.' })
       }
       if (req.query.board) return res.status(200).json({ board: board(items, profs), launches })
+      const ch = await challenge(items)
+      items.forEach(i => { if (ch.ids.includes(i.id)) i.ch = 1 })
+      if (req.query.challenge) { delete ch.ids; return res.status(200).json({ challenge: ch }) }
       if (req.query.sort === 'trending') {
         const now = Date.now(), score = it => (it.likes + 1) / Math.pow((now - it.t) / 36e5 + 2, 1.3)
         items.sort((a, b) => score(b) - score(a))
       } else if (req.query.sort === 'top') items.sort((a, b) => b.likes - a.likes || b.t - a.t)
       if (req.query.creator) {
         const c = cleanCid(req.query.creator)
-        return res.status(200).json({ creator: creatorOf(c, items, profs), items: items.filter(i => i.by === c).sort((a, b) => b.t - a.t), launches })
+        const creator = creatorOf(c, items, profs)
+        if (creator) creator.badges = await badgesOf(c, items, profs)
+        return res.status(200).json({ creator, items: items.filter(i => i.by === c).sort((a, b) => b.t - a.t), launches })
       }
       return res.status(200).json({ items: items.slice(0, 48), launches })
     } catch (e) { console.error('gallery', e.message); return res.status(200).json({ items: [], launches: 0 }) }
   }
 
   res.setHeader('Cache-Control', 'no-store')
+  if (req.method === 'PUT') {
+    const tok = process.env.OUTPIX_ADMIN_TOKEN
+    if (!tok || req.headers['x-admin'] !== tok) return res.status(403).json({ error: 'Forbidden' })
+    const b = typeof req.body === 'string' ? parse(req.body || '{}') || {} : (req.body || {})
+    const wk = weekOf()
+    if (!b.name) { await redis([['DEL', `opx:chtheme:${wk.key}`]]); return res.status(200).json({ reset: true }) }
+    await redis([['SET', `opx:chtheme:${wk.key}`, JSON.stringify({ name: b.name, desc: b.desc || '', prompt: b.prompt || '' }), 'EX', 8 * 86400]])
+    return res.status(200).json({ ok: true, week: wk.key })
+  }
   if (req.method === 'DELETE') {
     const tok = process.env.OUTPIX_ADMIN_TOKEN
     if (!tok || req.headers['x-admin'] !== tok) return res.status(403).json({ error: 'Forbidden' })
@@ -83,6 +100,30 @@ export default async function handler(req, res) {
       await redis(cmds)
       return res.status(200).json({ ok: true, cid, profile: prof })
     } catch (e) { console.error('profile', e.message); return res.status(500).json({ error: 'Try again.' }) }
+  }
+  // mark likes as seen (clears the new-likes dot)
+  if (body.seen) {
+    const cid = cidOf(user), { items } = await loadItems()
+    const likes = items.filter(i => i.by === cid).reduce((a, i) => a + (i.likes || 0), 0)
+    await redis([['HSET', 'opx:seen', cid, likes]])
+    return res.status(200).json({ ok: true, seen: likes })
+  }
+  // enter one of your own launches (shared this week) into the weekly challenge
+  if (body.enter) {
+    const eid = String(body.enter).replace(/[^a-z0-9]/gi, '').slice(0, 16), cid = cidOf(user), wk = weekOf()
+    try {
+      const { items } = await loadItems({ likes: false })
+      const it = items.find(i => i.id === eid)
+      if (!it || it.by !== cid) return res.status(404).json({ error: 'Only your own shared launches can enter.' })
+      if (it.t < wk.start) return res.status(400).json({ error: 'Only launches shared this week can enter.' })
+      const ck = `opx:chn:${wk.key}:${cid}`
+      const [isIn] = await redis([['SISMEMBER', `opx:ch:${wk.key}`, eid]])
+      if (isIn) return res.status(200).json({ ok: true, already: true })
+      const [n] = await redis([['INCR', ck], ['EXPIRE', ck, 8 * 86400]])
+      if (n > 3) { await redis([['DECR', ck]]); return res.status(429).json({ error: 'You can enter 3 launches per week.' }) }
+      await redis([['SADD', `opx:ch:${wk.key}`, eid], ['EXPIRE', `opx:ch:${wk.key}`, 60 * 86400]])
+      return res.status(200).json({ ok: true })
+    } catch (e) { console.error('enter', e.message); return res.status(500).json({ error: 'Try again.' }) }
   }
   // like / unlike: one per user per entry
   if (body.like) {

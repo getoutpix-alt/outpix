@@ -539,6 +539,12 @@
       box.innerHTML='<span class="rxart">'+window.outpixLogo.svg(REMIX.logo_paths,REMIX.style)+'</span><span class="rxt"><b>Remixing $'+esc(REMIX.ticker)+'</b><span>Your launch gets the same '+esc(st)+' look. Write your own idea below.</span></span><button class="rxx" aria-label="Stop remixing">\u00d7</button>';
       box.hidden=false;box.querySelector('.rxx').addEventListener('click',function(){REMIX=null;box.hidden=true;history.replaceState(null,'',location.pathname)});
     }).catch(function(){})})();
+  // ---------- weekly challenge: create?challenge=1 prefills the theme, sharing also enters it ----------
+  var CHALLENGE=/[?&]challenge=1/.test(location.search);
+  if(CHALLENGE)fetch('/api/gallery?challenge=1',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(d){var c=d.challenge,box=document.getElementById('remix'),ta=document.getElementById('idea');if(!c||!box||REMIX)return;
+    if(ta&&!ta.value)ta.value=c.theme.prompt;
+    box.innerHTML='<span class="rxt"><b>Weekly challenge: '+esc(c.theme.name)+'</b><span>'+esc(c.theme.desc)+' Share your logo to the gallery and it enters automatically.</span></span><button class="rxx" aria-label="Leave challenge">\u00d7</button>';
+    box.hidden=false;box.querySelector('.rxx').addEventListener('click',function(){CHALLENGE=false;box.hidden=true;history.replaceState(null,'',location.pathname)})}).catch(function(){});
   // ---------- meme generator ----------
   var MEMES=null;
   function memeHTML(){
@@ -607,7 +613,8 @@
     b.disabled=true;b.textContent='Sharing\u2026';
     try{var token=await A.getToken();var r=await fetch('/api/gallery',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({id:currentId,style:lastStyle,pick:logoPick===1?1:0,name:namePick})});var d=await r.json().catch(function(){return{}});
       if(!r.ok)throw new Error(d.error||'Could not share right now.');
-      sharedIds[currentId]=1;b.disabled=false;b.textContent='Post on X';toast('Added to the gallery');renderHist();
+      sharedIds[currentId]=1;b.disabled=false;b.textContent='Post on X';toast('Added to the gallery');
+      if(CHALLENGE){fetch('/api/gallery',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({enter:currentId})}).then(function(r){return r.json().then(function(d){toast(r.ok?'Added to the gallery and entered the weekly challenge':(d.error||'Shared, but could not enter the challenge'))})}).catch(function(){})}renderHist();
     }catch(err){b.disabled=false;b.textContent='Share to gallery';toast(err.message)}
   });
   // ---------- your launches (history) ----------
