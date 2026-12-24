@@ -83,8 +83,8 @@ export const TOKEN_CA = (process.env.OUTPIX_TOKEN_CA || '').toLowerCase()
 export const COSTS = { copy: 1, mascot: 2, stk: 6 }
 export const PACKS = [{ usdg: 5, credits: 25 }, { usdg: 20, credits: 120 }, { usdg: 50, credits: 350 }]
 export const RATE = 5 // credits per USDG for amounts that don't match a pack
-// "min_tokens:daily_credits,..." e.g. 1000000:10 means holding 1M $OUTPIX gives 10 credits every day
-export const TIERS = String(process.env.OUTPIX_HOLD_TIERS || '1000000:10,5000000:30,20000000:80').split(',').map(x => x.split(':').map(Number)).filter(t => t[0] > 0 && t[1] > 0).sort((a, b) => a[0] - b[0])
+// "min_tokens:daily_credits,..." e.g. 500000:5 means holding 500K $OUTPIX gives 10 credits every day
+export const TIERS = String(process.env.OUTPIX_HOLD_TIERS || '500000:5,2000000:15,10000000:50').split(',').map(x => x.split(':').map(Number)).filter(t => t[0] > 0 && t[1] > 0).sort((a, b) => a[0] - b[0])
 const today = () => new Date().toISOString().slice(0, 10)
 
 export async function rpc(method, params) {
