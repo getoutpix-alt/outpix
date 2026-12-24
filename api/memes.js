@@ -15,7 +15,7 @@ const TOOL = {
         items: {
           type: 'object',
           properties: {
-            format: { type: 'string', enum: FORMATS, description: 'classic: top + bottom text over the image. pov: one caption starting with "POV:". nobody: top is what nobody asked, bottom is what holders do (no "Nobody:" prefix, it is added). versus: top describes other people, bottom describes holders of the ticker (short, no labels). breaking: top is a short news headline, bottom a punchy subline.' },
+            format: { type: 'string', enum: FORMATS, description: 'classic: top + bottom text over the image. pov: one caption starting with "POV:". nobody: top is the thing nobody asked for, bottom is what holders do anyway. Prefixes "Nobody:" and "$TICKER holders:" are added for you, so never start top or bottom with them. versus: top describes other people, bottom describes holders of the ticker (short, no labels). breaking: top is a short news headline, bottom a punchy subline.' },
             top: { type: 'string', description: 'Max 60 characters.' },
             bottom: { type: 'string', description: 'Max 60 characters. Empty for pov.' }
           },

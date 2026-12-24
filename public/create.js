@@ -538,9 +538,10 @@
       '<div class="mmgrid" id="mmgrid">'+(MEMES?MEMES.map(function(m,i){return '<div class="mmc"><canvas width="1080" height="1080" data-mi="'+i+'"></canvas><button class="cpy" data-mm="'+i+'">PNG</button></div>'}).join(''):'')+'</div>'+
       '<div class="mmgo"><button class="btn btn-w btn-sm" data-mm="gen">'+(MEMES?'\u21bb New memes':'Make 6 memes')+'</button><span class="hint">Uses your mascot if you made one, otherwise your logo \u00b7 2 free a day, then 1 credit</span></div></div>';
   }
-  function memeText(c,txt,x,y,maxW,size,align,fill,stroke){
-    c.font='800 '+size+'px Sora, system-ui, sans-serif';var lines=vWrap(c,txt,maxW);while(lines.length>2&&size>34){size-=6;c.font='800 '+size+'px Sora, system-ui, sans-serif';lines=vWrap(c,txt,maxW)}
-    c.textAlign=align||'center';c.lineJoin='round';lines.forEach(function(l,i){var yy=y+i*size*1.08;if(stroke){c.strokeStyle=stroke;c.lineWidth=size*.16;c.strokeText(l,x,yy)}c.fillStyle=fill||'#fff';c.fillText(l,x,yy)});return lines.length*size*1.08
+  function memeFit(c,txt,maxW,size,maxLines){var lines;for(;;){c.font='800 '+size+'px Sora, system-ui, sans-serif';lines=vWrap(c,txt,maxW);var wide=lines.some(function(l){return c.measureText(l).width>maxW});if((lines.length<=maxLines&&!wide)||size<=34)break;size-=4}return{size:size,lines:lines.slice(0,maxLines+1)}}
+  function memeText(c,txt,x,y,maxW,size,align,fill,stroke,fromBottom){
+    var f=memeFit(c,txt,maxW,size,2),lh=f.size*1.06;c.font='800 '+f.size+'px Sora, system-ui, sans-serif';if(fromBottom)y=y-(f.lines.length-1)*lh;
+    c.textAlign=align||'center';c.lineJoin='round';f.lines.forEach(function(l,i){var yy=y+i*lh;if(stroke){c.strokeStyle=stroke;c.lineWidth=f.size*.16;c.strokeText(l,x,yy)}c.fillStyle=fill||'#fff';c.fillText(l,x,yy)});
   }
   function memeDraw(cv,m,img,isMascot){
     var c=cv.getContext('2d'),W=1080,H=1080,tk=kTick(),acc=ACC[lastStyle]||'#fff';
@@ -550,7 +551,7 @@
     c.clearRect(0,0,W,H);c.textBaseline='alphabetic';
     if(m.format==='pov'||m.format==='nobody'){
       c.fillStyle='#fff';c.fillRect(0,0,W,H);var txt=m.format==='pov'?m.top:'Nobody: '+m.top;
-      c.font='600 54px Sora, system-ui, sans-serif';var l1=vWrap(c,txt,W-120);var l2=m.format==='nobody'?vWrap(c,'$'+tk+' holders: '+m.bottom,W-120):[];
+      c.font='600 54px Sora, system-ui, sans-serif';var l1=vWrap(c,txt,W-120);var bt=String(m.bottom||'').replace(new RegExp('^\\$?'+tk+'\\s+holders[:,]?\\s*','i'),'');var l2=m.format==='nobody'?vWrap(c,'$'+tk+' holders: '+bt,W-120):[];
       var bh=70+(l1.length+(l2.length?l2.length+0.6:0))*64;c.fillStyle='#111';c.textAlign='left';
       l1.forEach(function(l,i){c.fillText(l,60,95+i*64)});l2.forEach(function(l,i){c.fillText(l,60,95+(l1.length+.6+i)*64)});
       cover(0,bh,W,H-bh);
@@ -568,8 +569,8 @@
       c.fillStyle='rgba(255,255,255,.96)';c.fillRect(48,H-262,W-96,150);c.fillStyle='#0b0b0d';c.font='800 46px Sora, system-ui, sans-serif';vWrap(c,up(m.top),W-150).slice(0,2).forEach(function(l,i){c.fillText(l,72,H-205+i*52)});
       c.fillStyle='#16161a';c.fillRect(48,H-112,W-96,56);c.fillStyle='#e4e4ea';c.font='500 26px "Geist Mono", ui-monospace, monospace';c.fillText(up(m.bottom).slice(0,58),72,H-75);
     }else{
-      cover(0,0,W,H);memeText(c,up(m.top),W/2,118,W-90,92,'center','#fff','#000');
-      c.font='800 92px Sora, system-ui, sans-serif';var lb=vWrap(c,up(m.bottom),W-90).length;memeText(c,up(m.bottom),W/2,H-60-(Math.min(lb,2)-1)*99,W-90,92,'center','#fff','#000');
+      cover(0,0,W,H);memeText(c,up(m.top),W/2,118,W-110,92,'center','#fff','#000');
+      memeText(c,up(m.bottom),W/2,H-70,W-110,92,'center','#fff','#000',true);
     }
     c.globalAlpha=.7;c.textAlign='right';c.font='500 20px "Geist Mono", ui-monospace, monospace';c.fillStyle=m.format==='pov'||m.format==='nobody'?'#888':'#fff';c.fillText('$'+tk+' \u00b7 outpix.xyz',W-28,H-24);c.globalAlpha=1;
   }
