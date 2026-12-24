@@ -24,7 +24,9 @@
   fetch('/api/gallery',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(d){
     var items=(d.items||[]).slice(0,8),strip=document.getElementById('gstrip'),sec=document.getElementById('fresh');
     if(strip&&sec&&items.length>=4){
-      strip.innerHTML=items.map(function(it){return '<a class="gcard" href="gallery"><span class="gart">'+L.svg(it.logo_paths,it.style)+'</span><b>$'+esc(it.ticker)+'</b><span>'+esc(it.tagline)+'</span></a>'}).join('');
+      var cards=items.map(function(it){return '<a class="gcard" href="gallery"><span class="gart">'+L.svg(it.logo_paths,it.style)+'</span><b>$'+esc(it.ticker)+'</b><span>'+esc(it.tagline)+'</span></a>'}).join('');
+      // two copies side by side, the track slides left by exactly one copy and loops seamlessly
+      strip.innerHTML='<div class="gmq" style="--n:'+items.length+'">'+cards+cards.replace(/<a /g,'<a aria-hidden="true" tabindex="-1" ')+'</div>';
       sec.hidden=false;
     }
   }).catch(function(){});
