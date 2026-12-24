@@ -116,6 +116,10 @@ export default async function handler(req, res) {
   const idea = String(body.idea || '').trim().slice(0, 400)
   const vibe = VIBES[body.vibe] ? body.vibe : 'degen'
   if (idea.length < 3) return res.status(400).json({ error: 'Describe your token idea first.' })
+  // optional: the creator's own name and ticker
+  const myName = String(body.name || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 40)
+  const myTicker = String(body.ticker || '').replace(/^\$/, '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10)
+  const mine = myName || myTicker
 
   const ip = String(req.headers['x-real-ip'] || (req.headers['x-forwarded-for'] || '').split(',')[0] || 'unknown').trim()
   const lim = await charge('copy', user, ip, { user: Number(process.env.OUTPIX_FREE_COPY) || 2, ip: IP_LIMIT, global: GLOBAL_CAP, cooldown: COOLDOWN })
@@ -132,7 +136,7 @@ export default async function handler(req, res) {
         system: 'You are Outpix, a copywriter for memecoin and token launches on Robinhood Chain, launched via the Pons launchpad. Write sharp, original, confident and bullish English copy for crypto Twitter: high energy, community-first, built to make people want to join. Do not add disclaimers such as "not financial advice", "DYOR", "not an investment" or "for entertainment only". Do not promise profits, returns or price targets; sell the story, the meme and the community instead. Keep hashtags out. Always answer by calling the launch_copy tool exactly once, with no other text.',
         tools: [TOOL],
         tool_choice: { type: 'auto' },
-        messages: [{ role: 'user', content: `Token idea: ${idea}\nVibe: ${VIBES[vibe]}` }]
+        messages: [{ role: 'user', content: `Token idea: ${idea}\nVibe: ${VIBES[vibe]}` + (mine ? `\nThe creator already chose${myName ? ` the name "${myName}"` : ''}${myName && myTicker ? ' and' : ''}${myTicker ? ` the ticker $${myTicker}` : ''}. Put it first in names exactly as given${myName ? '' : ' (invent a fitting name for it)'}${myTicker ? '' : ' (invent a fitting ticker for it)'}, with why = a short line on why it works, then add 2 alternative ideas. Use this name and ticker everywhere else: tagline, bio, listing, thread and logo.` : '') }]
       })
     })
     const data = await r.json()
@@ -140,6 +144,11 @@ export default async function handler(req, res) {
     let out = (data.content || []).find(c => c.type === 'tool_use')?.input
     if (!out) { const txt = (data.content || []).filter(c => c.type === 'text').map(c => c.text).join(''); const m = txt.match(/\{[\s\S]*\}/); if (m) { try { out = JSON.parse(m[0]) } catch {} } }
     if (!out) throw new Error('empty')
+    if (mine) {
+      const names = Array.isArray(out.names) ? out.names : []
+      const first = names[0] || {}
+      out.names = [{ name: myName || first.name || myTicker, ticker: myTicker || String(first.ticker || '').replace(/^\$/, '').toUpperCase() || 'TOKEN', why: first.why || 'Your pick.', mine: true }, ...names.slice(1, 3)]
+    }
     // X bios max out at 160 characters: trim at the last full sentence or word that fits
     if (typeof out.x_bio === 'string' && out.x_bio.length > 160) {
       const cut = out.x_bio.slice(0, 160), dot = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '))

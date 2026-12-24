@@ -34,6 +34,12 @@
       <label class="lbl" for="idea">Your token idea</label>
       <textarea id="idea" maxlength="400" rows="3" placeholder="An AI agent that trades tokenized stocks on Robinhood Chain while you sleep"></textarea>
       <div class="crow"><span class="hint" id="cnt">0 / 400</span></div>
+      <label class="lbl" for="tname">Name &amp; ticker <span class="opt">optional</span></label>
+      <div class="nt">
+        <input id="tname" maxlength="40" autocomplete="off" placeholder="Name, e.g. Never Sell Bull">
+        <div class="ntk"><span>$</span><input id="ttick" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="TICKER"></div>
+      </div>
+      <p class="nthint">Already have a name or ticker? We'll build everything around it. Leave empty and we'll suggest 3.</p>
       <div class="lbl" style="margin-top:18px">Vibe</div>
       <div class="chips" id="vibes">
         <span class="chip on" data-v="degen">Degen</span><span class="chip" data-v="clean">Clean</span><span class="chip" data-v="funny">Funny</span><span class="chip" data-v="serious">Serious</span>

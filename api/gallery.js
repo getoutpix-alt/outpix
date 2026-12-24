@@ -43,7 +43,7 @@ export default async function handler(req, res) {
     const [isNew, n] = await redis([['SADD', 'opx:gallery:ids', id], ['INCR', k], ['EXPIRE', k, 90000]])
     if (!isNew) { await redis([['DECR', k]]); return res.status(200).json({ ok: true, already: true }) }
     if (n > SHARE_LIMIT) { await redis([['SREM', 'opx:gallery:ids', id], ['DECR', k]]); return res.status(429).json({ error: `You can share ${SHARE_LIMIT} launches per day.` }) }
-    const c = it.copy || {}, nm = (c.names && c.names[0]) || {}
+    const c = it.copy || {}, ni = Math.max(0, Math.min(2, Number(body.name) || 0)), nm = (c.names && (c.names[ni] || c.names[0])) || {}
     const paths = body.pick === 1 && Array.isArray(c.logo_alt_paths) && c.logo_alt_paths.length ? c.logo_alt_paths : (c.logo_paths || [])
     const entry = { id, t: Date.now(), name: String(nm.name || '').slice(0, 40), ticker: String(nm.ticker || '').replace(/^\$/, '').slice(0, 8), tagline: String(c.tagline || '').slice(0, 80), logo_paths: paths, style }
     await redis([['LPUSH', 'opx:gallery', JSON.stringify(entry)], ['LTRIM', 'opx:gallery', 0, 199]])

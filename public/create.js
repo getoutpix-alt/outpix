@@ -74,8 +74,8 @@
       }
     }
     // ticker + name
-    var tk = String((d.names && d.names[0] && d.names[0].ticker) || 'TOKEN').replace(/^\$/, '').toUpperCase();
-    var nm = (d.names && d.names[0] && d.names[0].name) || '';
+    var tk = String((curName(d).ticker) || 'TOKEN').replace(/^\$/, '').toUpperCase();
+    var nm = curName(d).name || '';
     var k1 = vEase(vSeg(t, 1.9, 2.7));
     ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
     ctx.globalAlpha = fin * fout * k1;
@@ -170,7 +170,7 @@
     if(b.dataset.m==='dl'&&lastMascotUrl){fetch(lastMascotUrl).then(function(r){return r.blob()}).then(function(bl){dl(lastName+'-mascot.png',bl)}).catch(function(){window.open(lastMascotUrl,'_blank','noopener')})}
   });
   // ---------- your own logo (stays in the browser) ----------
-  var customLogo=null,useMine=false,kitData=null,logoPick=0,aiLogo=null,bgColor='',stickerImgs=null;
+  var customLogo=null,useMine=false,kitData=null,logoPick=0,namePick=0,aiLogo=null,bgColor='',stickerImgs=null;
   function pathsFor(c,k){return k===1&&c&&c.logo_alt_paths&&c.logo_alt_paths.length?c.logo_alt_paths:((c&&c.logo_paths)||[])}
   function showingAi(){return !useMine&&logoPick===2&&aiLogo&&aiLogo.img}
   // the image every output uses: your upload, the AI render or the vector concept
@@ -195,6 +195,10 @@
   var BGS=[['','Auto'],['#0b0b0c','Black'],['#f4f4f6','White'],['#0c3b1f','Green'],['#0f2350','Blue'],['#2b1452','Purple'],['#4a2108','Orange']];
   function bgRow(){return '<div class="chips lst lbg"'+(useMine&&customLogo||showingAi()?' hidden':'')+'><span class="lbgl">Background</span>'+BGS.map(function(b){return '<span class="sw'+(bgColor===b[0]?' on':'')+'" data-bg="'+b[0]+'" title="'+b[1]+'" style="background:'+(b[0]||'linear-gradient(135deg,#2a2a2f,#070708)')+'"></span>'}).join('')+'<label class="sw swc" title="Custom colour"><input type="color" id="bgc" value="'+(bgColor||'#1a1a1f')+'"></label></div>'}
   function setPaths(){lastPaths=pathsFor(kitData,logoPick===1?1:0);lastSVG=lastPaths.length?logoSVG(lastPaths,lastStyle,bgColor):''}
+  out.addEventListener('click',function(e){var m=e.target.closest('[data-nm]');if(!m)return;var i=+m.dataset.nm;if(i===namePick)return;namePick=i;
+    out.querySelectorAll('[data-nm]').forEach(function(x){var on=+x.dataset.nm===i;x.classList.toggle('on',on);var u=x.querySelector('.use');if(u)u.textContent=on?'Using':'Use'});
+    var n=curName(kitData||{});lastName='outpix-'+String(n.ticker||'logo').replace(/^\$/,'').toLowerCase();redrawAll();toast('Using '+(n.name||'')+' ($'+String(n.ticker||'').replace(/^\$/,'').toUpperCase()+')')});
+  (function(){var tt=document.getElementById('ttick');if(tt)tt.addEventListener('input',function(){var v=tt.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,10);if(v!==tt.value)tt.value=v})})();
   out.addEventListener('click',function(e){var b=e.target.closest('[data-lp]');if(!b)return;var k=b.dataset.lp;
     if(k==='mine'){useMine=true}else{useMine=false;logoPick=+k;if(k==='2'&&!(aiLogo&&aiLogo.img)){toast(aiLogo&&aiLogo.err?aiLogo.err:'The AI logo is still rendering\u2026');logoPick=0}}
     setPaths();redrawAll()});
@@ -240,8 +244,9 @@
   }
   function kitLogo(cb){curLogoImg(cb)}
 
-  function kTick(){var d=kitData||{};return String((d.names&&d.names[0]&&d.names[0].ticker)||'TOKEN').replace(/^\$/,'').toUpperCase()}
-  function kName(){var d=kitData||{};return (d.names&&d.names[0]&&d.names[0].name)||''}
+  function kTick(){var d=kitData||{};return String(curName(d).ticker||'TOKEN').replace(/^\$/,'').toUpperCase()}
+  function kName(){var d=kitData||{};return curName(d).name||''}
+  function curName(d){var n=(d&&d.names)||[];return n[namePick]||n[0]||{}}
   function fitImg(ctx,im,cx,cy,box){var r=Math.min(box/im.width,box/im.height),w=im.width*r,h=im.height*r;ctx.drawImage(im,cx-w/2,cy-h/2,w,h)}
   function kBg(ctx,W,H){var g=ctx.createRadialGradient(W*.7,H*.4,20,W*.6,H*.5,W*.8);g.addColorStop(0,'#202026');g.addColorStop(.6,'#0b0b0d');g.addColorStop(1,'#040405');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
     ctx.fillStyle='rgba(255,255,255,.05)';for(var y=24;y<H;y+=30)for(var x=24;x<W;x+=30)ctx.fillRect(x,y,2,2)}
@@ -369,7 +374,7 @@
   out.addEventListener('click',async function(e){var b=e.target.closest('[data-share]');if(!b||!currentId||sharedIds[currentId])return;
     var A=window.outpixAuth;if(!A||!A.authenticated){A&&A.login();return}
     b.disabled=true;b.textContent='Sharing\u2026';
-    try{var token=await A.getToken();var r=await fetch('/api/gallery',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({id:currentId,style:lastStyle,pick:logoPick===1?1:0})});var d=await r.json().catch(function(){return{}});
+    try{var token=await A.getToken();var r=await fetch('/api/gallery',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({id:currentId,style:lastStyle,pick:logoPick===1?1:0,name:namePick})});var d=await r.json().catch(function(){return{}});
       if(!r.ok)throw new Error(d.error||'Could not share right now.');
       sharedIds[currentId]=1;b.textContent='Shared \u2713';toast('Added to the gallery');renderHist();
     }catch(err){b.disabled=false;b.textContent='Share to gallery';toast(err.message)}
@@ -394,12 +399,13 @@
   var currentId='',hist=[],sharedIds={},currentRenderId=null;
   function render(c,id){
     store={};currentId=id||'';
-    var names=(c.names||[]).map(function(n){return '<div class="nm"><b>'+esc(n.name)+'</b><span class="tk">$'+esc(String(n.ticker||'').replace(/^\$/,''))+'</span><span></span><p>'+esc(n.why)+'</p></div>'}).join('');
+    if(id!==currentRenderId)namePick=0;
+    var names=(c.names||[]).map(function(n,i){return '<div class="nm'+(i===namePick?' on':'')+'" data-nm="'+i+'"><b>'+esc(n.name)+'</b><span class="tk">$'+esc(String(n.ticker||'').replace(/^\$/,''))+'</span><span class="use">'+(i===namePick?'Using':'Use')+'</span><p>'+esc(n.why)+(n.mine?'<span class="mine">your pick</span>':'')+'</p></div>'}).join('');
     var namesTxt=(c.names||[]).map(function(n){return n.name+' ($'+String(n.ticker||'').replace(/^\$/,'')+')'}).join('\n');
     var thread=(c.thread||[]).map(function(t,i){store['t'+i]=t;return '<div class="tw"><i>'+(i+1)+'/'+(c.thread.length)+'</i><span>'+esc(t)+'</span><button class="cpy" data-c="t'+i+'">Copy</button></div>'}).join('');
     if(id!==currentRenderId){currentRenderId=id;logoPick=0;aiLogo=null;stickerImgs=null;bgColor='';kitData=c;setTimeout(function(){loadAiLogo(c,id)},0)}
     kitData=c;lastPaths=pathsFor(c,logoPick===1?1:0);lastSVG=lastPaths.length?logoSVG(lastPaths,lastStyle,bgColor):'';
-    var tk=(c.names&&c.names[0]&&c.names[0].ticker)?String(c.names[0].ticker).replace(/^\$/,'').toLowerCase():'logo';lastName='outpix-'+tk;
+    var tk=curName(c).ticker?String(curName(c).ticker).replace(/^\$/,'').toLowerCase():'logo';lastName='outpix-'+tk;
     var logo=lastSVG?'<div class="ob lg"><div class="oh"><span class="lbl">Logo</span><span class="dls">'+(currentId?'<button class="cpy shr" data-share>'+(sharedIds[currentId]?'Shared \u2713':'Share to gallery')+'</button>':'')+'<button class="cpy" data-dl="png">PNG</button><button class="cpy" data-dl="svg">SVG</button></span></div><div class="lgart">'+logoArt()+'</div>'+lopts(c)+'<div class="chips lst lstyles"'+(useMine&&customLogo||showingAi()?' hidden':'')+'>'+Object.keys(LOGO_STYLES).map(function(k){return '<span class="chip'+(k===lastStyle?' on':'')+'" data-st="'+k+'">'+LOGO_STYLES[k].name+'</span>'}).join('')+'</div>'+bgRow()+'</div>':'';
     out.innerHTML=logo+
       block('names','Name ideas',names,false,namesTxt)+
@@ -433,7 +439,7 @@
     out.scrollIntoView({behavior:'smooth',block:'start'});
     try{
       var token=await A.getToken();
-      var r=await fetch('/api/copy',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({idea:text,vibe:vibe})});
+      var r=await fetch('/api/copy',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({idea:text,vibe:vibe,name:(document.getElementById('tname')||{}).value||'',ticker:(document.getElementById('ttick')||{}).value||''})});
       var d=await r.json().catch(function(){return{}});
       if(!r.ok){if(d.code==='no_credits'&&window.outpixCredits)window.outpixCredits.show();throw new Error(d.error||'Something went wrong. Try again.')}
       render(d.copy,d.id);if(window.outpixCredits)window.outpixCredits.refresh();
