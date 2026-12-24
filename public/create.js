@@ -78,13 +78,13 @@
     var k1 = vEase(vSeg(t, 1.9, 2.7));
     ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
     ctx.globalAlpha = fin * fout * k1;
-    ctx.fillStyle = '#fafafa'; ctx.font = '700 ' + R.tf + 'px "Bricolage Grotesque", system-ui, sans-serif';
+    ctx.fillStyle = '#fafafa'; ctx.font = '700 ' + R.tf + 'px Sora, system-ui, sans-serif';
     ctx.fillText('$' + tk, W / 2, H * R.tick + 30 * (1 - k1));
     ctx.globalAlpha = fin * fout * vEase(vSeg(t, 2.3, 3.0));
     ctx.fillStyle = '#8d8d96'; ctx.font = '500 30px "Geist Mono", ui-monospace, monospace';
     ctx.fillText(nm.toUpperCase().split('').join(' '), W / 2, H * R.tick + 58);
     // tagline
-    ctx.font = '600 ' + (R.tgf || 46) + 'px "Bricolage Grotesque", system-ui, sans-serif';
+    ctx.font = '600 ' + (R.tgf || 46) + 'px Sora, system-ui, sans-serif';
     var lines = vWrap(ctx, d.tagline || '', W - R.tw);
     lines.forEach(function (ln, i) {
       var k = vEase(vSeg(t, 3.0 + i * .35, 3.7 + i * .35));

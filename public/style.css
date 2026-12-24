@@ -1,4 +1,4 @@
-:root{--bg:#09090A;--s1:#111113;--s2:#18181B;--s3:#222226;--bd:#222226;--bd2:#2F2F34;--tx:#FAFAFA;--tx2:#B2B2BA;--mu:#76767E;--w:#FFFFFF;--disp:'Bricolage Grotesque',system-ui,sans-serif;--sans:'Geist',system-ui,sans-serif;--mono:'Geist Mono',ui-monospace,monospace}
+:root{--bg:#09090A;--s1:#111113;--s2:#18181B;--s3:#222226;--bd:#222226;--bd2:#2F2F34;--tx:#FAFAFA;--tx2:#B2B2BA;--mu:#76767E;--w:#FFFFFF;--disp:'Sora',system-ui,sans-serif;--sans:'Geist',system-ui,sans-serif;--mono:'Geist Mono',ui-monospace,monospace}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 html{background:var(--bg)}

@@ -11,7 +11,7 @@
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="explore.css">
 <style>
@@ -70,7 +70,7 @@
       <div class="panel">
         <div class="lbl">Prompt</div>
         <div class="field"><span id="typed"></span><span class="caret"></span></div>
-        <div class="chips" id="styles"><span class="chip on">Frog</span><span class="chip">Robot</span><span class="chip">Cat</span><span class="chip">Random</span></div>
+        <div class="chips" id="styles"><span class="chip on">Agent</span><span class="chip">Chart</span><span class="chip">Bull</span><span class="chip">Random</span></div>
         <button class="btn btn-w gen" id="genBtn">Generate kit <span class="arr"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h8M7.5 3.5L11 7l-3.5 3.5"/></svg></span></button>
       </div>
       <div class="wire"></div>
@@ -212,11 +212,11 @@
   var t=$('#toast'),tm;
   $$('.soon').forEach(function(a){a.addEventListener('click',function(ev){ev.preventDefault();t.classList.add('on');clearTimeout(tm);tm=setTimeout(function(){t.classList.remove('on');},2200);});});
   var P=[
-   ["............","..##....##..",".#..#..#..#.",".#.##..##.#.","..########..",".##########.","############","##.######.##","###......###",".##########.","..########..","............"],
    [".....##.....",".....##.....","..########..",".#........#.",".#.##..##.#.",".#.##..##.#.",".#........#.",".#..####..#.",".#........#.","..########..","...#....#...","..##....##.."],
-   [".#........#.",".##......##.",".###....###.",".##########.","############","##..####..##","##..####..##","############","#####..#####",".####..####.","..########..","............"]
+   ["............","..........#.",".........###","......#..###",".....###.###",".....###..#.","..#..###....",".###..#.....",".###........",".###........","..#.........","############"],
+   ["#..........#","##........##",".##......##.","..########..",".##########.",".#..####..#.",".#..####..#.",".##########.","..########..","..##.##.##..","...######...","............"]
   ];
-  var prompts=['pixel frog mascot, bold, black and white','retro robot coin, minimal, monochrome','sleepy cat astronaut, flat, ink style','surprise me: a brand new mascot'];
+  var prompts=['ai trading agent mascot, bold, black and white','green candles going up, minimal, monochrome','chrome bull for a stock token, flat, ink style','surprise me: a brand new mascot'];
   function randPat(){var g=[];for(var y=0;y<12;y++){var r='';for(var x=0;x<6;x++)r+=(y>0&&y<11&&Math.random()<.5)?'#':'.';g.push(r+r.split('').reverse().join(''));}return g;}
   var px=$('#px'),cells=[];
   for(var i=0;i<144;i++){var c=document.createElement('i');px.appendChild(c);cells.push(c);}

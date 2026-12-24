@@ -66,3 +66,28 @@ h1 span,h2 span{background:linear-gradient(180deg,#8a8a93,#5d5d66);-webkit-backg
 body:has(.ft){padding-bottom:0}
 .ft{padding-bottom:104px}
 @media(max-width:820px){.ft-word{margin-bottom:18px}}
+
+/* ---------- Calmer type scale (Sora headings) ---------- */
+h1{font-size:clamp(36px,4.8vw,64px);line-height:1.05;letter-spacing:-.04em;font-weight:600}
+h2{font-size:clamp(28px,3.3vw,44px);line-height:1.1;letter-spacing:-.035em;font-weight:600}
+.cta-box h2{font-size:clamp(30px,3.8vw,50px)}
+.cta-box p{font-size:16.5px}
+.lead{font-size:17px;line-height:1.6}
+.sub{font-size:16.5px;line-height:1.6}
+section{padding:112px 0}
+.grid{gap:14px}
+.pad{padding:24px}
+.card{border-radius:20px}
+.cta-box{padding:64px 32px;border-radius:28px}
+.btn{height:44px;font-size:14px}
+.ot.big{font-size:23px}
+.nm b{font-size:19px}
+.exprompt{font-size:21px}
+.exname b,.ft-logo{font-size:21px}
+.extag{font-size:16.5px}
+.doc h1{font-size:clamp(32px,4vw,46px)}
+.doc h2{font-size:clamp(23px,2.6vw,29px)}
+.gpage h1{font-size:clamp(34px,4.4vw,54px)}
+.dcard h4,.rs h4{font-size:18px}
+.ft-word{font-weight:600}
+@media(max-width:640px){section{padding:72px 0}h1{font-size:34px}h2{font-size:26px}.cta-box{padding:48px 20px}}
