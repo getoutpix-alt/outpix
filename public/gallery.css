@@ -28,3 +28,4 @@
 .glike.pop{transform:scale(1.15)}
 .gtabs .chip{cursor:pointer;user-select:none}
 .gtabs .chip.on{background:#fff;color:#000;border-color:#fff}
+.gtabs .gti{margin-right:2px;flex:none}
