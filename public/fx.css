@@ -91,3 +91,6 @@ section{padding:112px 0}
 .dcard h4,.rs h4{font-size:18px}
 .ft-word{font-weight:600}
 @media(max-width:640px){section{padding:72px 0}h1{font-size:34px}h2{font-size:26px}.cta-box{padding:48px 20px}}
+/* white buttons without an arrow icon: balanced padding */
+.btn-w:not(:has(.arr)){padding:0 18px}
+.btn-sm.btn-w:not(:has(.arr)){padding:0 14px}
