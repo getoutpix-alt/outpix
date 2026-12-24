@@ -16,8 +16,8 @@ const TOOL = {
           type: 'object',
           properties: {
             format: { type: 'string', enum: FORMATS, description: 'classic: top + bottom text over the image. pov: one caption starting with "POV:". nobody: top is the thing nobody asked for, bottom is what holders do anyway. Prefixes "Nobody:" and "$TICKER holders:" are added for you, so never start top or bottom with them. versus: top describes other people, bottom describes holders of the ticker (short, no labels). breaking: top is a short news headline, bottom a punchy subline.' },
-            top: { type: 'string', description: 'Max 60 characters.' },
-            bottom: { type: 'string', description: 'Max 60 characters. Empty for pov.' }
+            top: { type: 'string', description: 'Max 70 characters, a complete thought.' },
+            bottom: { type: 'string', description: 'Max 70 characters, a complete thought. Empty for pov.' }
           },
           required: ['format', 'top', 'bottom']
         }
@@ -53,7 +53,7 @@ export default async function handler(req, res) {
     const data = await r.json()
     if (!r.ok) { console.error('anthropic', r.status, data?.error?.message); throw new Error('upstream') }
     const out = (data.content || []).find(c => c.type === 'tool_use')?.input
-    const memes = (out?.memes || []).filter(m => m && m.top).slice(0, 6).map(m => ({ format: FORMATS.includes(m.format) ? m.format : 'classic', top: clean(m.top, 70), bottom: m.format === 'pov' ? '' : clean(m.bottom, 70) }))
+    const memes = (out?.memes || []).filter(m => m && m.top).slice(0, 6).map(m => ({ format: FORMATS.includes(m.format) ? m.format : 'classic', top: clean(m.top, 120), bottom: m.format === 'pov' ? '' : clean(m.bottom, 120) }))
     if (!memes.length) throw new Error('empty')
     await track(user, 'memes')
     return res.status(200).json({ memes })
