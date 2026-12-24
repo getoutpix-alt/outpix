@@ -30,7 +30,7 @@
   function vEase(x) { return 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3) }
   function vSeg(t, a, b) { return Math.min(1, Math.max(0, (t - a) / (b - a))) }
   function vLoadLogo(svg, cb) {
-    if (useMine && customLogo) { VID.img = customLogo.img; cb && cb(); return }
+    if ((useMine && customLogo) || showingAi()) { if (useMine && customLogo) { VID.img = customLogo.img; cb && cb(); return } return curLogoImg(function (im) { VID.img = im; cb && cb() }) }
     var u = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })), im = new Image();
     im.onload = function () { VID.img = im; cb && cb() }; im.onerror = function () { VID.img = null; cb && cb() }; im.src = u;
   }
@@ -141,7 +141,7 @@
     var b = e.target.closest('[data-r]'); if (!b || VID.busy) return; var cv = out.querySelector('#vcv'); if (!cv) return;
     vSetRatio(cv, b.dataset.r); out.querySelectorAll('[data-r]').forEach(function (x) { x.classList.toggle('on', x === b) }); vPlay(cv);
   });
-  out.addEventListener('click',function(e){var st=e.target.closest('[data-st]');if(st&&lastPaths.length){lastStyle=st.dataset.st;lastSVG=logoSVG(lastPaths,lastStyle);out.querySelector('.lgart').innerHTML=lastSVG;out.querySelectorAll('[data-st]').forEach(function(x){x.classList.toggle('on',x===st)});var cv=out.querySelector('#vcv');if(cv)vLoadLogo(lastSVG,function(){if(!VID.busy)vPlay(cv)});kitDraw();postDraw();return}
+  out.addEventListener('click',function(e){var st=e.target.closest('[data-st]');if(st&&lastPaths.length){lastStyle=st.dataset.st;lastSVG=logoSVG(lastPaths,lastStyle,bgColor);var lw=out.querySelector('.lopts');if(lw&&kitData)lw.outerHTML=lopts(kitData);out.querySelector('.lgart').innerHTML=lastSVG;out.querySelectorAll('[data-st]').forEach(function(x){x.classList.toggle('on',x===st)});var cv=out.querySelector('#vcv');if(cv)vLoadLogo(lastSVG,function(){if(!VID.busy)vPlay(cv)});kitDraw();postDraw();return}
     var b=e.target.closest('[data-dl]');if(!b||!lastSVG)return;
     if(b.dataset.dl==='svg'){dl(lastName+'-'+lastStyle+'.svg',new Blob([lastSVG],{type:'image/svg+xml'}));return}
     var img=new Image(),u=URL.createObjectURL(new Blob([lastSVG],{type:'image/svg+xml'}));
@@ -169,8 +169,45 @@
     if(b.dataset.m==='dl'&&lastMascotUrl){fetch(lastMascotUrl).then(function(r){return r.blob()}).then(function(bl){dl(lastName+'-mascot.png',bl)}).catch(function(){window.open(lastMascotUrl,'_blank','noopener')})}
   });
   // ---------- your own logo (stays in the browser) ----------
-  var customLogo=null,useMine=false,kitData=null;
-  function logoArt(){return useMine&&customLogo?'<img class="mine" src="'+customLogo.url+'" alt="Your logo">':lastSVG}
+  var customLogo=null,useMine=false,kitData=null,logoPick=0,aiLogo=null,bgColor='',stickerImgs=null;
+  function pathsFor(c,k){return k===1&&c&&c.logo_alt_paths&&c.logo_alt_paths.length?c.logo_alt_paths:((c&&c.logo_paths)||[])}
+  function showingAi(){return !useMine&&logoPick===2&&aiLogo&&aiLogo.img}
+  // the image every output uses: your upload, the AI render or the vector concept
+  function curLogoImg(cb){
+    if(useMine&&customLogo)return cb(customLogo.img);
+    if(showingAi()){if(!aiLogo.rounded){var c=document.createElement('canvas'),n=Math.min(aiLogo.img.width,aiLogo.img.height)||1024;c.width=c.height=n;var x=c.getContext('2d');vRound(x,0,0,n,n,n*.22);x.clip();x.drawImage(aiLogo.img,0,0,n,n);aiLogo.rounded=c}return cb(aiLogo.rounded)}
+    var im=new Image();im.onload=function(){cb(im)};im.src=URL.createObjectURL(new Blob([lastSVG],{type:'image/svg+xml'}));
+  }
+  function redrawAll(){
+    var a=out.querySelector('.lgart');if(a)a.innerHTML=logoArt();
+    var vec=!(useMine&&customLogo)&&!showingAi();out.querySelectorAll('.lstyles,.lbg').forEach(function(x){x.hidden=!vec});
+    out.querySelectorAll('[data-lp]').forEach(function(x){var k=x.dataset.lp;x.classList.toggle('on',useMine?k==='mine':String(logoPick)===k)});
+    var cv=out.querySelector('#vcv');if(cv)vLoadLogo(lastSVG,function(){if(!VID.busy)vPlay(cv)});kitDraw();postDraw();
+  }
+  function lopts(c){
+    var t=function(k,lab,inner){return '<button class="lopt" data-lp="'+k+'"><span class="lthumb">'+inner+'</span><span>'+lab+'</span></button>'};
+    return '<div class="lopts">'+(customLogo?t('mine','Your logo','<img src="'+customLogo.url+'" alt="">'):'')+
+      t('0','Concept A',logoSVG(pathsFor(c,0),lastStyle,bgColor))+
+      (c.logo_alt_paths&&c.logo_alt_paths.length?t('1','Concept B',logoSVG(pathsFor(c,1),lastStyle,bgColor)):'')+
+      t('2','AI render',aiLogo&&aiLogo.url?'<img src="'+aiLogo.url+'" alt="">':'<i class="lspin">'+(aiLogo&&aiLogo.err?'\u2715':'')+'</i>')+'</div>';
+  }
+  var BGS=[['','Auto'],['#0b0b0c','Black'],['#f4f4f6','White'],['#0c3b1f','Green'],['#0f2350','Blue'],['#2b1452','Purple'],['#4a2108','Orange']];
+  function bgRow(){return '<div class="chips lst lbg"'+(useMine&&customLogo||showingAi()?' hidden':'')+'><span class="lbgl">Background</span>'+BGS.map(function(b){return '<span class="sw'+(bgColor===b[0]?' on':'')+'" data-bg="'+b[0]+'" title="'+b[1]+'" style="background:'+(b[0]||'linear-gradient(135deg,#2a2a2f,#070708)')+'"></span>'}).join('')+'<label class="sw swc" title="Custom colour"><input type="color" id="bgc" value="'+(bgColor||'#1a1a1f')+'"></label></div>'}
+  function setPaths(){lastPaths=pathsFor(kitData,logoPick===1?1:0);lastSVG=lastPaths.length?logoSVG(lastPaths,lastStyle,bgColor):''}
+  out.addEventListener('click',function(e){var b=e.target.closest('[data-lp]');if(!b)return;var k=b.dataset.lp;
+    if(k==='mine'){useMine=true}else{useMine=false;logoPick=+k;if(k==='2'&&!(aiLogo&&aiLogo.img)){toast(aiLogo&&aiLogo.err?aiLogo.err:'The AI logo is still rendering\u2026');logoPick=0}}
+    setPaths();redrawAll()});
+  out.addEventListener('click',function(e){var b=e.target.closest('[data-bg]');if(!b)return;bgColor=b.dataset.bg;out.querySelectorAll('[data-bg]').forEach(function(x){x.classList.toggle('on',x===b)});setPaths();refreshThumbs();redrawAll()});
+  out.addEventListener('input',function(e){if(e.target.id!=='bgc')return;bgColor=e.target.value;out.querySelectorAll('[data-bg]').forEach(function(x){x.classList.remove('on')});setPaths();refreshThumbs();redrawAll()});
+  function refreshThumbs(){var w=out.querySelector('.lopts');if(w&&kitData)w.outerHTML=lopts(kitData);redrawAll()}
+  async function loadAiLogo(c,id){
+    aiLogo={};var A=window.outpixAuth;if(!c.logo_image_prompt||!A||!A.authenticated){aiLogo.err='AI render is not available for this launch.';return refreshThumbs()}
+    try{var token=await A.getToken();var r=await fetch('/api/logo',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({prompt:c.logo_image_prompt})});var d=await r.json().catch(function(){return{}});
+      if(currentId!==id)return;if(!r.ok)throw new Error(d.error||'AI render failed.');
+      var im=new Image();im.crossOrigin='anonymous';im.onload=function(){if(currentId!==id)return;aiLogo={url:d.url,img:im};refreshThumbs()};im.onerror=function(){aiLogo={err:'AI render failed.'};refreshThumbs()};im.src=d.url;
+    }catch(err){if(currentId===id){aiLogo={err:err.message};refreshThumbs()}}
+  }
+  function logoArt(){return useMine&&customLogo?'<img class="mine" src="'+customLogo.url+'" alt="Your logo">':showingAi()?'<img class="mine" src="'+aiLogo.url+'" alt="AI logo">':lastSVG}
   var upEl=$('#up'),upf=$('#upf'),upd=$('#upd');
   function setUpload(file){
     if(!file)return;
@@ -198,12 +235,10 @@
     return '<div class="ob wide kit"><div class="oh"><span class="lbl">Launch kit \u00b7 banner, PFP, stickers</span><span class="dls"><button class="cpy" data-k="all">Download all (.zip)</button></span></div>'+
       '<div class="kgrid"><div class="kb"><canvas id="kban" width="1500" height="500"></canvas><div class="krow"><span>X banner \u00b7 1500\u00d7500</span><button class="cpy" data-k="ban">PNG</button></div></div>'+
       '<div class="kp"><canvas id="kpfp" width="400" height="400"></canvas><div class="krow"><span>PFP \u00b7 400\u00d7400</span><button class="cpy" data-k="pfp">PNG</button></div></div></div>'+
-      '<div class="lbl" style="margin:18px 0 10px">Telegram stickers \u00b7 512\u00d7512</div><div class="kst">'+STICK.map(function(_,i){return '<div class="ks"><canvas data-si="'+i+'" width="512" height="512"></canvas></div>'}).join('')+'</div></div>';
+      '<div class="kshd"><span class="lbl" style="margin:0">Telegram stickers \u00b7 512\u00d7512</span><button class="cpy" data-k="ai">'+(stickerImgs?'Remake AI stickers':'Make AI stickers from mascot')+'</button></div><div class="kst">'+STICK.map(function(_,i){return '<div class="ks"><canvas data-si="'+i+'" width="512" height="512"></canvas></div>'}).join('')+'</div></div>';
   }
-  function kitLogo(cb){
-    if(useMine&&customLogo)return cb(customLogo.img);
-    var im=new Image();im.onload=function(){cb(im)};im.src=URL.createObjectURL(new Blob([lastSVG],{type:'image/svg+xml'}));
-  }
+  function kitLogo(cb){curLogoImg(cb)}
+
   function kTick(){var d=kitData||{};return String((d.names&&d.names[0]&&d.names[0].ticker)||'TOKEN').replace(/^\$/,'').toUpperCase()}
   function kName(){var d=kitData||{};return (d.names&&d.names[0]&&d.names[0].name)||''}
   function fitImg(ctx,im,cx,cy,box){var r=Math.min(box/im.width,box/im.height),w=im.width*r,h=im.height*r;ctx.drawImage(im,cx-w/2,cy-h/2,w,h)}
@@ -224,7 +259,7 @@
       c.fillStyle=acc;c.beginPath();c.arc(504,75,6,0,7);c.fill();c.fillStyle='#e4e4ea';c.fillText(lab,520,82);
       var p=out.querySelector('#kpfp').getContext('2d');kBg(p,400,400);p.save();p.shadowColor='rgba(0,0,0,.55)';p.shadowBlur=21;p.shadowOffsetY=8;fitImg(p,im,200,200,useMine&&customLogo?300:400);p.restore();
       out.querySelectorAll('[data-si]').forEach(function(cv){var s=cv.getContext('2d'),i=+cv.dataset.si,txt=STICK[i].replace('TICKER',tk);
-        s.clearRect(0,0,512,512);s.save();s.shadowColor='rgba(0,0,0,.45)';s.shadowBlur=18;s.shadowOffsetY=8;fitImg(s,im,256,214,340);s.restore();
+        s.clearRect(0,0,512,512);var si=stickerImgs&&stickerImgs[i];s.save();s.shadowColor='rgba(0,0,0,.45)';s.shadowBlur=18;s.shadowOffsetY=8;if(si)fitImg(s,si,256,200,400);else fitImg(s,im,256,214,340);s.restore();
         s.font='700 '+(txt.length>8?54:72)+'px Sora, system-ui, sans-serif';var tw=s.measureText(txt).width+56,th=txt.length>8?80:96;
         s.save();s.translate(256,424);s.rotate((i%2?1:-1)*.05);s.fillStyle='#fff';s.strokeStyle='#000';s.lineWidth=6;vRound(s,-tw/2,-th/2,tw,th,th/2);s.fill();s.stroke();
         s.fillStyle='#09090a';s.textAlign='center';s.textBaseline='middle';s.fillText(txt,0,4);s.restore()});
@@ -232,6 +267,7 @@
   }
   function cvBlob(cv){return new Promise(function(r){cv.toBlob(r,'image/png')})}
   out.addEventListener('click',async function(e){var b=e.target.closest('[data-k]');if(!b)return;var k=b.dataset.k,tk=kTick().toLowerCase();
+    if(k==='ai')return makeStickers(b);
     if(k==='ban')return dl('outpix-'+tk+'-x-banner.png',await cvBlob(out.querySelector('#kban')));
     if(k==='pfp')return dl('outpix-'+tk+'-pfp.png',await cvBlob(out.querySelector('#kpfp')));
     var files=[['x-banner.png',out.querySelector('#kban')],['pfp.png',out.querySelector('#kpfp')]];
@@ -239,6 +275,17 @@
     var parts=[];for(var i=0;i<files.length;i++)parts.push([files[i][0],new Uint8Array(await (await cvBlob(files[i][1])).arrayBuffer())]);
     dl('outpix-'+tk+'-launch-kit.zip',zipStore(parts));
   });
+  async function makeStickers(b){
+    if(!lastMascotUrl){toast('Generate your mascot first (Mascot section below).');var m=out.querySelector('#mimg');if(m)m.scrollIntoView({behavior:'smooth',block:'center'});return}
+    var A=window.outpixAuth;if(!A||!A.authenticated){A&&A.login();return}
+    var old=b.textContent;b.disabled=true;b.textContent='Drawing 6 stickers\u2026';
+    try{var token=await A.getToken();var r=await fetch('/api/stickers',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({mascot_url:lastMascotUrl})});var d=await r.json().catch(function(){return{}});
+      if(!r.ok)throw new Error(d.error||'Sticker generation failed.');
+      stickerImgs=await Promise.all(d.stickers.map(function(st){return new Promise(function(res){var im=new Image();im.crossOrigin='anonymous';im.onload=function(){res(im)};im.onerror=function(){res(null)};im.src=st.url})}));
+      kitDraw();b.textContent='Remake AI stickers';toast('Stickers ready'+(typeof d.left==='number'?' \u00b7 '+d.left+' left today':''));
+    }catch(err){b.textContent=old;toast(err.message)}
+    b.disabled=false;
+  }
   // minimal ZIP writer (stored, no compression): enough for PNGs, which are already compressed
   var CRC=(function(){var t=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
   function crc32(d){var c=0xFFFFFFFF;for(var i=0;i<d.length;i++)c=CRC[(c^d[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
@@ -320,7 +367,7 @@
   out.addEventListener('click',async function(e){var b=e.target.closest('[data-share]');if(!b||!currentId||sharedIds[currentId])return;
     var A=window.outpixAuth;if(!A||!A.authenticated){A&&A.login();return}
     b.disabled=true;b.textContent='Sharing\u2026';
-    try{var token=await A.getToken();var r=await fetch('/api/gallery',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({id:currentId,style:lastStyle})});var d=await r.json().catch(function(){return{}});
+    try{var token=await A.getToken();var r=await fetch('/api/gallery',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({id:currentId,style:lastStyle,pick:logoPick===1?1:0})});var d=await r.json().catch(function(){return{}});
       if(!r.ok)throw new Error(d.error||'Could not share right now.');
       sharedIds[currentId]=1;b.textContent='Shared \u2713';toast('Added to the gallery');renderHist();
     }catch(err){b.disabled=false;b.textContent='Share to gallery';toast(err.message)}
@@ -342,15 +389,16 @@
     }catch(e){histLoaded=false}
   }
   document.addEventListener('outpix:auth',loadHist);setTimeout(loadHist,1500);
-  var currentId='',hist=[],sharedIds={};
+  var currentId='',hist=[],sharedIds={},currentRenderId=null;
   function render(c,id){
     store={};currentId=id||'';
     var names=(c.names||[]).map(function(n){return '<div class="nm"><b>'+esc(n.name)+'</b><span class="tk">$'+esc(String(n.ticker||'').replace(/^\$/,''))+'</span><span></span><p>'+esc(n.why)+'</p></div>'}).join('');
     var namesTxt=(c.names||[]).map(function(n){return n.name+' ($'+String(n.ticker||'').replace(/^\$/,'')+')'}).join('\n');
     var thread=(c.thread||[]).map(function(t,i){store['t'+i]=t;return '<div class="tw"><i>'+(i+1)+'/'+(c.thread.length)+'</i><span>'+esc(t)+'</span><button class="cpy" data-c="t'+i+'">Copy</button></div>'}).join('');
-    lastPaths=c.logo_paths||[];lastSVG=lastPaths.length?logoSVG(lastPaths,lastStyle):'';
+    if(id!==currentRenderId){currentRenderId=id;logoPick=0;aiLogo=null;stickerImgs=null;bgColor='';kitData=c;setTimeout(function(){loadAiLogo(c,id)},0)}
+    kitData=c;lastPaths=pathsFor(c,logoPick===1?1:0);lastSVG=lastPaths.length?logoSVG(lastPaths,lastStyle,bgColor):'';
     var tk=(c.names&&c.names[0]&&c.names[0].ticker)?String(c.names[0].ticker).replace(/^\$/,'').toLowerCase():'logo';lastName='outpix-'+tk;
-    var logo=lastSVG?'<div class="ob lg"><div class="oh"><span class="lbl">Logo</span><span class="dls">'+(currentId?'<button class="cpy shr" data-share>'+(sharedIds[currentId]?'Shared \u2713':'Share to gallery')+'</button>':'')+'<button class="cpy" data-dl="png">PNG</button><button class="cpy" data-dl="svg">SVG</button></span></div><div class="lgart">'+logoArt()+'</div>'+(customLogo?'<div class="chips lst lsrc"><span class="chip'+(useMine?' on':'')+'" data-ls="mine">Your logo</span><span class="chip'+(useMine?'':' on')+'" data-ls="gen">Outpix logo</span></div>':'')+'<div class="chips lst lstyles"'+(useMine&&customLogo?' hidden':'')+'>'+Object.keys(LOGO_STYLES).map(function(k){return '<span class="chip'+(k===lastStyle?' on':'')+'" data-st="'+k+'">'+LOGO_STYLES[k].name+'</span>'}).join('')+'</div></div>':'';
+    var logo=lastSVG?'<div class="ob lg"><div class="oh"><span class="lbl">Logo</span><span class="dls">'+(currentId?'<button class="cpy shr" data-share>'+(sharedIds[currentId]?'Shared \u2713':'Share to gallery')+'</button>':'')+'<button class="cpy" data-dl="png">PNG</button><button class="cpy" data-dl="svg">SVG</button></span></div><div class="lgart">'+logoArt()+'</div>'+lopts(c)+'<div class="chips lst lstyles"'+(useMine&&customLogo||showingAi()?' hidden':'')+'>'+Object.keys(LOGO_STYLES).map(function(k){return '<span class="chip'+(k===lastStyle?' on':'')+'" data-st="'+k+'">'+LOGO_STYLES[k].name+'</span>'}).join('')+'</div>'+bgRow()+'</div>':'';
     out.innerHTML=logo+
       block('names','Name ideas',names,false,namesTxt)+
       block('tag','Tagline','<div class="ot big">'+esc(c.tagline)+'</div>',false,c.tagline)+

@@ -92,9 +92,11 @@ const TOOL = {
       thread: { type: 'array', minItems: 4, maxItems: 5, items: { type: 'string', description: 'One post, max 260 characters' } },
       pons_description: { type: 'string', description: '2-3 sentences for the launchpad listing' },
       mascot_prompt: { type: 'string', description: 'Detailed image prompt for the mascot/logo' },
+      logo_alt_paths: { type: 'array', minItems: 1, maxItems: 6, description: 'A second, clearly different logo concept for the same token, same rules as logo_paths (for example a monogram or an object instead of a mascot head).', items: { type: 'object', properties: { d: { type: 'string', description: 'SVG path d attribute' } }, required: ['d'] } },
+      logo_image_prompt: { type: 'string', description: 'A short prompt (max 40 words) describing one bold logo symbol for this token, for an image model' },
       logo_paths: { type: 'array', minItems: 1, maxItems: 6, description: 'The token logo as a bold, simple, instantly recognizable filled silhouette of the mascot or symbol, drawn as SVG path data in a 100x100 space (coordinates 0-100). Only filled closed shapes: no strokes, no text, no letters. Details such as eyes, mouth or markings are drawn as shapes on top of the body: they are rendered as cut-outs (all paths are combined with fill-rule evenodd), so never draw a detail outside the body. Centered, filling about 75% of the space. Design it like a professional app icon or crypto token logo: one bold, iconic symbol that matches the token (a mascot head, an animal, an object, a monogram), built with smooth curves (C, Q and A commands), not just rectangles. Keep it simple and balanced, symmetric when it suits the subject, with at most three cut-outs (for example eyes, a mouth or a highlight) that are large enough to read at small sizes. Avoid generic diamonds, plain rotated squares, thin lines and random blobs. It will be rendered in a chrome metal style, so silhouette and cut-outs carry the design.', items: { type: 'object', properties: { d: { type: 'string', description: 'SVG path d attribute' } }, required: ['d'] } }
     },
-    required: ['logo_paths', 'names', 'tagline', 'x_bio', 'thread', 'pons_description', 'mascot_prompt']
+    required: ['logo_paths', 'logo_alt_paths', 'logo_image_prompt', 'names', 'tagline', 'x_bio', 'thread', 'pons_description', 'mascot_prompt']
   }
 }
 
@@ -125,7 +127,7 @@ export default async function handler(req, res) {
       headers: { 'content-type': 'application/json', 'x-api-key': KEY, 'anthropic-version': '2023-06-01' },
       body: JSON.stringify({
         model: MODEL,
-        max_tokens: 3200,
+        max_tokens: 4500,
         system: 'You are Outpix, a copywriter for memecoin and token launches on Robinhood Chain, launched via the Pons launchpad. Write sharp, original, confident and bullish English copy for crypto Twitter: high energy, community-first, built to make people want to join. Do not add disclaimers such as "not financial advice", "DYOR", "not an investment" or "for entertainment only". Do not promise profits, returns or price targets; sell the story, the meme and the community instead. Keep hashtags out. Always answer by calling the launch_copy tool exactly once, with no other text.',
         tools: [TOOL],
         tool_choice: { type: 'auto' },
@@ -142,6 +144,8 @@ export default async function handler(req, res) {
       const cut = out.x_bio.slice(0, 160), dot = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '))
       out.x_bio = dot > 80 ? cut.slice(0, dot + 1) : cut.slice(0, cut.lastIndexOf(' ')).replace(/[,;:\s]+$/, '')
     }
+    const clean = v => (Array.isArray(v) ? v : []).map(x => String((x && x.d) || x || '')).filter(d => d.length > 4 && d.length < 6000 && /^[MmLlHhVvCcSsQqTtAaZz0-9.,\s\-eE]+$/.test(d)).slice(0, 8).map(d => ({ d }))
+    out.logo_alt_paths = clean(out.logo_alt_paths)
     out.logo_paths = (Array.isArray(out.logo_paths) ? out.logo_paths : []).map(x => String((x && x.d) || x || '')).filter(d => d.length > 4 && d.length < 6000 && /^[MmLlHhVvCcSsQqTtAaZz0-9.,\s\-eE]+$/.test(d)).slice(0, 8).map(d => ({ d }))
     const id = crypto.randomBytes(6).toString('hex')
     if (R_URL && R_TOKEN) {

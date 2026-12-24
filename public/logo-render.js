@@ -8,8 +8,12 @@
     neon: { name: 'Neon', bg: ['#14141a', '#0a0a0d', '#040405'], neon: '#5dff9a' },
     flat: { name: 'Flat', bg: ['#111113', '#0b0b0c', '#070708'], flat: '#f6f6f8' }
   };
-  var logoSVG = function (paths, style) {
+  function shade(hex, k) { var n = parseInt(hex.slice(1), 16), r = n >> 16, g = n >> 8 & 255, b = n & 255, f = function (c) { return Math.round(k > 0 ? c + (255 - c) * k : c * (1 + k)) }; return 'rgb(' + f(r) + ',' + f(g) + ',' + f(b) + ')' }
+  function isLight(hex) { var n = parseInt(hex.slice(1), 16); return ((n >> 16) * .299 + (n >> 8 & 255) * .587 + (n & 255) * .114) > 150 }
+  // bgHex (optional, #rrggbb) replaces the style's background colour
+  var logoSVG = function (paths, style, bgHex) {
     var S = LOGO_STYLES[style] || LOGO_STYLES.chrome;
+    if (/^#[0-9a-fA-F]{6}$/.test(bgHex || '')) { S = Object.assign({}, S, { bg: [shade(bgHex, .22), bgHex, shade(bgHex, -.45)] }); if (S.flat && isLight(bgHex)) S.flat = '#0b0b0c' }
     var ok = (paths || []).map(function (p) { return String((p && p.d) || p || '') })
       .filter(function (d) { return d.length > 4 && d.length < 6000 && /^[MmLlHhVvCcSsQqTtAaZz0-9.,\s\-eE]+$/.test(d) }).slice(0, 8);
     var id = 'o' + Math.random().toString(36).slice(2, 8);
