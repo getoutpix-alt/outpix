@@ -28,7 +28,7 @@ export default async function handler(req, res) {
   const lim = await takeLimit('logo', user, clientIp(req), { user: Number(process.env.OUTPIX_LOGO_LIMIT) || 60, ip: 80, global: Number(process.env.OUTPIX_LOGO_DAILY_CAP) || 300, cooldown: 10 })
   if (!lim.ok) return res.status(429).json({ error: lim.error })
   try {
-    const d = await fal('fal-ai/flux-2', { prompt: `${lead}. ${STYLE[kind]}, ${look}, plain dark background, ${textRule}, no watermark.`, image_size: { width: 1024, height: 1024 }, num_images: 1, output_format: 'png', enable_safety_checker: true })
+    const d = await fal('fal-ai/flux-2', { prompt: `${lead}. ${STYLE[kind]}, ${look}, one single subject only, no scene, no second object, plain dark background, ${textRule}, no watermark.`, image_size: { width: 1024, height: 1024 }, num_images: 1, output_format: 'png', enable_safety_checker: true })
     const url = d?.images?.[0]?.url
     if (!url || (d.has_nsfw_concepts && d.has_nsfw_concepts[0])) throw new Error('empty')
     return res.status(200).json({ url, left: lim.left })
