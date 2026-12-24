@@ -1,5 +1,7 @@
 # Outpix
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-white.svg)](LICENSE)
+
 The onchain AI studio for token launches on Robinhood Chain. Live at [outpix.xyz](https://www.outpix.xyz).
 
 ## What's inside
@@ -24,3 +26,11 @@ Optional: `OUTPIX_DAILY_CAP`, `OUTPIX_IP_LIMIT`, `OUTPIX_MASCOT_LIMIT`, `OUTPIX_
 npm install
 npm run build
 ```
+
+## Contributing
+
+Pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+MIT. See [LICENSE](LICENSE). The Outpix name and logo are not covered by the license.
