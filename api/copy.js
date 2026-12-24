@@ -103,11 +103,11 @@ const TOOL = {
 
 // Logo types the creator can pick. "auto" picks two different ones at random for variety.
 const LOGO_TYPES = {
-  symbol: 'an iconic object or symbol taken from the meaning of the name (not a generic crypto icon)',
-  letter: 'a bold geometric monogram of the first letter of the ticker, built from thick custom letter strokes like a modern brand lettermark',
-  mascot: 'the head or face of a character or animal that fits the name, with simple eye and mouth cut-outs',
+  symbol: 'one iconic object from the idea drawn as a single bold flat silhouette, with a few clean geometric cut-outs that define it (think of a revolver cylinder drawn as a scalloped disc with round holes): recognisable at a glance, no outline strokes',
+  letter: 'a modern split monogram of the first letter of the ticker: the letter built from 3 or 4 separate bold pieces divided by thin even gaps, mixing straight cuts and smooth curves so the strokes flow into each other, like a premium brand lettermark',
+  mascot: 'a negative-space head of a character or animal from the idea: one bold head silhouette (ears or horns included) where the eyes, nose, mouth and fur markings are carved out as cut-outs, symmetric, confident and calm, not cartoonish',
   pixel: 'a pixel-art icon made only of square pixels on a 12x12 grid (every shape an axis-aligned square or rectangle snapped to 100/12 units)',
-  emblem: 'a round coin or badge emblem with one simple symbol from the name cut out of the middle',
+  emblem: 'a round badge: a thick circular ring with a simple scene or element from the idea inside it (for example a wave, a horizon, a mountain or a chart line), the inner element flowing to the ring edges',
   '3d': 'a chunky, rounded object with depth: build it from overlapping rounded volumes so it reads as a 3D toy-like form'
 }
 const AUTO_POOL = ['symbol', 'letter', 'mascot', 'pixel', 'emblem', '3d']

@@ -6,14 +6,18 @@
     green: { name: 'Green', bg: ['#0f2a17', '#08150c', '#030805'], stops: [['0', '#eaffef'], ['.25', '#5dff86'], ['.5', '#00c805'], ['.62', '#008a04'], ['.8', '#3be86a'], ['1', '#b8ffca']], edge: 'rgba(200,255,215,.45)', bevel: 1 },
     glass: { name: 'Glass', bg: ['#1d2230', '#0d1018', '#05060a'], stops: [['0', 'rgba(255,255,255,.55)'], ['.45', 'rgba(255,255,255,.14)'], ['1', 'rgba(255,255,255,.32)']], edge: 'rgba(255,255,255,.85)', bevel: 1, edgeW: .7 },
     neon: { name: 'Neon', bg: ['#14141a', '#0a0a0d', '#040405'], neon: '#5dff9a' },
-    flat: { name: 'Flat', bg: ['#111113', '#0b0b0c', '#070708'], flat: '#f6f6f8' }
+    flat: { name: 'Flat', bg: ['#111113', '#0b0b0c', '#070708'], flat: '#f6f6f8' },
+    print: { name: 'Print', bg: ['#f5e9d2', '#efdfc2', '#e4cfab'], ink: '#1c2a52', grain: 1 },
+    forest: { name: 'Forest', bg: ['#16392c', '#0f2a1f', '#0a1d15'], ink: '#ffffff', solid: 1 },
+    navy: { name: 'Navy', bg: ['#1d3278', '#13235f', '#0c1840'], ink: '#ffffff', solid: 1 },
+    outline: { name: 'Outline', bg: ['#174250', '#0f2a33', '#091c22'], line: '#e2c492', fills: ['#8ee3d4', '#3c968b'] }
   };
   function shade(hex, k) { var n = parseInt(hex.slice(1), 16), r = n >> 16, g = n >> 8 & 255, b = n & 255, f = function (c) { return Math.round(k > 0 ? c + (255 - c) * k : c * (1 + k)) }; return 'rgb(' + f(r) + ',' + f(g) + ',' + f(b) + ')' }
   function isLight(hex) { var n = parseInt(hex.slice(1), 16); return ((n >> 16) * .299 + (n >> 8 & 255) * .587 + (n & 255) * .114) > 150 }
   // bgHex (optional, #rrggbb) replaces the style's background colour
   var logoSVG = function (paths, style, bgHex) {
     var S = LOGO_STYLES[style] || LOGO_STYLES.chrome;
-    if (/^#[0-9a-fA-F]{6}$/.test(bgHex || '')) { S = Object.assign({}, S, { bg: [shade(bgHex, .22), bgHex, shade(bgHex, -.45)] }); if (S.flat && isLight(bgHex)) S.flat = '#0b0b0c' }
+    if (/^#[0-9a-fA-F]{6}$/.test(bgHex || '')) { S = Object.assign({}, S, { bg: [shade(bgHex, .22), bgHex, shade(bgHex, -.45)] }); if (S.flat && isLight(bgHex)) S.flat = '#0b0b0c'; if (S.ink) S.ink = isLight(bgHex) ? '#14141a' : (S.grain ? '#f5e9d2' : '#ffffff') }
     var ok = (paths || []).map(function (p) { return String((p && p.d) || p || '') })
       .filter(function (d) { return d.length > 4 && d.length < 6000 && /^[MmLlHhVvCcSsQqTtAaZz0-9.,\s\-eE]+$/.test(d) }).slice(0, 8);
     var id = 'o' + Math.random().toString(36).slice(2, 8);
@@ -24,6 +28,18 @@
       defs += '<filter id="' + id + 'gl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2" result="a"/><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="a"/><feMergeNode in="SourceGraphic"/></feMerge></filter>';
       g = '<g transform="translate(76 76) scale(3.6)" fill="none" stroke="' + S.neon + '" stroke-width="1.6" stroke-linejoin="round" filter="url(#' + id + 'gl)">' + shapes + '</g>' +
         '<g transform="translate(76 76) scale(3.6)" fill="none" stroke="#eafff1" stroke-width=".45" stroke-linejoin="round">' + shapes + '</g>';
+    } else if (S.ink) {
+      var flt = '';
+      if (S.grain) {
+        defs += '<filter id="' + id + 'gr" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.1 .35" numOctaves="2" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1.7 0 0 0 1.95" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter>' +
+          '<filter id="' + id + 'pp"><feTurbulence type="fractalNoise" baseFrequency=".6" numOctaves="3" seed="2"/><feColorMatrix type="matrix" values="0 0 0 0 .45  0 0 0 0 .35  0 0 0 0 .2  0 0 0 .16 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>';
+        flt = ' filter="url(#' + id + 'gr)"';
+      }
+      g = (S.grain ? '<rect width="512" height="512" rx="112" filter="url(#' + id + 'pp)"/>' : '') +
+        '<g transform="translate(76 76) scale(3.6)" fill="' + S.ink + '" fill-rule="evenodd"' + flt + '>' + shapes + '</g>';
+    } else if (S.line) {
+      defs += '<linearGradient id="' + id + 'lf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + S.fills[0] + '"/><stop offset="1" stop-color="' + S.fills[1] + '"/></linearGradient>';
+      g = '<g transform="translate(76 76) scale(3.6)" fill="url(#' + id + 'lf)" fill-rule="evenodd" stroke="' + S.line + '" stroke-width="2.4" stroke-linejoin="round">' + shapes + '</g>';
     } else if (S.flat) {
       g = '<g transform="translate(76 76) scale(3.6)" fill="' + S.flat + '" fill-rule="evenodd">' + shapes + '</g>';
     } else {
