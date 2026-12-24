@@ -161,7 +161,7 @@ export default async function handler(req, res) {
     if (R_URL && R_TOKEN) {
       try {
         await redis([['LPUSH', `opx:h:${user}`, JSON.stringify({ id, t: Date.now(), idea, vibe, copy: out })], ['LTRIM', `opx:h:${user}`, 0, 19],
-          ['SET', `opx:item:${id}`, JSON.stringify({ user, copy: out }), 'EX', 2592000], ['INCR', 'opx:stats:launches']])
+          ['SET', `opx:item:${id}`, JSON.stringify({ user, copy: out }), 'EX', 2592000], ['INCR', 'opx:stats:launches'], ['SADD', 'opx:stats:users', user]])
       } catch (e) { console.error('history save', e.message) }
     }
     return res.status(200).json({ copy: out, left, id })

@@ -12,10 +12,16 @@
     next();timer=setInterval(next,2600);
     chips.addEventListener('click',function(e){var c=e.target.closest('[data-s]');if(!c)return;clearInterval(timer);show(c.dataset.s)});
   }
-  // ---- live data: launches counter + fresh gallery strip ----
+  // ---- live usage stats ----
+  var os=document.getElementById('ostats');
+  function countUp(el,to){var t0=performance.now(),d=1400;(function f(now){var k=Math.min(1,(now-t0)/d),e=1-Math.pow(1-k,3);el.textContent=Math.round(to*e).toLocaleString('en-US');if(k<1)requestAnimationFrame(f)})(t0)}
+  function stats(first){fetch('/api/stats',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(d){
+    if(!os||!d.creators)return;os.hidden=false;
+    os.querySelectorAll('[data-k]').forEach(function(b){var v=d[b.dataset.k]||0;b.parentNode.hidden=!v&&b.dataset.k!=='creators';if(first)countUp(b,v);else b.textContent=v.toLocaleString('en-US')});
+  }).catch(function(){})}
+  stats(true);setInterval(function(){if(!document.hidden)stats(false)},60000);
+  // ---- fresh gallery strip ----
   fetch('/api/gallery',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(d){
-    var n=d.launches||0,lc=document.getElementById('lcount');
-    if(lc&&n>=25){lc.querySelector('b').textContent=n.toLocaleString('en-US');lc.hidden=false}
     var items=(d.items||[]).slice(0,8),strip=document.getElementById('gstrip'),sec=document.getElementById('fresh');
     if(strip&&sec&&items.length>=4){
       strip.innerHTML=items.map(function(it){return '<a class="gcard" href="gallery"><span class="gart">'+L.svg(it.logo_paths,it.style)+'</span><b>$'+esc(it.ticker)+'</b><span>'+esc(it.tagline)+'</span></a>'}).join('');

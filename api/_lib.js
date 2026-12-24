@@ -145,3 +145,9 @@ export async function charge(kind, user, ip, lim) {
   } catch (e) { console.error('charge', e.message); return { ok: false, status: 503, error: 'Busy right now, try again in a minute.' } }
   return { ok: false, status: 402, code: 'no_credits', error: `${free.error} Top up credits with USDG to keep going.` }
 }
+
+// Public usage stats. Never throws.
+export async function track(user, counter) {
+  if (!hasRedis) return
+  try { await redis([['SADD', 'opx:stats:users', user], ['INCR', `opx:stats:${counter}`]]) } catch (e) { console.error('track', e.message) }
+}

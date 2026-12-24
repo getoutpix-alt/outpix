@@ -1,4 +1,4 @@
-import { userFrom, charge, clientIp, fal, isFalUrl } from './_lib.js'
+import { userFrom, charge, track, clientIp, fal, isFalUrl } from './_lib.js'
 
 // Telegram sticker pack: the user's mascot in six poses (fal FLUX.2 edit), then background removed (BiRefNet).
 const POSES = [
@@ -27,6 +27,7 @@ export default async function handler(req, res) {
       const b = await fal('fal-ai/birefnet/v2', { image_url: u, output_format: 'png' })
       return { label, url: b?.image?.url || u }
     }))
+    await track(user, 'stickers')
     return res.status(200).json({ stickers: out, left: lim.left })
   } catch (e) {
     await lim.refund()
