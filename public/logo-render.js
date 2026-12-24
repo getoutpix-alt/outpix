@@ -1,0 +1,43 @@
+(function(){
+  // Outpix logo renderer: sanitized path data (viewBox 0 0 100 100) -> SVG string in one of several material styles.
+  var LOGO_STYLES = {
+    chrome: { name: 'Chrome', bg: ['#2a2a2f', '#121214', '#070708'], stops: [['0', '#ffffff'], ['.22', '#e4e4ea'], ['.42', '#7d7d86'], ['.5', '#3c3c43'], ['.58', '#d6d6dc'], ['.72', '#fafafa'], ['.88', '#8e8e97'], ['1', '#cfcfd5']], edge: 'rgba(255,255,255,.35)', bevel: 1 },
+    gold: { name: 'Gold', bg: ['#2b2314', '#15110a', '#080604'], stops: [['0', '#fff6d5'], ['.2', '#f3cf6b'], ['.42', '#a66d12'], ['.5', '#5c3a06'], ['.6', '#e9b74a'], ['.74', '#fff1bf'], ['.9', '#b07a1c'], ['1', '#f0c860']], edge: 'rgba(255,236,170,.45)', bevel: 1 },
+    green: { name: 'Green', bg: ['#0f2a17', '#08150c', '#030805'], stops: [['0', '#eaffef'], ['.25', '#5dff86'], ['.5', '#00c805'], ['.62', '#008a04'], ['.8', '#3be86a'], ['1', '#b8ffca']], edge: 'rgba(200,255,215,.45)', bevel: 1 },
+    glass: { name: 'Glass', bg: ['#1d2230', '#0d1018', '#05060a'], stops: [['0', 'rgba(255,255,255,.55)'], ['.45', 'rgba(255,255,255,.14)'], ['1', 'rgba(255,255,255,.32)']], edge: 'rgba(255,255,255,.85)', bevel: 1, edgeW: .7 },
+    neon: { name: 'Neon', bg: ['#14141a', '#0a0a0d', '#040405'], neon: '#5dff9a' },
+    flat: { name: 'Flat', bg: ['#111113', '#0b0b0c', '#070708'], flat: '#f6f6f8' }
+  };
+  var logoSVG = function (paths, style) {
+    var S = LOGO_STYLES[style] || LOGO_STYLES.chrome;
+    var ok = (paths || []).map(function (p) { return String((p && p.d) || p || '') })
+      .filter(function (d) { return d.length > 4 && d.length < 6000 && /^[MmLlHhVvCcSsQqTtAaZz0-9.,\s\-eE]+$/.test(d) }).slice(0, 8);
+    var id = 'o' + Math.random().toString(36).slice(2, 8);
+    var shapes = ok.length ? '<path fill-rule="evenodd" d="' + ok.join(' ') + '"/>' : '';  // one path: overlapping detail shapes become cut-outs
+    var defs = '<radialGradient id="' + id + 'bg" cx="30%" cy="22%" r="95%"><stop offset="0" stop-color="' + S.bg[0] + '"/><stop offset=".55" stop-color="' + S.bg[1] + '"/><stop offset="1" stop-color="' + S.bg[2] + '"/></radialGradient>';
+    var g;
+    if (S.neon) {
+      defs += '<filter id="' + id + 'gl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2" result="a"/><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="a"/><feMergeNode in="SourceGraphic"/></feMerge></filter>';
+      g = '<g transform="translate(76 76) scale(3.6)" fill="none" stroke="' + S.neon + '" stroke-width="1.6" stroke-linejoin="round" filter="url(#' + id + 'gl)">' + shapes + '</g>' +
+        '<g transform="translate(76 76) scale(3.6)" fill="none" stroke="#eafff1" stroke-width=".45" stroke-linejoin="round">' + shapes + '</g>';
+    } else if (S.flat) {
+      g = '<g transform="translate(76 76) scale(3.6)" fill="' + S.flat + '" fill-rule="evenodd">' + shapes + '</g>';
+    } else {
+      defs += '<linearGradient id="' + id + 'ch" gradientUnits="userSpaceOnUse" x1="0" y1="8" x2="18" y2="100">' +
+        S.stops.map(function (s) { return '<stop offset="' + s[0] + '" stop-color="' + s[1] + '"/>' }).join('') + '</linearGradient>' +
+        '<filter id="' + id + 'bv" x="-20%" y="-20%" width="140%" height="140%">' +
+        '<feGaussianBlur in="SourceAlpha" stdDeviation="1.6" result="b"/>' +
+        '<feSpecularLighting in="b" surfaceScale="3.2" specularConstant="1.15" specularExponent="24" lighting-color="#fff" result="s"><fePointLight x="-40" y="-60" z="120"/></feSpecularLighting>' +
+        '<feComposite in="s" in2="SourceAlpha" operator="in" result="si"/>' +
+        '<feComposite in="SourceGraphic" in2="si" operator="arithmetic" k1="0" k2="1" k3=".85" k4="0" result="lit"/>' +
+        '<feGaussianBlur in="SourceAlpha" stdDeviation="3" result="sh"/><feOffset in="sh" dx="0" dy="3.5" result="sho"/>' +
+        '<feColorMatrix in="sho" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .75 0" result="shc"/>' +
+        '<feMerge><feMergeNode in="shc"/><feMergeNode in="lit"/></feMerge></filter>';
+      g = '<g transform="translate(76 76) scale(3.6)" fill="url(#' + id + 'ch)" fill-rule="evenodd" stroke="' + S.edge + '" stroke-width="' + (S.edgeW || .35) + '" filter="url(#' + id + 'bv)">' + shapes + '</g>';
+    }
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><defs>' + defs + '</defs>' +
+      '<rect width="512" height="512" rx="112" fill="url(#' + id + 'bg)"/>' +
+      '<rect x="1.5" y="1.5" width="509" height="509" rx="110" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="3"/>' + g + '</svg>';
+  };
+  window.outpixLogo={STYLES:LOGO_STYLES,svg:logoSVG};
+})();

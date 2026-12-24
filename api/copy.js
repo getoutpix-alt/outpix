@@ -1,0 +1,153 @@
+import crypto from 'node:crypto'
+
+const APP_ID = process.env.VITE_PRIVY_APP_ID
+const KEY = process.env.ANTHROPIC_API_KEY
+const MODEL = 'claude-sonnet-5-5'
+const DAILY_LIMIT = 8
+
+/* ---------- Privy access token check (ES256, verified with Privy's public keys) ---------- */
+let jwks = null, jwksAt = 0
+async function getKeys() {
+  if (jwks && Date.now() - jwksAt < 3600e3) return jwks
+  const r = await fetch(`https://auth.privy.io/api/v1/apps/${APP_ID}/jwks.json`)
+  if (!r.ok) throw new Error('jwks')
+  jwks = (await r.json()).keys || []; jwksAt = Date.now()
+  return jwks
+}
+const b64 = s => Buffer.from(s.replace(/-/g, '+').replace(/_/g, '/'), 'base64')
+async function verifyPrivy(token) {
+  const [h, p, s] = (token || '').split('.')
+  if (!h || !p || !s) return null
+  const header = JSON.parse(b64(h).toString()), payload = JSON.parse(b64(p).toString())
+  if (header.alg !== 'ES256') return null
+  let key
+  if (process.env.PRIVY_VERIFICATION_KEY) key = crypto.createPublicKey(process.env.PRIVY_VERIFICATION_KEY.replace(/\\n/g, '\n'))
+  else {
+    const keys = await getKeys()
+    const jwk = keys.find(k => k.kid === header.kid) || keys[0]
+    if (!jwk) return null
+    key = crypto.createPublicKey({ key: jwk, format: 'jwk' })
+  }
+  const ok = crypto.verify('sha256', Buffer.from(`${h}.${p}`), { key, dsaEncoding: 'ieee-p1363' }, b64(s))
+  if (!ok) return null
+  const now = Math.floor(Date.now() / 1000)
+  if (payload.iss !== 'privy.io' || payload.aud !== APP_ID || (payload.exp && payload.exp < now)) return null
+  return payload.sub
+}
+
+/* ---------- daily limits: per user, per IP and a global cap ----------
+   Stored in Upstash Redis when it is connected (shared across all server instances),
+   otherwise kept in memory per instance as a fallback. */
+const IP_LIMIT = Number(process.env.OUTPIX_IP_LIMIT) || 20
+const GLOBAL_CAP = Number(process.env.OUTPIX_DAILY_CAP) || 300
+const COOLDOWN = 15 // seconds between two generations by the same user
+const R_URL = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL
+const R_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN
+async function redis(cmds) {
+  const r = await fetch(`${R_URL}/pipeline`, { method: 'POST', headers: { authorization: `Bearer ${R_TOKEN}`, 'content-type': 'application/json' }, body: JSON.stringify(cmds) })
+  if (!r.ok) throw new Error('redis ' + r.status)
+  return (await r.json()).map(x => x.result)
+}
+const mem = new Map()
+const memIncr = (k, by) => { const v = (mem.get(k) || 0) + by; mem.set(k, v); return v }
+const day = () => new Date().toISOString().slice(0, 10)
+const keys = (user, ip) => { const d = day(); return [`opx:u:${d}:${user}`, `opx:ip:${d}:${ip}`, `opx:g:${d}`] }
+
+// Returns { ok, left, error }. Counts the use up front; refund() gives it back on failure.
+async function take(user, ip) {
+  const [ku, ki, kg] = keys(user, ip), cd = `opx:cd:${user}`
+  let nu, ni, ng
+  if (R_URL && R_TOKEN) {
+    try {
+      const [cool] = await redis([['SET', cd, '1', 'EX', COOLDOWN, 'NX']])
+      if (cool !== 'OK') return { ok: false, error: 'Slow down a little, try again in a few seconds.' }
+      ;[nu, , ni, , ng] = await redis([['INCR', ku], ['EXPIRE', ku, 90000], ['INCR', ki], ['EXPIRE', ki, 90000], ['INCR', kg], ['EXPIRE', kg, 90000]])
+    } catch (e) { console.error('limit store', e.message); return { ok: false, error: 'Launch Copy is busy right now, try again in a minute.' } }
+  } else {
+    const last = mem.get(cd) || 0
+    if (Date.now() - last < COOLDOWN * 1000) return { ok: false, error: 'Slow down a little, try again in a few seconds.' }
+    mem.set(cd, Date.now()); nu = memIncr(ku, 1); ni = memIncr(ki, 1); ng = memIncr(kg, 1)
+  }
+  const over = nu > DAILY_LIMIT ? `Daily limit reached (${DAILY_LIMIT} per day during beta). Come back tomorrow.`
+    : ni > IP_LIMIT ? 'Daily limit reached for this network. Come back tomorrow.'
+    : ng > GLOBAL_CAP ? 'Launch Copy is at full capacity for today. Come back tomorrow.' : ''
+  if (over) { await refund(user, ip); return { ok: false, error: over } }
+  return { ok: true, left: DAILY_LIMIT - nu }
+}
+async function refund(user, ip) {
+  const ks = keys(user, ip)
+  if (R_URL && R_TOKEN) { try { await redis(ks.map(k => ['DECR', k])) } catch {} }
+  else ks.forEach(k => memIncr(k, -1))
+}
+
+const TOOL = {
+  name: 'launch_copy',
+  description: 'Return the full launch copy pack for the token.',
+  input_schema: {
+    type: 'object',
+    properties: {
+      names: { type: 'array', minItems: 3, maxItems: 3, items: { type: 'object', properties: { name: { type: 'string' }, ticker: { type: 'string', description: 'Uppercase, 3-6 letters, no $' }, why: { type: 'string', description: 'One short line' } }, required: ['name', 'ticker', 'why'] } },
+      tagline: { type: 'string', description: 'Max 8 words' },
+      x_bio: { type: 'string', description: 'Max 160 characters' },
+      thread: { type: 'array', minItems: 4, maxItems: 5, items: { type: 'string', description: 'One post, max 260 characters' } },
+      pons_description: { type: 'string', description: '2-3 sentences for the launchpad listing' },
+      mascot_prompt: { type: 'string', description: 'Detailed image prompt for the mascot/logo' },
+      logo_paths: { type: 'array', minItems: 1, maxItems: 6, description: 'The token logo as a bold, simple, instantly recognizable filled silhouette of the mascot or symbol, drawn as SVG path data in a 100x100 space (coordinates 0-100). Only filled closed shapes: no strokes, no text, no letters. Details such as eyes, mouth or markings are drawn as shapes on top of the body: they are rendered as cut-outs (all paths are combined with fill-rule evenodd), so never draw a detail outside the body. Centered, filling about 80% of the space. It will be rendered in a chrome metal style, so silhouette and cut-outs carry the design.', items: { type: 'object', properties: { d: { type: 'string', description: 'SVG path d attribute' } }, required: ['d'] } }
+    },
+    required: ['logo_paths', 'names', 'tagline', 'x_bio', 'thread', 'pons_description', 'mascot_prompt']
+  }
+}
+
+const VIBES = { degen: 'degen, playful, meme-heavy, lots of energy', clean: 'clean, confident, premium, minimal', funny: 'funny, self-aware, absurd humor', serious: 'serious, utility-focused, trustworthy' }
+
+export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store')
+  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
+  if (!KEY || !APP_ID) return res.status(500).json({ error: 'Server is not configured yet.' })
+
+  let user
+  try { user = await verifyPrivy((req.headers.authorization || '').replace(/^Bearer\s+/i, '')) } catch { user = null }
+  if (!user) return res.status(401).json({ error: 'Please connect to use Launch Copy.' })
+
+  const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {})
+  const idea = String(body.idea || '').trim().slice(0, 400)
+  const vibe = VIBES[body.vibe] ? body.vibe : 'degen'
+  if (idea.length < 3) return res.status(400).json({ error: 'Describe your token idea first.' })
+
+  const ip = String(req.headers['x-real-ip'] || (req.headers['x-forwarded-for'] || '').split(',')[0] || 'unknown').trim()
+  const lim = await take(user, ip)
+  if (!lim.ok) return res.status(429).json({ error: lim.error })
+  const left = lim.left
+
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-api-key': KEY, 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify({
+        model: MODEL,
+        max_tokens: 3200,
+        system: 'You are Outpix, a copywriter for memecoin and token launches on Robinhood Chain, launched via the Pons launchpad. Write sharp, original, confident and bullish English copy for crypto Twitter: high energy, community-first, built to make people want to join. Do not add disclaimers such as "not financial advice", "DYOR", "not an investment" or "for entertainment only". Do not promise profits, returns or price targets; sell the story, the meme and the community instead. Keep hashtags out. Always answer by calling the launch_copy tool exactly once, with no other text.',
+        tools: [TOOL],
+        tool_choice: { type: 'auto' },
+        messages: [{ role: 'user', content: `Token idea: ${idea}\nVibe: ${VIBES[vibe]}` }]
+      })
+    })
+    const data = await r.json()
+    if (!r.ok) { console.error('anthropic', r.status, data?.error?.type, data?.error?.message); throw new Error('upstream') }
+    let out = (data.content || []).find(c => c.type === 'tool_use')?.input
+    if (!out) { const txt = (data.content || []).filter(c => c.type === 'text').map(c => c.text).join(''); const m = txt.match(/\{[\s\S]*\}/); if (m) { try { out = JSON.parse(m[0]) } catch {} } }
+    if (!out) throw new Error('empty')
+    out.logo_paths = (Array.isArray(out.logo_paths) ? out.logo_paths : []).map(x => String((x && x.d) || x || '')).filter(d => d.length > 4 && d.length < 6000 && /^[MmLlHhVvCcSsQqTtAaZz0-9.,\s\-eE]+$/.test(d)).slice(0, 8).map(d => ({ d }))
+    const id = crypto.randomBytes(6).toString('hex')
+    if (R_URL && R_TOKEN) {
+      try {
+        await redis([['LPUSH', `opx:h:${user}`, JSON.stringify({ id, t: Date.now(), idea, vibe, copy: out })], ['LTRIM', `opx:h:${user}`, 0, 19],
+          ['SET', `opx:item:${id}`, JSON.stringify({ user, copy: out }), 'EX', 2592000], ['INCR', 'opx:stats:launches']])
+      } catch (e) { console.error('history save', e.message) }
+    }
+    return res.status(200).json({ copy: out, left, id })
+  } catch (e) {
+    await refund(user, ip)
+    return res.status(502).json({ error: 'Generation failed. No use was counted, try again.' })
+  }
+}

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Gallery · Outpix</title>
+<meta name="description" content="Token logos and launches made with Outpix on Robinhood Chain.">
+<meta name="theme-color" content="#09090A">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="wallet.css">
+<link rel="stylesheet" href="gallery.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a href="index.html" class="logo" aria-label="Outpix home"><img src="logo.svg" alt="" width="28" height="28">outpix</a>
+    <div class="tacts"><a href="#" class="btn btn-o btn-sm soon tbuy">Buy $OUTPIX</a><div id="wallet"><button class="btn btn-w btn-sm wbtn" disabled>Connect</button></div></div>
+  </div>
+</header>
+
+<main class="wrap gpage">
+  <div class="eb">Gallery</div>
+  <h1>Made with <span>Outpix.</span></h1>
+  <p class="sub">Logos and launches written by Outpix creators, shared straight from Launch Copy. <span id="gcount"></span></p>
+  <div class="cta-row" style="justify-content:flex-start;margin-top:24px"><a href="create" class="btn btn-w">Write yours</a><a href="https://x.com/getoutpix" target="_blank" rel="noopener" class="btn btn-o">Follow on X</a></div>
+  <div class="ggrid" id="grid"><div class="gsk"></div><div class="gsk"></div><div class="gsk"></div><div class="gsk"></div></div>
+</main>
+
+<nav class="bnav" aria-label="Main">
+  <a href="index.html"><svg viewBox="0 0 24 24"></svg>Explore</a>
+  <a href="create"><svg viewBox="0 0 24 24"></svg>Create</a>
+  <a href="app#studio"><svg viewBox="0 0 24 24"></svg>Studio</a>
+  <a href="app#pay"><svg viewBox="0 0 24 24"></svg>Pay</a>
+  <a href="app#token"><svg viewBox="0 0 24 24"></svg>Token</a>
+</nav>
+
+<div class="toast" id="toast">Coming soon. Follow us for the launch.</div>
+<script src="launch.js"></script>
+<script src="logo-render.js"></script>
+<script src="gallery.js"></script>
+<script type="module" src="assets/wallet.js"></script>
+</body>
+</html>

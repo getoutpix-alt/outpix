@@ -1,0 +1,28 @@
+// $OUTPIX launch settings.
+// After the token is live on Pons, fill in the contract address (and the Pons page link)
+// and redeploy: every "Buy $OUTPIX" / "Buy on Pons" button and contract field switches on by itself.
+window.OUTPIX_LAUNCH = {
+  ca: '',   // contract address, e.g. 0x1234...abcd
+  pons: ''  // full link to the $OUTPIX page on Pons
+};
+
+(function () {
+  var L = window.OUTPIX_LAUNCH || {};
+  if (!/^0x[0-9a-fA-F]{40}$/.test(L.ca || '')) return; // not launched yet: buttons keep showing "Coming soon"
+  var url = /^https:\/\//.test(L.pons || '') ? L.pons : 'https://robinhoodchain.blockscout.com/token/' + L.ca;
+  document.documentElement.classList.add('launched');
+  document.querySelectorAll('.tbuy,[data-buy]').forEach(function (a) {
+    a.classList.remove('soon'); a.href = url; a.target = '_blank'; a.rel = 'noopener';
+  });
+  document.querySelectorAll('[data-ca]').forEach(function (el) {
+    el.textContent = L.ca; el.title = 'Click to copy'; el.style.cursor = 'pointer';
+    el.addEventListener('click', function () {
+      if (!navigator.clipboard) return;
+      navigator.clipboard.writeText(L.ca).then(function () {
+        var t = document.getElementById('toast'); if (!t) return;
+        t.textContent = 'Contract copied'; t.classList.add('on'); setTimeout(function () { t.classList.remove('on') }, 2000);
+      });
+    });
+  });
+  document.querySelectorAll('[data-explorer]').forEach(function (a) { a.href = 'https://robinhoodchain.blockscout.com/token/' + L.ca });
+})();

@@ -1,0 +1,49 @@
+import { userFrom, hasRedis, redis, parse } from './_lib.js'
+
+// GET: public gallery + launch counter. POST {id}: share one of your own results.
+// DELETE ?id=...: remove an entry (needs OUTPIX_ADMIN_TOKEN in the x-admin header).
+const SHARE_LIMIT = 5
+export default async function handler(req, res) {
+  if (!hasRedis) return res.status(req.method === 'GET' ? 200 : 503).json(req.method === 'GET' ? { items: [], launches: 0 } : { error: 'Gallery is not available yet.' })
+
+  if (req.method === 'GET') {
+    res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300')
+    try {
+      const [list, n] = await redis([['LRANGE', 'opx:gallery', 0, 47], ['GET', 'opx:stats:launches']])
+      return res.status(200).json({ items: (list || []).map(parse).filter(Boolean), launches: Number(n) || 0 })
+    } catch (e) { console.error('gallery', e.message); return res.status(200).json({ items: [], launches: 0 }) }
+  }
+
+  res.setHeader('Cache-Control', 'no-store')
+  if (req.method === 'DELETE') {
+    const tok = process.env.OUTPIX_ADMIN_TOKEN
+    if (!tok || req.headers['x-admin'] !== tok) return res.status(403).json({ error: 'Forbidden' })
+    const id = String(req.query.id || '')
+    const list = (await redis([['LRANGE', 'opx:gallery', 0, -1]]))[0] || []
+    const raw = list.find(s => (parse(s) || {}).id === id)
+    if (raw) await redis([['LREM', 'opx:gallery', 0, raw], ['SREM', 'opx:gallery:ids', id]])
+    return res.status(200).json({ removed: !!raw })
+  }
+
+  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
+  const user = await userFrom(req)
+  if (!user) return res.status(401).json({ error: 'Please connect to share.' })
+  const body = typeof req.body === 'string' ? parse(req.body || '{}') || {} : (req.body || {})
+  const id = String(body.id || '').replace(/[^a-z0-9]/gi, '').slice(0, 16)
+  const style = ['chrome', 'gold', 'green', 'glass', 'neon', 'flat'].includes(body.style) ? body.style : 'chrome'
+  if (!id) return res.status(400).json({ error: 'Nothing to share.' })
+  try {
+    // Only results this user actually generated can be shared, so the gallery never holds typed-in text.
+    const [item] = await redis([['GET', `opx:item:${id}`]])
+    const it = parse(item)
+    if (!it || it.user !== user) return res.status(404).json({ error: 'This launch can no longer be shared.' })
+    const d = new Date().toISOString().slice(0, 10), k = `opx:share:${d}:${user}`
+    const [isNew, n] = await redis([['SADD', 'opx:gallery:ids', id], ['INCR', k], ['EXPIRE', k, 90000]])
+    if (!isNew) { await redis([['DECR', k]]); return res.status(200).json({ ok: true, already: true }) }
+    if (n > SHARE_LIMIT) { await redis([['SREM', 'opx:gallery:ids', id], ['DECR', k]]); return res.status(429).json({ error: `You can share ${SHARE_LIMIT} launches per day.` }) }
+    const c = it.copy || {}, nm = (c.names && c.names[0]) || {}
+    const entry = { id, t: Date.now(), name: String(nm.name || '').slice(0, 40), ticker: String(nm.ticker || '').replace(/^\$/, '').slice(0, 8), tagline: String(c.tagline || '').slice(0, 80), logo_paths: c.logo_paths || [], style }
+    await redis([['LPUSH', 'opx:gallery', JSON.stringify(entry)], ['LTRIM', 'opx:gallery', 0, 199]])
+    return res.status(200).json({ ok: true })
+  } catch (e) { console.error('share', e.message); return res.status(500).json({ error: 'Could not share right now, try again.' }) }
+}
