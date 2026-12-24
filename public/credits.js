@@ -24,7 +24,7 @@
     box.innerHTML =
       '<div class="crh"><b>Credits</b><span>Free first, then $OUTPIX holder credits, then USDG credits.</span></div>' +
       '<div class="crg">' +
-        '<div class="crc"><span class="crk">Free today</span><span class="crv">' + f.copy.left + ' launch' + (f.copy.left === 1 ? '' : 'es') + ' \u00b7 ' + f.mascot.left + ' mascot \u00b7 ' + f.stk.left + ' sticker pack</span></div>' +
+        '<div class="crc"><span class="crk">Free today</span><span class="crv">' + f.copy.left + ' launch' + (f.copy.left === 1 ? '' : 'es') + ' \u00b7 ' + f.mascot.left + ' mascot \u00b7 ' + f.stk.left + ' sticker pack' + (f.meme ? ' \u00b7 ' + f.meme.left + ' meme sets' : '') + '</span></div>' +
         '<div class="crc"><span class="crk">$OUTPIX holder</span>' + hold + '</div>' +
         '<div class="crc"><span class="crk">USDG credits</span><span class="crv big">' + fmt(st.paid) + '</span></div>' +
       '</div>' +
