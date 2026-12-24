@@ -94,3 +94,7 @@
 .kst{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
 .ks canvas{background:repeating-conic-gradient(#141417 0 25%,#1b1b1f 0 50%) 0 0/24px 24px}
 @media(max-width:720px){.kit .kgrid{grid-template-columns:1fr}.kp{max-width:220px}.kst{grid-template-columns:repeat(3,1fr)}}
+.pimg canvas{display:block;width:100%;max-width:720px;height:auto;margin:0 auto;border-radius:18px;border:1px solid var(--bd);background:#000}
+.pimg canvas.p-square{max-width:440px}.pimg canvas.p-tall{max-width:380px}
+.pimg .lst{justify-content:center;margin:18px 0 0;flex-wrap:wrap;gap:8px}
+.psep{width:1px;height:22px;background:var(--bd2);margin:0 4px;align-self:center}

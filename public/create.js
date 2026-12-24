@@ -140,7 +140,7 @@
     var b = e.target.closest('[data-r]'); if (!b || VID.busy) return; var cv = out.querySelector('#vcv'); if (!cv) return;
     vSetRatio(cv, b.dataset.r); out.querySelectorAll('[data-r]').forEach(function (x) { x.classList.toggle('on', x === b) }); vPlay(cv);
   });
-  out.addEventListener('click',function(e){var st=e.target.closest('[data-st]');if(st&&lastPaths.length){lastStyle=st.dataset.st;lastSVG=logoSVG(lastPaths,lastStyle);out.querySelector('.lgart').innerHTML=lastSVG;out.querySelectorAll('[data-st]').forEach(function(x){x.classList.toggle('on',x===st)});var cv=out.querySelector('#vcv');if(cv)vLoadLogo(lastSVG,function(){if(!VID.busy)vPlay(cv)});kitDraw();return}
+  out.addEventListener('click',function(e){var st=e.target.closest('[data-st]');if(st&&lastPaths.length){lastStyle=st.dataset.st;lastSVG=logoSVG(lastPaths,lastStyle);out.querySelector('.lgart').innerHTML=lastSVG;out.querySelectorAll('[data-st]').forEach(function(x){x.classList.toggle('on',x===st)});var cv=out.querySelector('#vcv');if(cv)vLoadLogo(lastSVG,function(){if(!VID.busy)vPlay(cv)});kitDraw();postDraw();return}
     var b=e.target.closest('[data-dl]');if(!b||!lastSVG)return;
     if(b.dataset.dl==='svg'){dl(lastName+'-'+lastStyle+'.svg',new Blob([lastSVG],{type:'image/svg+xml'}));return}
     var img=new Image(),u=URL.createObjectURL(new Blob([lastSVG],{type:'image/svg+xml'}));
@@ -158,6 +158,7 @@
       var d=await r.json().catch(function(){return{}});
       if(!r.ok)throw new Error(d.error||'Mascot generation failed. Try again.');
       lastMascotUrl=d.url;
+      setTimeout(postDraw,50);
       mShow('<img src="'+esc(d.url)+'" alt="Generated mascot"><div class="mact"><button class="cpy" data-m="dl">Download PNG</button><button class="cpy" data-m="go">Regenerate</button><span class="hint">'+(typeof d.left==='number'?d.left+' left today':'')+'</span></div>');
     }catch(e){mShow('<div class="mph"><b>'+esc(e.message)+'</b><button class="btn btn-o btn-sm" data-m="go">Try again</button></div>')}
     mBusy=false;
@@ -188,7 +189,7 @@
   out.addEventListener('click',function(e){var b=e.target.closest('[data-ls]');if(!b)return;useMine=b.dataset.ls==='mine';
     out.querySelector('.lgart').innerHTML=logoArt();out.querySelectorAll('[data-ls]').forEach(function(x){x.classList.toggle('on',x===b)});
     var st=out.querySelector('.lstyles');if(st)st.hidden=useMine;
-    var cv=out.querySelector('#vcv');if(cv)vLoadLogo(lastSVG,function(){if(!VID.busy)vPlay(cv)});kitDraw()});
+    var cv=out.querySelector('#vcv');if(cv)vLoadLogo(lastSVG,function(){if(!VID.busy)vPlay(cv)});kitDraw();postDraw()});
 
   // ---------- launch kit: X banner, PFP, Telegram stickers ----------
   var STICK=['GM','LFG','WAGMI','HODL','$TICKER','TO THE MOON'];
@@ -252,6 +253,68 @@
     var end=new Uint8Array([].concat([0x50,0x4b,5,6],u16(0),u16(0),u16(files.length),u16(files.length),u32(csize),u32(off),u16(0)));
     return new Blob(chunks.concat(central,[end]),{type:'application/zip'});
   }
+  // ---------- post image for X (static, client-side) ----------
+  var PI={tpl:'launch',size:'wide'},PSIZE={wide:{n:'16:9',W:1600,H:900},square:{n:'1:1',W:1080,H:1080},tall:{n:'4:5',W:1080,H:1350}},PTPL={launch:'Launch',quote:'Tagline',mascot:'Mascot'};
+  function postHTML(){
+    return '<div class="ob wide pimg"><div class="oh"><span class="lbl">Post image \u00b7 for X</span><span class="dls"><button class="cpy" data-p="dl">Download PNG</button></span></div>'+
+      '<canvas id="pcv" width="1600" height="900" class="p-wide"></canvas>'+
+      '<div class="chips lst">'+Object.keys(PTPL).map(function(k){return '<span class="chip'+(k===PI.tpl?' on':'')+'" data-pt="'+k+'">'+PTPL[k]+'</span>'}).join('')+'<span class="psep"></span>'+Object.keys(PSIZE).map(function(k){return '<span class="chip'+(k===PI.size?' on':'')+'" data-ps="'+k+'">'+PSIZE[k].n+'</span>'}).join('')+'</div>'+
+      '<p class="vnote" id="pnote"></p></div>';
+  }
+  var mascotImg=null;
+  function loadMascot(cb){
+    if(!lastMascotUrl){mascotImg=null;return cb(null)}
+    if(mascotImg&&mascotImg._src===lastMascotUrl)return cb(mascotImg);
+    var im=new Image();im.crossOrigin='anonymous';im.onload=function(){im._src=lastMascotUrl;mascotImg=im;cb(im)};im.onerror=function(){cb(null)};im.src=lastMascotUrl;
+  }
+  function postDraw(){
+    var cv=out.querySelector('#pcv');if(!cv)return;var S=PSIZE[PI.size];cv.width=S.W;cv.height=S.H;cv.className='p-'+PI.size;
+    var note=out.querySelector('#pnote');
+    kitLogo(function(logo){loadMascot(function(masc){
+      var c=cv.getContext('2d'),W=S.W,H=S.H,tk=kTick(),nm=kName(),tag=(kitData&&kitData.tagline)||'',acc=useMine&&customLogo?'#5dff9a':(ACC[lastStyle]||'#fff'),sc=Math.min(W,H)/1080;
+      var tpl=PI.tpl;if(tpl==='mascot'&&!masc){tpl='launch';if(note)note.textContent='Generate a mascot below to use the Mascot layout.'}else if(note)note.textContent='Sized for X: '+S.W+'\u00d7'+S.H+'.';
+      kBg(c,W,H);
+      function pill(x,y,txt,center){c.font='500 '+Math.round(24*sc)+'px "Geist Mono", ui-monospace, monospace';var lw=c.measureText(txt).width+70*sc,h=54*sc,x0=center?x-lw/2:x;
+        c.fillStyle='rgba(20,20,23,.92)';c.strokeStyle='rgba(255,255,255,.16)';c.lineWidth=2;vRound(c,x0,y-h/2,lw,h,h/2);c.fill();c.stroke();
+        c.fillStyle=acc;c.beginPath();c.arc(x0+28*sc,y,7*sc,0,7);c.fill();c.fillStyle='#e4e4ea';c.textAlign='left';c.textBaseline='middle';c.fillText(txt,x0+46*sc,y+1);c.textBaseline='alphabetic'}
+      function wm(){c.globalAlpha=.55;c.textAlign='right';c.fillStyle='#76767e';c.font='500 '+Math.round(20*sc)+'px "Geist Mono", ui-monospace, monospace';c.fillText('made with outpix.xyz',W-36*sc,H-32*sc);c.globalAlpha=1}
+      if(tpl==='mascot'){
+        var r=Math.max(W/masc.width,H/masc.height);c.drawImage(masc,(W-masc.width*r)/2,(H-masc.height*r)/2,masc.width*r,masc.height*r);
+        var g=c.createLinearGradient(0,H*.45,0,H);g.addColorStop(0,'rgba(4,4,5,0)');g.addColorStop(1,'rgba(4,4,5,.92)');c.fillStyle=g;c.fillRect(0,0,W,H);
+        c.textAlign='left';c.fillStyle='#fff';c.font='600 '+Math.round(120*sc)+'px Sora, system-ui, sans-serif';c.fillText('$'+tk,56*sc,H-150*sc);
+        c.fillStyle='#d6d6dc';c.font='500 '+Math.round(36*sc)+'px Sora, system-ui, sans-serif';c.fillText(vWrap(c,tag,W-120*sc)[0]||'',60*sc,H-88*sc);
+        pill(56*sc,64*sc,'LIVE ON PONS \u00b7 ROBINHOOD CHAIN',false);wm();return;
+      }
+      if(tpl==='quote'){
+        c.fillStyle='#fafafa';c.textAlign='center';var fs=Math.round((PI.size==='wide'?88:96)*sc);c.font='600 '+fs+'px Sora, system-ui, sans-serif';
+        var lines=vWrap(c,'\u201C'+tag+'\u201D',W-200*sc),y0=H/2-(lines.length-1)*fs*.6-40*sc;
+        lines.forEach(function(l,i){c.fillStyle=i?'#c9c9d1':'#fafafa';c.fillText(l,W/2,y0+i*fs*1.15)});
+        var ly=H-170*sc;c.save();c.shadowColor=acc;c.shadowBlur=30;fitImg(c,logo,W/2-150*sc,ly,110*sc);c.restore();
+        c.textAlign='left';c.fillStyle='#fff';c.font='600 '+Math.round(46*sc)+'px Sora, system-ui, sans-serif';c.fillText('$'+tk,W/2-80*sc,ly+4*sc);
+        c.fillStyle='#8d8d96';c.font='500 '+Math.round(20*sc)+'px "Geist Mono", ui-monospace, monospace';c.fillText(nm.toUpperCase(),W/2-78*sc,ly+38*sc);wm();return;
+      }
+      // launch layout
+      if(PI.size==='wide'){
+        c.save();c.shadowColor=acc;c.shadowBlur=70;fitImg(c,logo,W*.72,H/2,520*sc*1.25);c.restore();
+        pill(110*sc,H/2-230*sc,'NOW LIVE ON PONS',false);
+        c.textAlign='left';c.fillStyle='#fff';c.font='600 '+Math.round(150*sc)+'px Sora, system-ui, sans-serif';c.fillText('$'+tk,104*sc,H/2-40*sc);
+        c.fillStyle='#8d8d96';c.font='500 '+Math.round(28*sc)+'px "Geist Mono", ui-monospace, monospace';c.fillText(nm.toUpperCase(),110*sc,H/2+20*sc);
+        c.fillStyle='#d6d6dc';c.font='500 '+Math.round(44*sc)+'px Sora, system-ui, sans-serif';vWrap(c,tag,W*.5).slice(0,2).forEach(function(l,i){c.fillText(l,108*sc,H/2+110*sc+i*58*sc)});
+      }else{
+        var top=PI.size==='tall'?.34:.36;c.save();c.shadowColor=acc;c.shadowBlur=70;fitImg(c,logo,W/2,H*top,(PI.size==='tall'?560:500)*sc);c.restore();
+        c.textAlign='center';c.fillStyle='#fff';c.font='600 '+Math.round(130*sc)+'px Sora, system-ui, sans-serif';c.fillText('$'+tk,W/2,H*(PI.size==='tall'?.66:.71));
+        c.fillStyle='#d6d6dc';c.font='500 '+Math.round(42*sc)+'px Sora, system-ui, sans-serif';vWrap(c,tag,W-180*sc).slice(0,2).forEach(function(l,i){c.fillText(l,W/2,H*(PI.size==='tall'?.73:.79)+i*54*sc)});
+        pill(W/2,H-(PI.size==='tall'?150:100)*sc,'NOW LIVE ON PONS \u00b7 ROBINHOOD CHAIN',true);
+      }
+      wm();
+    })});
+  }
+  out.addEventListener('click',async function(e){
+    var t=e.target.closest('[data-pt]'),z=e.target.closest('[data-ps]'),d=e.target.closest('[data-p]');
+    if(t){PI.tpl=t.dataset.pt;out.querySelectorAll('[data-pt]').forEach(function(x){x.classList.toggle('on',x===t)});postDraw()}
+    if(z){PI.size=z.dataset.ps;out.querySelectorAll('[data-ps]').forEach(function(x){x.classList.toggle('on',x===z)});postDraw()}
+    if(d){var cv=out.querySelector('#pcv');try{dl('outpix-'+kTick().toLowerCase()+'-post-'+PI.tpl+'-'+PSIZE[PI.size].n.replace(':','x')+'.png',await cvBlob(cv))}catch(err){toast('Could not save the image. Try another layout.')}}
+  });
   // ---------- share to gallery ----------
   out.addEventListener('click',async function(e){var b=e.target.closest('[data-share]');if(!b||!currentId||sharedIds[currentId])return;
     var A=window.outpixAuth;if(!A||!A.authenticated){A&&A.login();return}
@@ -293,12 +356,13 @@
       block('bio','X bio · '+String(c.x_bio||'').length+' chars','<div class="ot">'+esc(c.x_bio)+'</div>',false,c.x_bio)+
       block('pons','Pons listing','<div class="ot">'+esc(c.pons_description)+'</div>',!lastSVG,c.pons_description)+
       (lastSVG?'<div class="ob wide vid"><div class="oh"><span class="lbl">Launch video · 7s · 1080×1080</span><span class="dls"><button class="cpy" data-v="play">Replay</button><button class="cpy" data-v="rec">Download MP4</button></span></div><canvas id="vcv" width="1080" height="1080"></canvas><div class="chips lst">'+Object.keys(RATIOS).map(function(k){return '<span class="chip'+(k===VID.ratio?' on':'')+'" data-r="'+k+'">'+RATIOS[k].name+'</span>'}).join('')+'</div><p class="vnote">Plays in real time while it records, keep this tab open.</p></div>':'')+
+      (lastSVG?postHTML():'')+
       (lastSVG?kitHTML():'')+
       block('thread','Launch thread',thread,true,(c.thread||[]).join('\n\n'))+
       block('mascot','Mascot','<div class="mwrap"><div class="mimg" id="mimg"><div class="mph"><b>Turn the prompt into a mascot</b><span>1024\u00d71024 PNG \u00b7 3 free per day during beta</span><button class="btn btn-w btn-sm" data-m="go">Generate mascot</button></div></div><div class="mtxt"><span class="lbl">Prompt</span><div class="ot" style="color:var(--tx2);font-size:15px">'+esc(c.mascot_prompt)+'</div></div></div>',true,c.mascot_prompt);
     lastMascot=c.mascot_prompt||'';lastMascotUrl='';
     kitData=c;
-    if(lastSVG){vMount(c);kitDraw()}
+    if(lastSVG){vMount(c);kitDraw();postDraw()}
   }
   function loading(){
     var sk='<div class="sk" style="width:70%"></div><div class="sk"></div><div class="sk" style="width:55%"></div>';
