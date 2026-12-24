@@ -296,7 +296,7 @@
     var b = e.target.closest('[data-r]'); if (!b || VID.busy) return; var cv = out.querySelector('#vcv'); if (!cv) return;
     vSetRatio(cv, b.dataset.r); out.querySelectorAll('[data-r]').forEach(function (x) { x.classList.toggle('on', x === b) }); vPlay(cv);
   });
-  out.addEventListener('click',function(e){var st=e.target.closest('[data-st]');if(st&&lastPaths.length){lastStyle=st.dataset.st;lastSVG=logoSVG(lastPaths,lastStyle,bgColor);var lw=out.querySelector('.lwrap');if(lw&&kitData)lw.outerHTML=lopts(kitData);out.querySelector('.lgart').innerHTML=lastSVG;out.querySelectorAll('[data-st]').forEach(function(x){x.classList.toggle('on',x===st)});var cv=out.querySelector('#vcv');if(cv)vLoadLogo(lastSVG,function(){if(!VID.busy)vPlay(cv)});kitDraw();postDraw();return}
+  out.addEventListener('click',function(e){var st=e.target.closest('[data-st]');if(st&&lastPaths.length){lastStyle=st.dataset.st;lastSVG=logoSVG(lastPaths,lastStyle,bgColor);var lw=out.querySelector('.lwrap');if(lw&&kitData)lw.outerHTML=lopts(kitData);out.querySelector('.lgart').innerHTML=lastSVG;out.querySelectorAll('[data-st]').forEach(function(x){x.classList.toggle('on',x===st)});var cv=out.querySelector('#vcv');if(cv)vLoadLogo(lastSVG,function(){if(!VID.busy)vPlay(cv)});kitDraw();postDraw();memeRenderAll();return}
     var b=e.target.closest('[data-dl]');if(!b||!lastSVG)return;
     if(b.dataset.dl==='svg'){dl(lastName+'-'+lastStyle+'.svg',new Blob([lastSVG],{type:'image/svg+xml'}));return}
     var img=new Image(),u=URL.createObjectURL(new Blob([lastSVG],{type:'image/svg+xml'}));
@@ -338,7 +338,7 @@
     var a=out.querySelector('.lgart');if(a)a.innerHTML=logoArt();
     var vec=!(useMine&&customLogo)&&!showingAi();out.querySelectorAll('.lstyles,.lbg').forEach(function(x){x.hidden=!vec});
     out.querySelectorAll('[data-lp]').forEach(function(x){var k=x.dataset.lp;x.classList.toggle('on',useMine?k==='mine':String(logoPick)===k)});
-    var cv=out.querySelector('#vcv');if(cv)vLoadLogo(lastSVG,function(){if(!VID.busy)vPlay(cv)});kitDraw();postDraw();
+    var cv=out.querySelector('#vcv');if(cv)vLoadLogo(lastSVG,function(){if(!VID.busy)vPlay(cv)});kitDraw();postDraw();memeRenderAll();
   }
   function lopts(c){
     var t=function(k,lab,inner){return '<button class="lopt" data-lp="'+k+'"><span class="lthumb">'+inner+'</span><span>'+lab+'</span></button>'};
@@ -466,7 +466,7 @@
     return new Blob(chunks.concat(central,[end]),{type:'application/zip'});
   }
   // ---------- post image for X (static, client-side) ----------
-  var PI={tpl:'launch',size:'wide'},PSIZE={wide:{n:'16:9',W:1600,H:900},square:{n:'1:1',W:1080,H:1080},tall:{n:'4:5',W:1080,H:1350}},PTPL={launch:'Launch',quote:'Tagline',mascot:'Mascot'};
+  var PI={tpl:'launch',size:'wide'},PSIZE={wide:{n:'16:9',W:1600,H:900},square:{n:'1:1',W:1080,H:1080},tall:{n:'4:5',W:1080,H:1350}},PTPL={launch:'Launch',quote:'Tagline',mascot:'Mascot','v:kinetic':'Kinetic','v:glitch':'Glitch','v:poster':'Poster','v:market':'Market','v:orbit':'Orbit','v:countdown':'Burst'};
   function postHTML(){
     return '<div class="ob wide pimg"><div class="oh"><span class="lbl">Post image \u00b7 for X</span><span class="dls"><button class="cpy" data-p="dl">Download PNG</button></span></div>'+
       '<canvas id="pcv" width="1600" height="900" class="p-wide"></canvas>'+
@@ -485,6 +485,10 @@
     kitLogo(function(logo){loadMascot(function(masc){
       var c=cv.getContext('2d'),W=S.W,H=S.H,tk=kTick(),nm=kName(),tag=(kitData&&kitData.tagline)||'',acc=useMine&&customLogo?'#5dff9a':(ACC[lastStyle]||'#fff'),sc=Math.min(W,H)/1080;
       var tpl=PI.tpl;if(tpl==='mascot'&&!masc){tpl='launch';if(note)note.textContent='Generate a mascot below to use the Mascot layout.'}else if(note)note.textContent='Sized for X: '+S.W+'\u00d7'+S.H+'.';
+      if(tpl.indexOf('v:')===0){var key=tpl.slice(2),fn=VTPL[key]&&VTPL[key][1];if(fn){var keep=VID.img;VID.img=logo;
+        var n0=curName(kitData||{}),E={R:null,W:W,H:H,d:kitData||{},acc:acc,tk:tk,nm:nm,head:(VID.head||tag||'').trim(),sub:(VID.sub||'Now live on Pons \u00b7 Robinhood Chain').trim().toUpperCase()};
+        c.save();c.textAlign='center';c.textBaseline='alphabetic';try{fn(c,6.9,E)}finally{c.restore();VID.img=keep}
+        if(note)note.textContent='Sized for X: '+S.W+'\u00d7'+S.H+'. Headline and bottom line follow \u201cYour text\u201d in the video.';return}}
       kBg(c,W,H);
       function pill(x,y,txt,center){c.font='500 '+Math.round(24*sc)+'px "Geist Mono", ui-monospace, monospace';var lw=c.measureText(txt).width+70*sc,h=54*sc,x0=center?x-lw/2:x;
         c.fillStyle='rgba(20,20,23,.92)';c.strokeStyle='rgba(255,255,255,.16)';c.lineWidth=2;vRound(c,x0,y-h/2,lw,h,h/2);c.fill();c.stroke();
@@ -527,6 +531,66 @@
     if(z){PI.size=z.dataset.ps;out.querySelectorAll('[data-ps]').forEach(function(x){x.classList.toggle('on',x===z)});postDraw()}
     if(d){var cv=out.querySelector('#pcv');try{dl('outpix-'+kTick().toLowerCase()+'-post-'+PI.tpl+'-'+PSIZE[PI.size].n.replace(':','x')+'.png',await cvBlob(cv))}catch(err){toast('Could not save the image. Try another layout.')}}
   });
+  // ---------- meme generator ----------
+  var MEMES=null;
+  function memeHTML(){
+    return '<div class="ob wide memes"><div class="oh"><span class="lbl">Memes \u00b7 for X and Telegram</span><span class="dls">'+(MEMES?'<button class="cpy" data-mm="all">Download all (.zip)</button>':'')+'</span></div>'+
+      '<div class="mmgrid" id="mmgrid">'+(MEMES?MEMES.map(function(m,i){return '<div class="mmc"><canvas width="1080" height="1080" data-mi="'+i+'"></canvas><button class="cpy" data-mm="'+i+'">PNG</button></div>'}).join(''):'')+'</div>'+
+      '<div class="mmgo"><button class="btn btn-w btn-sm" data-mm="gen">'+(MEMES?'\u21bb New memes':'Make 6 memes')+'</button><span class="hint">Uses your mascot if you made one, otherwise your logo \u00b7 2 free a day, then 1 credit</span></div></div>';
+  }
+  function memeText(c,txt,x,y,maxW,size,align,fill,stroke){
+    c.font='800 '+size+'px Sora, system-ui, sans-serif';var lines=vWrap(c,txt,maxW);while(lines.length>2&&size>34){size-=6;c.font='800 '+size+'px Sora, system-ui, sans-serif';lines=vWrap(c,txt,maxW)}
+    c.textAlign=align||'center';c.lineJoin='round';lines.forEach(function(l,i){var yy=y+i*size*1.08;if(stroke){c.strokeStyle=stroke;c.lineWidth=size*.16;c.strokeText(l,x,yy)}c.fillStyle=fill||'#fff';c.fillText(l,x,yy)});return lines.length*size*1.08
+  }
+  function memeDraw(cv,m,img,isMascot){
+    var c=cv.getContext('2d'),W=1080,H=1080,tk=kTick(),acc=ACC[lastStyle]||'#fff';
+    function cover(x0,y0,w,h){if(isMascot){var r=Math.max(w/img.width,h/img.height);c.save();c.beginPath();c.rect(x0,y0,w,h);c.clip();c.drawImage(img,x0+(w-img.width*r)/2,y0+(h-img.height*r)/2,img.width*r,img.height*r);c.restore()}
+      else{c.save();c.beginPath();c.rect(x0,y0,w,h);c.clip();kBg(c,W,H);vHalo(c,x0+w/2,y0+h/2,Math.min(w,h)*.7,acc);fitImg(c,img,x0+w/2,y0+h/2,Math.min(w,h)*.62);c.restore()}}
+    var up=function(s){return String(s||'').toUpperCase()};
+    c.clearRect(0,0,W,H);c.textBaseline='alphabetic';
+    if(m.format==='pov'||m.format==='nobody'){
+      c.fillStyle='#fff';c.fillRect(0,0,W,H);var txt=m.format==='pov'?m.top:'Nobody: '+m.top;
+      c.font='600 54px Sora, system-ui, sans-serif';var l1=vWrap(c,txt,W-120);var l2=m.format==='nobody'?vWrap(c,'$'+tk+' holders: '+m.bottom,W-120):[];
+      var bh=70+(l1.length+(l2.length?l2.length+0.6:0))*64;c.fillStyle='#111';c.textAlign='left';
+      l1.forEach(function(l,i){c.fillText(l,60,95+i*64)});l2.forEach(function(l,i){c.fillText(l,60,95+(l1.length+.6+i)*64)});
+      cover(0,bh,W,H-bh);
+    }else if(m.format==='versus'){
+      c.fillStyle='#0b0b0d';c.fillRect(0,0,W,H);
+      c.save();c.beginPath();c.rect(0,0,W/2,H);c.clip();c.fillStyle='#1a1a1f';c.fillRect(0,0,W/2,H);c.restore();
+      c.save();c.globalAlpha=.35;c.filter='grayscale(1)';cover(0,260,W/2-4,H-260);c.restore();cover(W/2+4,260,W/2-4,H-260);
+      c.fillStyle='#16161a';c.fillRect(0,0,W,260);c.fillStyle='#fff';c.fillRect(W/2-4,0,8,H);
+      c.font='600 26px "Geist Mono", ui-monospace, monospace';c.textAlign='center';c.fillStyle='#8d8d96';c.fillText('THEM',W/4,60);c.fillStyle=acc;c.fillText('$'+tk+' HOLDERS',W*.75,60);
+      c.font='700 40px Sora, system-ui, sans-serif';c.fillStyle='#d6d6dc';vWrap(c,m.top,W/2-70).slice(0,4).forEach(function(l,i){c.fillText(l,W/4,120+i*46)});
+      c.fillStyle='#fff';vWrap(c,m.bottom,W/2-70).slice(0,4).forEach(function(l,i){c.fillText(l,W*.75,120+i*46)});
+    }else if(m.format==='breaking'){
+      cover(0,0,W,H);var g=c.createLinearGradient(0,H*.5,0,H);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.85)');c.fillStyle=g;c.fillRect(0,0,W,H);
+      c.fillStyle='#e5484d';c.fillRect(48,H-330,250,58);c.font='800 34px Sora, system-ui, sans-serif';c.fillStyle='#fff';c.textAlign='left';c.fillText('BREAKING',66,H-289);
+      c.fillStyle='rgba(255,255,255,.96)';c.fillRect(48,H-262,W-96,150);c.fillStyle='#0b0b0d';c.font='800 46px Sora, system-ui, sans-serif';vWrap(c,up(m.top),W-150).slice(0,2).forEach(function(l,i){c.fillText(l,72,H-205+i*52)});
+      c.fillStyle='#16161a';c.fillRect(48,H-112,W-96,56);c.fillStyle='#e4e4ea';c.font='500 26px "Geist Mono", ui-monospace, monospace';c.fillText(up(m.bottom).slice(0,58),72,H-75);
+    }else{
+      cover(0,0,W,H);memeText(c,up(m.top),W/2,118,W-90,92,'center','#fff','#000');
+      c.font='800 92px Sora, system-ui, sans-serif';var lb=vWrap(c,up(m.bottom),W-90).length;memeText(c,up(m.bottom),W/2,H-60-(Math.min(lb,2)-1)*99,W-90,92,'center','#fff','#000');
+    }
+    c.globalAlpha=.7;c.textAlign='right';c.font='500 20px "Geist Mono", ui-monospace, monospace';c.fillStyle=m.format==='pov'||m.format==='nobody'?'#888':'#fff';c.fillText('$'+tk+' \u00b7 outpix.xyz',W-28,H-24);c.globalAlpha=1;
+  }
+  function memeRenderAll(){
+    if(!MEMES)return;kitLogo(function(logo){loadMascot(function(masc){
+      out.querySelectorAll('[data-mi]').forEach(function(cv){var m=MEMES[+cv.dataset.mi];if(m)memeDraw(cv,m,masc||logo,!!masc)})})});
+  }
+  async function makeMemes(b){
+    var A=window.outpixAuth;if(!A||!A.authenticated){A&&A.login&&A.login();return}
+    var n=curName(kitData||{});b.disabled=true;b.textContent='Writing memes\u2026';
+    try{var token=await A.getToken();var r=await fetch('/api/memes',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({name:n.name||'',ticker:String(n.ticker||'').replace(/^\$/,''),tagline:(kitData&&kitData.tagline)||'',idea:(document.getElementById('idea')||{}).value||''})});
+      var d=await r.json().catch(function(){return{}});
+      if(!r.ok){if(d.code==='no_credits'&&window.outpixCredits)window.outpixCredits.show();throw new Error(d.error||'Meme generation failed.')}
+      MEMES=d.memes;var blk=out.querySelector('.memes');if(blk){blk.outerHTML=memeHTML()}memeRenderAll();if(window.outpixCredits)window.outpixCredits.refresh();toast('6 memes ready');
+    }catch(err){toast(err.message);b.disabled=false;b.textContent=MEMES?'\u21bb New memes':'Make 6 memes'}
+  }
+  out.addEventListener('click',async function(e){var b=e.target.closest('[data-mm]');if(!b)return;var k=b.dataset.mm,tk=kTick().toLowerCase();
+    if(k==='gen')return makeMemes(b);
+    if(k==='all'){var parts=[],cvs=out.querySelectorAll('[data-mi]');for(var i=0;i<cvs.length;i++)parts.push(['meme-'+(i+1)+'.png',new Uint8Array(await (await cvBlob(cvs[i])).arrayBuffer())]);return dl('outpix-'+tk+'-memes.zip',zipStore(parts))}
+    var cv=out.querySelector('[data-mi="'+k+'"]');if(cv)dl('outpix-'+tk+'-meme-'+(+k+1)+'.png',await cvBlob(cv));
+  });
   // ---------- share to gallery ----------
   out.addEventListener('click',async function(e){var b=e.target.closest('[data-share]');if(!b||!currentId||sharedIds[currentId])return;
     var A=window.outpixAuth;if(!A||!A.authenticated){A&&A.login();return}
@@ -560,7 +624,7 @@
     var names=(c.names||[]).map(function(n,i){return '<div class="nm'+(i===namePick?' on':'')+'" data-nm="'+i+'"><b>'+esc(n.name)+'</b><span class="tk">$'+esc(String(n.ticker||'').replace(/^\$/,''))+'</span><span class="use">'+(i===namePick?'Using':'Use')+'</span><p>'+esc(n.why)+(n.mine?'<span class="mine">your pick</span>':'')+'</p></div>'}).join('');
     var namesTxt=(c.names||[]).map(function(n){return n.name+' ($'+String(n.ticker||'').replace(/^\$/,'')+')'}).join('\n');
     var thread=(c.thread||[]).map(function(t,i){store['t'+i]=t;return '<div class="tw"><i>'+(i+1)+'/'+(c.thread.length)+'</i><span>'+esc(t)+'</span><button class="cpy" data-c="t'+i+'">Copy</button></div>'}).join('');
-    if(id!==currentRenderId){VID.head='';if(!c._st){var ks=Object.keys(LOGO_STYLES);c._st=ks[Math.floor(Math.random()*ks.length)]}lastStyle=c._st;currentRenderId=id;logoPick=0;aiLogo=null;stickerImgs=null;bgColor='';kitData=c;setTimeout(function(){loadAiLogo(c,id)},0)}
+    if(id!==currentRenderId){VID.head='';MEMES=null;if(!c._st){var ks=Object.keys(LOGO_STYLES);c._st=ks[Math.floor(Math.random()*ks.length)]}lastStyle=c._st;currentRenderId=id;logoPick=0;aiLogo=null;stickerImgs=null;bgColor='';kitData=c;setTimeout(function(){loadAiLogo(c,id)},0)}
     kitData=c;lastPaths=pathsFor(c,logoPick===1?1:0);lastSVG=lastPaths.length?logoSVG(lastPaths,lastStyle,bgColor):'';
     var tk=curName(c).ticker?String(curName(c).ticker).replace(/^\$/,'').toLowerCase():'logo';lastName='outpix-'+tk;
     var logo=lastSVG?'<div class="ob lg"><div class="oh"><span class="lbl">Logo</span><span class="dls">'+(currentId?'<button class="cpy shr" data-share>'+(sharedIds[currentId]?'Shared \u2713':'Share to gallery')+'</button>':'')+'<button class="cpy" data-dl="png">PNG</button><button class="cpy" data-dl="svg">SVG</button></span></div><div class="lgart">'+logoArt()+'</div>'+lopts(c)+'<div class="chips lst lstyles"'+(useMine&&customLogo||showingAi()?' hidden':'')+'>'+Object.keys(LOGO_STYLES).map(function(k){return '<span class="chip'+(k===lastStyle?' on':'')+'" data-st="'+k+'">'+LOGO_STYLES[k].name+'</span>'}).join('')+'</div>'+bgRow()+'</div>':'';
@@ -572,6 +636,7 @@
       (lastSVG?'<div class="ob wide vid"><div class="oh"><span class="lbl">Launch video · 7s · 1080×1080</span><span class="dls"><button class="cpy" data-v="play">Replay</button><button class="cpy" data-v="rec">Download MP4</button></span></div><canvas id="vcv" width="1080" height="1080"></canvas><div class="chips lst">'+Object.keys(RATIOS).map(function(k){return '<span class="chip'+(k===VID.ratio?' on':'')+'" data-r="'+k+'">'+RATIOS[k].name+'</span>'}).join('')+'</div><div class="vopt"><span class="lbl">Video style</span><div class="chips vtpl">'+Object.keys(VTPL).map(function(k){return '<span class="chip'+(k===VID.tpl?' on':'')+'" data-vt="'+k+'">'+VTPL[k][0]+'</span>'}).join('')+'</div><span class="lbl">Your text <span class="opt">optional</span></span><div class="vtxt"><input id="vhead" maxlength="70" placeholder="Headline, e.g. your tagline" value="'+esc(VID.head)+'"><input id="vsub" maxlength="44" placeholder="Bottom line, e.g. Live on Pons" value="'+esc(VID.sub)+'"></div></div><p class="vnote">Plays in real time while it records, keep this tab open.</p></div>':'')+
       (lastSVG?postHTML():'')+
       (lastSVG?kitHTML():'')+
+      (lastSVG?memeHTML():'')+
       block('thread','Launch thread',thread,true,(c.thread||[]).join('\n\n'))+
       block('mascot','Mascot','<div class="mwrap"><div class="mimg" id="mimg"><div class="mph"><b>Turn the prompt into a mascot</b><span>1024\u00d71024 PNG \u00b7 1 free per day, then 2 credits</span><button class="btn btn-w btn-sm" data-m="go">Generate mascot</button></div></div><div class="mtxt"><span class="lbl">Prompt</span><div class="ot" style="color:var(--tx2);font-size:15px">'+esc(c.mascot_prompt)+'</div></div></div>',true,c.mascot_prompt);
     lastMascot=c.mascot_prompt||'';lastMascotUrl='';

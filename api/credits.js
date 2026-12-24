@@ -7,14 +7,14 @@ const client = createPublicClient({ chain, transport: http() })
 const TRANSFER = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'
 const today = () => new Date().toISOString().slice(0, 10)
 const linkMessage = (address, user, issued) => `Outpix: link this wallet to my account.\n\nWallet: ${address}\nAccount: ${user}\nIssued: ${issued}`
-const free = { copy: Number(process.env.OUTPIX_FREE_COPY) || 2, mascot: Number(process.env.OUTPIX_FREE_MASCOT) || 1, stk: Number(process.env.OUTPIX_FREE_STICKERS) || 1 }
+const free = { copy: Number(process.env.OUTPIX_FREE_COPY) || 2, mascot: Number(process.env.OUTPIX_FREE_MASCOT) || 1, stk: Number(process.env.OUTPIX_FREE_STICKERS) || 1, meme: Number(process.env.OUTPIX_FREE_MEMES) || 2 }
 
 async function status(user) {
   const wallet = await walletOf(user)
   const d = today()
-  const [paid, hu, fc, fm, fs] = await redis([['GET', `opx:paid:${user}`], ['GET', `opx:hold:${d}:${user}`], ['GET', `opx:copy:u:${d}:${user}`], ['GET', `opx:mascot:u:${d}:${user}`], ['GET', `opx:stk:u:${d}:${user}`]])
+  const [paid, hu, fc, fm, fs, fe] = await redis([['GET', `opx:paid:${user}`], ['GET', `opx:hold:${d}:${user}`], ['GET', `opx:copy:u:${d}:${user}`], ['GET', `opx:mascot:u:${d}:${user}`], ['GET', `opx:stk:u:${d}:${user}`], ['GET', `opx:meme:u:${d}:${user}`]])
   const h = await holder(user, wallet)
-  const used = { copy: +fc || 0, mascot: +fm || 0, stk: +fs || 0 }
+  const used = { copy: +fc || 0, mascot: +fm || 0, stk: +fs || 0, meme: +fe || 0 }
   return {
     account: user, wallet, paid: +paid || 0,
     holder: { ...h, used: Math.min(+hu || 0, h.daily), left: Math.max(0, h.daily - (+hu || 0)), token: TOKEN_CA || null, tiers: TIERS.map(([min, credits]) => ({ min, credits })) },

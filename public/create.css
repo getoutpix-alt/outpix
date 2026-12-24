@@ -157,3 +157,11 @@
 .vtxt input{width:100%;background:var(--s2);border:1px solid var(--bd2);border-radius:12px;color:var(--tx);font-family:var(--sans);font-size:15px;padding:12px 14px;outline:none}
 .vtxt input:focus{border-color:#6a6a72}.vtxt input::placeholder{color:#5c5c64}
 @media(max-width:600px){.vtxt{grid-template-columns:1fr}}
+/* memes */
+.mmgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:8px}
+.mmgrid:empty{display:none}
+.mmc{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--bd2);background:#0b0b0d}
+.mmc canvas{display:block;width:100%;height:auto}
+.mmc .cpy{position:absolute;right:8px;bottom:8px}
+.mmgo{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px}
+@media(max-width:640px){.mmgrid{grid-template-columns:repeat(2,1fr)}}

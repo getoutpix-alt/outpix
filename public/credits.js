@@ -29,7 +29,7 @@
         '<div class="crc"><span class="crk">USDG credits</span><span class="crv big">' + fmt(st.paid) + '</span></div>' +
       '</div>' +
       (h.token && h.tiers.length ? '<div class="crt">' + h.tiers.map(function (t) { return '<span>' + fmt(t.min) + '+ $OUTPIX \u2192 ' + t.credits + '/day</span>' }).join('') + '</div>' : '') +
-      '<div class="crcost">Launch ' + st.costs.copy + ' \u00b7 Mascot ' + st.costs.mascot + ' \u00b7 AI stickers ' + st.costs.stk + ' credits</div>' +
+      '<div class="crcost">Launch ' + st.costs.copy + ' \u00b7 Mascot ' + st.costs.mascot + ' \u00b7 AI stickers ' + st.costs.stk + (st.costs.meme ? ' \u00b7 Memes ' + st.costs.meme : '') + ' credits</div>' +
       '<div class="crp">' + st.packs.map(function (p, i) { return '<button class="crpk" data-pk="' + i + '"><b>' + p.credits + ' credits</b><span>' + p.usdg + ' USDG</span></button>' }).join('') + '</div>' +
       '<div class="crfoot"><span>Paid in USDG on Robinhood Chain. You need a little ETH there for gas.</span><button class="cpy" data-cr="paste">Already paid? Add by tx hash</button></div>'
   }

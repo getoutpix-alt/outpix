@@ -18,3 +18,13 @@
 .gempty b{font-family:var(--disp);font-size:22px;letter-spacing:-.02em}
 .gempty span{color:var(--tx2);margin-bottom:10px}
 @media(max-width:600px){.ggrid{grid-template-columns:repeat(2,1fr);gap:10px}.gtx{padding:10px 12px 12px}.gtop b{font-size:15px}.gtx p{font-size:12.5px}}
+.gtabs{display:flex;gap:8px;margin-top:34px;flex-wrap:wrap}
+.gtabs+.ggrid{margin-top:18px}
+.gtx{position:relative}
+.glike{position:absolute;right:12px;bottom:10px;display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:99px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.03);color:var(--mu);font-family:var(--mono);font-size:12px;cursor:pointer;transition:color .2s,border-color .2s,background .2s,transform .2s}
+.glike b{font-weight:500}
+.glike:hover{color:#fff;border-color:rgba(255,255,255,.3)}
+.glike.on{color:#ff5a7a;border-color:rgba(255,90,122,.45);background:rgba(255,90,122,.08)}
+.glike.pop{transform:scale(1.15)}
+.gtabs .chip{cursor:pointer;user-select:none}
+.gtabs .chip.on{background:#fff;color:#000;border-color:#fff}

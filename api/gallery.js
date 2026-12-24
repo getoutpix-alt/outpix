@@ -11,8 +11,17 @@ export default async function handler(req, res) {
     res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate')
     res.setHeader('Vercel-CDN-Cache-Control', 'max-age=20, stale-while-revalidate=60')
     try {
-      const [list, n] = await redis([['LRANGE', 'opx:gallery', 0, 47], ['GET', 'opx:stats:launches']])
-      return res.status(200).json({ items: (list || []).map(parse).filter(Boolean), launches: Number(n) || 0 })
+      const [list, n] = await redis([['LRANGE', 'opx:gallery', 0, 199], ['GET', 'opx:stats:launches']])
+      let items = (list || []).map(parse).filter(Boolean)
+      if (items.length) {
+        const [likes] = await redis([['HMGET', 'opx:likes', ...items.map(i => i.id)]])
+        items.forEach((it, i) => { it.likes = Number((likes || [])[i]) || 0 })
+      }
+      if (req.query.sort === 'trending') {
+        const now = Date.now(), score = it => (it.likes + 1) / Math.pow((now - it.t) / 36e5 + 2, 1.3)
+        items.sort((a, b) => score(b) - score(a))
+      } else if (req.query.sort === 'top') items.sort((a, b) => b.likes - a.likes || b.t - a.t)
+      return res.status(200).json({ items: items.slice(0, 48), launches: Number(n) || 0 })
     } catch (e) { console.error('gallery', e.message); return res.status(200).json({ items: [], launches: 0 }) }
   }
 
@@ -31,8 +40,23 @@ export default async function handler(req, res) {
   const user = await userFrom(req)
   if (!user) return res.status(401).json({ error: 'Please connect to share.' })
   const body = typeof req.body === 'string' ? parse(req.body || '{}') || {} : (req.body || {})
+  // like / unlike: one per user per entry
+  if (body.like) {
+    const lid = String(body.like).replace(/[^a-z0-9]/gi, '').slice(0, 16)
+    try {
+      const [inGallery] = await redis([['SISMEMBER', 'opx:gallery:ids', lid]])
+      if (!inGallery) return res.status(404).json({ error: 'Not found.' })
+      const d = new Date().toISOString().slice(0, 10), rk = `opx:likerate:${d}:${user}`
+      const [n] = await redis([['INCR', rk], ['EXPIRE', rk, 90000]])
+      if (n > 300) return res.status(429).json({ error: 'Slow down a little.' })
+      const [added] = await redis([['SADD', `opx:liked:${lid}`, user]])
+      if (!added) await redis([['SREM', `opx:liked:${lid}`, user]])
+      const [likes] = await redis([['HINCRBY', 'opx:likes', lid, added ? 1 : -1]])
+      return res.status(200).json({ liked: !!added, likes: Math.max(0, Number(likes) || 0) })
+    } catch (e) { console.error('like', e.message); return res.status(500).json({ error: 'Try again.' }) }
+  }
   const id = String(body.id || '').replace(/[^a-z0-9]/gi, '').slice(0, 16)
-  const style = ['chrome', 'gold', 'green', 'glass', 'neon', 'flat'].includes(body.style) ? body.style : 'chrome'
+  const style = ['chrome', 'gold', 'green', 'glass', 'neon', 'flat', 'print', 'forest', 'navy', 'outline'].includes(body.style) ? body.style : 'chrome'
   if (!id) return res.status(400).json({ error: 'Nothing to share.' })
   try {
     // Only results this user actually generated can be shared, so the gallery never holds typed-in text.
