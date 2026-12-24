@@ -601,12 +601,13 @@
     var cv=out.querySelector('[data-mi="'+k+'"]');if(cv)dl('outpix-'+tk+'-meme-'+(+k+1)+'.png',await cvBlob(cv));
   });
   // ---------- share to gallery ----------
-  out.addEventListener('click',async function(e){var b=e.target.closest('[data-share]');if(!b||!currentId||sharedIds[currentId])return;
+  out.addEventListener('click',async function(e){var b=e.target.closest('[data-share]');if(!b||!currentId)return;
+    if(sharedIds[currentId]){var u=location.origin+'/s/'+currentId,tx='Made with @getoutpix';if(/iPhone|iPad|Android/i.test(navigator.userAgent)&&navigator.share)navigator.share({text:tx,url:u}).catch(function(){});else window.open('https://x.com/intent/post?text='+encodeURIComponent(tx)+'&url='+encodeURIComponent(u),'_blank','noopener');return}
     var A=window.outpixAuth;if(!A||!A.authenticated){A&&A.login();return}
     b.disabled=true;b.textContent='Sharing\u2026';
     try{var token=await A.getToken();var r=await fetch('/api/gallery',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({id:currentId,style:lastStyle,pick:logoPick===1?1:0,name:namePick})});var d=await r.json().catch(function(){return{}});
       if(!r.ok)throw new Error(d.error||'Could not share right now.');
-      sharedIds[currentId]=1;b.textContent='Shared \u2713';toast('Added to the gallery');renderHist();
+      sharedIds[currentId]=1;b.disabled=false;b.textContent='Post on X';toast('Added to the gallery');renderHist();
     }catch(err){b.disabled=false;b.textContent='Share to gallery';toast(err.message)}
   });
   // ---------- your launches (history) ----------
@@ -636,7 +637,7 @@
     if(id!==currentRenderId){VID.head='';MEMES=null;if(!c._st&&REMIX&&REMIX.style)c._st=REMIX.style;if(!c._st){var ks=Object.keys(LOGO_STYLES);c._st=ks[Math.floor(Math.random()*ks.length)]}lastStyle=c._st;currentRenderId=id;logoPick=0;aiLogo=null;stickerImgs=null;bgColor='';kitData=c;setTimeout(function(){loadAiLogo(c,id)},0)}
     kitData=c;lastPaths=pathsFor(c,logoPick===1?1:0);lastSVG=lastPaths.length?logoSVG(lastPaths,lastStyle,bgColor):'';
     var tk=curName(c).ticker?String(curName(c).ticker).replace(/^\$/,'').toLowerCase():'logo';lastName='outpix-'+tk;
-    var logo=lastSVG?'<div class="ob lg"><div class="oh"><span class="lbl">Logo</span><span class="dls">'+(currentId?'<button class="cpy shr" data-share>'+(sharedIds[currentId]?'Shared \u2713':'Share to gallery')+'</button>':'')+'<button class="cpy" data-dl="png">PNG</button><button class="cpy" data-dl="svg">SVG</button></span></div><div class="lgart">'+logoArt()+'</div>'+lopts(c)+'<div class="chips lst lstyles"'+(useMine&&customLogo||showingAi()?' hidden':'')+'>'+Object.keys(LOGO_STYLES).map(function(k){return '<span class="chip'+(k===lastStyle?' on':'')+'" data-st="'+k+'">'+LOGO_STYLES[k].name+'</span>'}).join('')+'</div>'+bgRow()+'</div>':'';
+    var logo=lastSVG?'<div class="ob lg"><div class="oh"><span class="lbl">Logo</span><span class="dls">'+(currentId?'<button class="cpy shr" data-share>'+(sharedIds[currentId]?'Post on X':'Share to gallery')+'</button>':'')+'<button class="cpy" data-dl="png">PNG</button><button class="cpy" data-dl="svg">SVG</button></span></div><div class="lgart">'+logoArt()+'</div>'+lopts(c)+'<div class="chips lst lstyles"'+(useMine&&customLogo||showingAi()?' hidden':'')+'>'+Object.keys(LOGO_STYLES).map(function(k){return '<span class="chip'+(k===lastStyle?' on':'')+'" data-st="'+k+'">'+LOGO_STYLES[k].name+'</span>'}).join('')+'</div>'+bgRow()+'</div>':'';
     out.innerHTML=logo+
       block('names','Name ideas',names,false,namesTxt)+
       block('tag','Tagline','<div class="ot big">'+esc(c.tagline)+'</div>',false,c.tagline)+

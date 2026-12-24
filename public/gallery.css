@@ -61,3 +61,56 @@
 .gitem:hover .gremix,.gitem:focus-within .gremix{opacity:1;transform:none}
 @media(hover:none){.gremix{opacity:1;transform:none}}
 .gpage .sub a{color:#fff}
+/* share + like */
+.gact{position:absolute;right:12px;bottom:10px;display:flex;gap:6px}
+.gact .glike{position:static}
+.gshare{width:30px;height:30px;display:grid;place-items:center;border-radius:99px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.03);color:var(--mu);cursor:pointer;transition:color .2s,border-color .2s}
+.gshare:hover{color:#fff;border-color:rgba(255,255,255,.3)}
+.gmeta{display:block;padding-right:96px;line-height:1.5}
+@media(max-width:600px){.gmeta{padding-right:0;margin-bottom:34px}.gact{left:12px;right:12px;justify-content:flex-end}}
+.gtabs .gme{margin-left:auto;text-decoration:none;color:#fff}
+.gtabs .gme[hidden]{display:none}
+.gpage [hidden]{display:none!important}
+/* creator header */
+.gcr{margin-top:8px}
+.gcrh{display:flex;align-items:center;gap:28px}
+.gav{display:inline-block;width:36px;height:36px;border-radius:50%;overflow:hidden;flex:none;background:var(--s2)}
+.gav svg{width:118%;height:118%;margin:-9%;display:block}
+.gav-l{width:132px;height:132px;box-shadow:0 14px 34px rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.1)}
+.gcri{min-width:0}
+.gcri h1{font-size:clamp(36px,5vw,64px)!important;margin:0 0 10px!important;overflow-wrap:anywhere}
+.gcrs{display:flex;gap:22px;font-family:var(--mono);font-size:13px;color:var(--mu);text-transform:uppercase;letter-spacing:.06em}
+.gcrs b{color:#fff;font-family:var(--disp);font-size:20px;font-weight:600;margin-right:6px;letter-spacing:0}
+.gcrb{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.gedit{margin-top:26px;padding:20px;border:1px solid rgba(255,255,255,.1);border-radius:20px;background:var(--s1);max-width:640px}
+.gedit label{display:flex;flex-direction:column;gap:8px;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mu)}
+.gedit input{font:inherit;font-family:var(--disp);font-size:18px;text-transform:none;letter-spacing:0;color:#fff;background:#000;border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:12px 14px;outline:none}
+.gedit input:focus{border-color:rgba(255,255,255,.4)}
+.gedl{margin-top:18px;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mu)}
+.gpick{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.gpk{width:64px;height:64px;padding:0;border-radius:50%;overflow:hidden;border:2px solid transparent;background:none;cursor:pointer;opacity:.7;transition:opacity .2s,border-color .2s}
+.gpk svg{width:118%;height:118%;margin:-9%;display:block}
+.gpk.on{border-color:#5dff9a;opacity:1}
+.gedf{display:flex;align-items:center;gap:14px;margin-top:18px}
+.gerr{color:#ff8a8a;font-size:13.5px}
+@media(max-width:600px){.gcrh{flex-direction:column;align-items:flex-start;gap:18px}.gav-l{width:104px;height:104px}}
+/* leaderboard */
+.gboard{display:flex;flex-direction:column;gap:8px;margin-top:18px}
+.gbh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:6px}
+.gbh b{font-family:var(--disp);font-size:22px;font-weight:600}
+.gbh span{font-size:13px;color:var(--mu)}
+.gbr{display:flex;align-items:center;gap:14px;padding:12px 18px;border-radius:18px;background:var(--s1);border:1px solid rgba(255,255,255,.07);color:inherit;text-decoration:none;transition:border-color .2s,transform .2s}
+.gbr:hover{border-color:rgba(255,255,255,.18);transform:translateY(-1px)}
+.gbr i{font-style:normal;font-family:var(--mono);color:var(--mu);width:22px;font-size:14px}
+.gbr.top i{color:#5dff9a}
+.gbr .gav{width:44px;height:44px}
+.gbr b{flex:1;min-width:0;font-family:var(--disp);font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gbn{font-family:var(--mono);font-size:12.5px;color:var(--mu);white-space:nowrap}
+.gbn em{font-style:normal;color:#fff;margin-right:4px}
+.gbl{display:inline-flex;align-items:center;gap:5px;color:#ff5a7a;min-width:52px;justify-content:flex-end}
+.gbl svg{width:13px;height:13px}.gbl em{margin:0}
+.gsk-row{aspect-ratio:auto;height:70px;border-radius:18px}
+@media(max-width:600px){.gbr{gap:10px;padding:10px 12px}.gbr .gav{width:38px;height:38px}.gbr b{font-size:15px}.gbn:not(.gbl){display:none}}
+.gbh b{white-space:nowrap}
+@media(max-width:600px){.gbh{flex-direction:column;gap:2px}}
+.gcr{margin-top:-24px}

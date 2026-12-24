@@ -1,1 +1,19 @@
-{"cleanUrls":true}
+{
+  "cleanUrls": true,
+  "rewrites": [
+    {
+      "source": "/s/:id",
+      "destination": "/api/s?id=:id"
+    },
+    {
+      "source": "/u/:c",
+      "destination": "/api/s?c=:c"
+    }
+  ],
+  "functions": {
+    "api/og.js": {
+      "includeFiles": "{public/logo-render.js,public/favicon-192.png,api/_fonts/**}",
+      "memory": 1024
+    }
+  }
+}

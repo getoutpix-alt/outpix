@@ -1,8 +1,7 @@
-import crypto from 'node:crypto'
 import { userFrom, hasRedis, redis, parse } from './_lib.js'
+import { cidOf, short, cleanCid, loadItems, creatorOf, board } from './_gal.js'
 
-const cidOf = u => crypto.createHash('sha256').update('opx:' + u).digest('hex').slice(0, 10)
-const short = w => w ? w.slice(0, 6) + '\u2026' + w.slice(-4) : ''
+const RESERVED = /^(outpix|admin|official|support|team|mod|moderator|pons|robinhood|privy|dev|founder)$/i
 
 // GET: public gallery + launch counter. POST {id}: share one of your own results.
 // DELETE ?id=...: remove an entry (needs OUTPIX_ADMIN_TOKEN in the x-admin header).
@@ -11,39 +10,34 @@ export default async function handler(req, res) {
   if (!hasRedis) return res.status(req.method === 'GET' ? 200 : 503).json(req.method === 'GET' ? { items: [], launches: 0 } : { error: 'Gallery is not available yet.' })
 
   if (req.method === 'GET') {
+    // your own creator id and profile (signed in)
+    if (req.query.me) {
+      res.setHeader('Cache-Control', 'no-store')
+      const user = await userFrom(req)
+      if (!user) return res.status(401).json({ error: 'Not signed in.' })
+      const cid = cidOf(user)
+      const [p] = await redis([['HGET', 'opx:profiles', cid]])
+      return res.status(200).json({ cid, profile: parse(p) || {} })
+    }
     // browsers always revalidate; Vercel's edge keeps it for 20s
     res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate')
     res.setHeader('Vercel-CDN-Cache-Control', 'max-age=20, stale-while-revalidate=60')
     try {
-      const [list, n] = await redis([['LRANGE', 'opx:gallery', 0, 199], ['GET', 'opx:stats:launches']])
-      let items = (list || []).map(parse).filter(Boolean)
-      // older entries have no creator yet: look it up from the saved launch
-      const missing = items.filter(i => !i.by)
-      if (missing.length) {
-        const owners = await redis(missing.map(i => ['GET', `opx:item:${i.id}`]))
-        const users = owners.map(o => (parse(o) || {}).user || '')
-        const wallets = await redis(users.map(u => ['GET', `opx:wallet:${u || '-'}`]))
-        missing.forEach((it, k) => { if (users[k]) { it.by = cidOf(users[k]); it.byn = short(wallets[k]) || 'creator-' + it.by.slice(0, 4) } })
-      }
+      let { items, launches, profs } = await loadItems()
       if (req.query.id) {
         const one = items.find(i => i.id === String(req.query.id))
         return one ? res.status(200).json({ item: one }) : res.status(404).json({ error: 'Not found.' })
       }
-      if (items.length) {
-        const [likes] = await redis([['HMGET', 'opx:likes', ...items.map(i => i.id)]])
-        items.forEach((it, i) => { it.likes = Number((likes || [])[i]) || 0 })
-      }
+      if (req.query.board) return res.status(200).json({ board: board(items, profs), launches })
       if (req.query.sort === 'trending') {
         const now = Date.now(), score = it => (it.likes + 1) / Math.pow((now - it.t) / 36e5 + 2, 1.3)
         items.sort((a, b) => score(b) - score(a))
       } else if (req.query.sort === 'top') items.sort((a, b) => b.likes - a.likes || b.t - a.t)
       if (req.query.creator) {
-        const c = String(req.query.creator).replace(/[^a-f0-9]/g, '').slice(0, 10)
-        const mine = items.filter(i => i.by === c)
-        const creator = mine.length ? { id: c, name: mine[0].byn, count: mine.length, likes: mine.reduce((a, i) => a + (i.likes || 0), 0) } : null
-        return res.status(200).json({ creator, items: mine.sort((a, b) => b.t - a.t), launches: Number(n) || 0 })
+        const c = cleanCid(req.query.creator)
+        return res.status(200).json({ creator: creatorOf(c, items, profs), items: items.filter(i => i.by === c).sort((a, b) => b.t - a.t), launches })
       }
-      return res.status(200).json({ items: items.slice(0, 48), launches: Number(n) || 0 })
+      return res.status(200).json({ items: items.slice(0, 48), launches })
     } catch (e) { console.error('gallery', e.message); return res.status(200).json({ items: [], launches: 0 }) }
   }
 
@@ -62,6 +56,34 @@ export default async function handler(req, res) {
   const user = await userFrom(req)
   if (!user) return res.status(401).json({ error: 'Please connect to share.' })
   const body = typeof req.body === 'string' ? parse(req.body || '{}') || {} : (req.body || {})
+  // creator profile: display name (unique) and avatar (one of your own shared logos)
+  if (body.profile) {
+    const cid = cidOf(user), P = body.profile
+    const name = String(P.name || '').trim().replace(/\s+/g, ' ')
+    if (!/^[A-Za-z0-9][A-Za-z0-9_. -]{1,18}[A-Za-z0-9_]$/.test(name)) return res.status(400).json({ error: 'Use 3 to 20 letters, numbers, spaces, dots, dashes or underscores.' })
+    if (RESERVED.test(name.replace(/[ ._-]/g, '')) || /^creator-/i.test(name) || /^0x/i.test(name)) return res.status(400).json({ error: 'That name is reserved, try another.' })
+    try {
+      const d = new Date().toISOString().slice(0, 10), rk = `opx:profrate:${d}:${user}`
+      const [n] = await redis([['INCR', rk], ['EXPIRE', rk, 90000]])
+      if (n > 10) return res.status(429).json({ error: 'You can update your profile 10 times a day.' })
+      const key = name.toLowerCase().replace(/[ ._-]/g, '')
+      const [cur, owner] = await redis([['HGET', 'opx:profiles', cid], ['HGET', 'opx:names', key]])
+      if (owner && owner !== cid) return res.status(409).json({ error: 'That name is taken.' })
+      const old = parse(cur) || {}
+      let av = String(P.avatar || '').replace(/[^a-z0-9]/gi, '').slice(0, 16)
+      if (av) {
+        const list = (await redis([['LRANGE', 'opx:gallery', 0, 199]]))[0] || []
+        const own = list.map(parse).filter(Boolean).find(i => i.id === av)
+        if (!own || (own.by && own.by !== cid)) av = ''
+        if (own && !own.by) { const [o] = await redis([['GET', `opx:item:${av}`]]); if ((parse(o) || {}).user !== user) av = '' }
+      }
+      const prof = { n: name, av: av || old.av || '' }
+      const cmds = [['HSET', 'opx:profiles', cid, JSON.stringify(prof)], ['HSET', 'opx:names', key, cid]]
+      if (old.n) { const ok = old.n.toLowerCase().replace(/[ ._-]/g, ''); if (ok !== key) cmds.push(['HDEL', 'opx:names', ok]) }
+      await redis(cmds)
+      return res.status(200).json({ ok: true, cid, profile: prof })
+    } catch (e) { console.error('profile', e.message); return res.status(500).json({ error: 'Try again.' }) }
+  }
   // like / unlike: one per user per entry
   if (body.like) {
     const lid = String(body.like).replace(/[^a-z0-9]/gi, '').slice(0, 16)
