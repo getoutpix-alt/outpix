@@ -2,12 +2,12 @@
   var L=window.outpixLogo;if(!L)return;
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   // ---- example launch pack: the logo cycles through the six styles ----
-  var FROG=[{d:'M50 22c-7 0-12 3-15 7-4-5-14-5-17 2-3 6 1 12 5 14-4 5-6 11-6 17 0 14 15 22 33 22s33-8 33-22c0-6-2-12-6-17 4-2 8-8 5-14-3-7-13-7-17-2-3-4-8-7-15-7zM26 33a5 5 0 1 0 0.01 0zM74 33a5 5 0 1 0 0.01 0z'},{d:'M33 62q17 12 34 0l-2 4q-15 9-30 0z'}];
+  var BOT=[{d:'M22 30h56a10 10 0 0 1 10 10v30a10 10 0 0 1-10 10h-56a10 10 0 0 1-10-10v-30a10 10 0 0 1 10-10zM38 44a6 6 0 1 0 0.01 0zM62 44a6 6 0 1 0 0.01 0zM31 69L42 61L50 65L66 56L68 60L50 70L42 66L33 72z'},{d:'M48 14h4v16h-4zM50 4a6 6 0 1 0 0.01 0zM6 46h6v16h-6zM88 46h6v16h-6z'}];
   var ex=document.getElementById('exlogo'),chips=document.getElementById('exstyles');
   if(ex&&chips){
     var keys=Object.keys(L.STYLES),i=0,timer;
     chips.innerHTML=keys.map(function(k){return '<span class="chip" data-s="'+k+'">'+L.STYLES[k].name+'</span>'}).join('');
-    function show(k){ex.innerHTML=L.svg(FROG,k);chips.querySelectorAll('.chip').forEach(function(c){c.classList.toggle('on',c.dataset.s===k)})}
+    function show(k){ex.innerHTML=L.svg(BOT,k);chips.querySelectorAll('.chip').forEach(function(c){c.classList.toggle('on',c.dataset.s===k)})}
     function next(){show(keys[i%keys.length]);i++}
     next();timer=setInterval(next,2600);
     chips.addEventListener('click',function(e){var c=e.target.closest('[data-s]');if(!c)return;clearInterval(timer);show(c.dataset.s)});
