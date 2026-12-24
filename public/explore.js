@@ -17,7 +17,7 @@
   function countUp(el,to){var t0=performance.now(),d=1400;(function f(now){var k=Math.min(1,(now-t0)/d),e=1-Math.pow(1-k,3);el.textContent=Math.round(to*e).toLocaleString('en-US');if(k<1)requestAnimationFrame(f)})(t0)}
   function stats(first){fetch('/api/stats',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(d){
     if(!os||!d.creators)return;os.hidden=false;
-    os.querySelectorAll('[data-k]').forEach(function(b){var v=d[b.dataset.k]||0;b.parentNode.hidden=!v&&b.dataset.k!=='creators';if(first)countUp(b,v);else b.textContent=v.toLocaleString('en-US')});
+    var vis=0;os.querySelectorAll('[data-k]').forEach(function(b){var v=d[b.dataset.k]||0;b.parentNode.hidden=!v&&b.dataset.k!=='creators';if(!b.parentNode.hidden)vis++;if(first)countUp(b,v);else b.textContent=v.toLocaleString('en-US')});os.style.setProperty('--c',vis);
   }).catch(function(){})}
   stats(true);setInterval(function(){if(!document.hidden)stats(false)},60000);
   // ---- fresh gallery strip ----
