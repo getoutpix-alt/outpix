@@ -8,6 +8,7 @@
   try{var saved=sessionStorage.getItem('opx_idea');if(saved)idea.value=saved}catch(e){}
   function count(){cnt.textContent=idea.value.length+' / 400'}
   idea.addEventListener('input',function(){count();try{sessionStorage.setItem('opx_idea',idea.value)}catch(e){}});count();
+  var ltype='auto';$('#ltypes').addEventListener('click',function(e){var c=e.target.closest('.chip');if(!c)return;document.querySelectorAll('#ltypes .chip').forEach(function(x){x.classList.toggle('on',x===c)});ltype=c.dataset.t});
   $('#vibes').addEventListener('click',function(e){var c=e.target.closest('.chip');if(!c)return;document.querySelectorAll('#vibes .chip').forEach(function(x){x.classList.toggle('on',x===c)});vibe=c.dataset.v});
 
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -187,10 +188,11 @@
   }
   function lopts(c){
     var t=function(k,lab,inner){return '<button class="lopt" data-lp="'+k+'"><span class="lthumb">'+inner+'</span><span>'+lab+'</span></button>'};
-    return '<div class="lopts">'+(customLogo?t('mine','Your logo','<img src="'+customLogo.url+'" alt="">'):'')+
+    return '<div class="lwrap"><div class="lopts">'+(customLogo?t('mine','Your logo','<img src="'+customLogo.url+'" alt="">'):'')+
       t('0','Concept A',logoSVG(pathsFor(c,0),lastStyle,bgColor))+
       (c.logo_alt_paths&&c.logo_alt_paths.length?t('1','Concept B',logoSVG(pathsFor(c,1),lastStyle,bgColor)):'')+
-      t('2','AI render',aiLogo&&aiLogo.url?'<img src="'+aiLogo.url+'" alt="">':'<i class="lspin">'+(aiLogo&&aiLogo.err?'\u2715':'')+'</i>')+'</div>';
+      t('2','AI render',aiLogo&&aiLogo.url?'<img src="'+aiLogo.url+'" alt="">':'<i class="lspin">'+(aiLogo&&aiLogo.err?'\u2715':'')+'</i>')+'</div>'+
+      '<div class="lreroll"><button class="cpy" data-k="reroll"'+(aiLogo&&!aiLogo.url&&!aiLogo.err?' disabled':'')+'>\u21bb New AI render</button></div></div>';
   }
   var BGS=[['','Auto'],['#0b0b0c','Black'],['#f4f4f6','White'],['#0c3b1f','Green'],['#0f2350','Blue'],['#2b1452','Purple'],['#4a2108','Orange']];
   function bgRow(){return '<div class="chips lst lbg"'+(useMine&&customLogo||showingAi()?' hidden':'')+'><span class="lbgl">Background</span>'+BGS.map(function(b){return '<span class="sw'+(bgColor===b[0]?' on':'')+'" data-bg="'+b[0]+'" title="'+b[1]+'" style="background:'+(b[0]||'linear-gradient(135deg,#2a2a2f,#070708)')+'"></span>'}).join('')+'<label class="sw swc" title="Custom colour"><input type="color" id="bgc" value="'+(bgColor||'#1a1a1f')+'"></label></div>'}
@@ -204,10 +206,10 @@
     setPaths();redrawAll()});
   out.addEventListener('click',function(e){var b=e.target.closest('[data-bg]');if(!b)return;bgColor=b.dataset.bg;out.querySelectorAll('[data-bg]').forEach(function(x){x.classList.toggle('on',x===b)});setPaths();refreshThumbs();redrawAll()});
   out.addEventListener('input',function(e){if(e.target.id!=='bgc')return;bgColor=e.target.value;out.querySelectorAll('[data-bg]').forEach(function(x){x.classList.remove('on')});setPaths();refreshThumbs();redrawAll()});
-  function refreshThumbs(){var w=out.querySelector('.lopts');if(w&&kitData)w.outerHTML=lopts(kitData);redrawAll()}
+  function refreshThumbs(){var w=out.querySelector('.lwrap');if(w&&kitData)w.outerHTML=lopts(kitData);redrawAll()}
   async function loadAiLogo(c,id){
     aiLogo={};var A=window.outpixAuth;if(!c.logo_image_prompt||!A||!A.authenticated){aiLogo.err='AI render is not available for this launch.';return refreshThumbs()}
-    try{var token=await A.getToken();var r=await fetch('/api/logo',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({prompt:c.logo_image_prompt})});var d=await r.json().catch(function(){return{}});
+    try{var token=await A.getToken();var r=await fetch('/api/logo',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({prompt:c.logo_image_prompt,kind:c.logo_kind||'symbol',letter:String(curName(c).ticker||'').replace(/^\$/,'')})});var d=await r.json().catch(function(){return{}});
       if(currentId!==id)return;if(!r.ok)throw new Error(d.error||'AI render failed.');
       var im=new Image();im.crossOrigin='anonymous';im.onload=function(){if(currentId!==id)return;aiLogo={url:d.url,img:im};refreshThumbs()};im.onerror=function(){aiLogo={err:'AI render failed.'};refreshThumbs()};im.src=d.url;
     }catch(err){if(currentId===id){aiLogo={err:err.message};refreshThumbs()}}
@@ -274,6 +276,7 @@
   function cvBlob(cv){return new Promise(function(r){cv.toBlob(r,'image/png')})}
   out.addEventListener('click',async function(e){var b=e.target.closest('[data-k]');if(!b)return;var k=b.dataset.k,tk=kTick().toLowerCase();
     if(k==='ai')return makeStickers(b);
+    if(k==='reroll'){if(!kitData)return;logoPick=2;b.disabled=true;b.textContent='Rendering\u2026';return loadAiLogo(kitData,currentId)}
     if(k==='ban')return dl('outpix-'+tk+'-x-banner.png',await cvBlob(out.querySelector('#kban')));
     if(k==='pfp')return dl('outpix-'+tk+'-pfp.png',await cvBlob(out.querySelector('#kpfp')));
     var files=[['x-banner.png',out.querySelector('#kban')],['pfp.png',out.querySelector('#kpfp')]];
@@ -439,7 +442,7 @@
     out.scrollIntoView({behavior:'smooth',block:'start'});
     try{
       var token=await A.getToken();
-      var r=await fetch('/api/copy',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({idea:text,vibe:vibe,name:(document.getElementById('tname')||{}).value||'',ticker:(document.getElementById('ttick')||{}).value||''})});
+      var r=await fetch('/api/copy',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({idea:text,vibe:vibe,logo:ltype,name:(document.getElementById('tname')||{}).value||'',ticker:(document.getElementById('ttick')||{}).value||''})});
       var d=await r.json().catch(function(){return{}});
       if(!r.ok){if(d.code==='no_credits'&&window.outpixCredits)window.outpixCredits.show();throw new Error(d.error||'Something went wrong. Try again.')}
       render(d.copy,d.id);if(window.outpixCredits)window.outpixCredits.refresh();

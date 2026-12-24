@@ -147,3 +147,5 @@
 .nm .use{justify-self:end;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);border:1px solid var(--bd2);border-radius:99px;padding:4px 10px}
 .nm.on .use{background:#fff;color:#000;border-color:#fff}
 .nm .mine{font-family:var(--mono);font-size:10.5px;color:#5dff9a;margin-left:8px;letter-spacing:.06em;text-transform:uppercase}
+.lreroll{display:flex;justify-content:center;margin:6px 0 2px}
+.lreroll .cpy:disabled{opacity:.5;cursor:wait}

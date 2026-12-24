@@ -95,12 +95,23 @@ const TOOL = {
       mascot_prompt: { type: 'string', description: 'Detailed image prompt for the mascot/logo' },
       logo_alt_paths: { type: 'array', minItems: 1, maxItems: 6, description: 'A second, clearly different logo concept for the same token, same rules as logo_paths (for example a monogram or an object instead of a mascot head).', items: { type: 'object', properties: { d: { type: 'string', description: 'SVG path d attribute' } }, required: ['d'] } },
       logo_image_prompt: { type: 'string', description: 'A short prompt (max 40 words) describing one bold logo symbol for this token, for an image model' },
-      logo_paths: { type: 'array', minItems: 1, maxItems: 6, description: 'The token logo as a bold, simple, instantly recognizable filled silhouette of the mascot or symbol, drawn as SVG path data in a 100x100 space (coordinates 0-100). Only filled closed shapes: no strokes, no text, no letters. Details such as eyes, mouth or markings are drawn as shapes on top of the body: they are rendered as cut-outs (all paths are combined with fill-rule evenodd), so never draw a detail outside the body. Centered, filling about 75% of the space. Design it like a professional app icon or crypto token logo: one bold, iconic symbol that matches the token (a mascot head, an animal, an object, a monogram), built with smooth curves (C, Q and A commands), not just rectangles. Keep it simple and balanced, symmetric when it suits the subject, with at most three cut-outs (for example eyes, a mouth or a highlight) that are large enough to read at small sizes. Avoid generic diamonds, plain rotated squares, thin lines and random blobs. It will be rendered in a chrome metal style, so silhouette and cut-outs carry the design.', items: { type: 'object', properties: { d: { type: 'string', description: 'SVG path d attribute' } }, required: ['d'] } }
+      logo_paths: { type: 'array', minItems: 1, maxItems: 6, description: 'The token logo as a bold, simple, instantly recognizable filled silhouette of the mascot or symbol, drawn as SVG path data in a 100x100 space (coordinates 0-100). Only filled closed shapes: no strokes and no text (a single monogram letter is fine when the logo brief asks for one). Details such as eyes, mouth or markings are drawn as shapes on top of the body: they are rendered as cut-outs (all paths are combined with fill-rule evenodd), so never draw a detail outside the body. Centered, filling about 75% of the space. Design it like a professional app icon or crypto token logo: one bold, iconic symbol that matches the token (a mascot head, an animal, an object, a monogram), built with smooth curves (C, Q and A commands), not just rectangles. Keep it simple and balanced, symmetric when it suits the subject, with at most three cut-outs (for example eyes, a mouth or a highlight) that are large enough to read at small sizes. Avoid generic diamonds, plain rotated squares, thin lines and random blobs. It will be rendered in a chrome metal style, so silhouette and cut-outs carry the design.', items: { type: 'object', properties: { d: { type: 'string', description: 'SVG path d attribute' } }, required: ['d'] } }
     },
     required: ['logo_paths', 'logo_alt_paths', 'logo_image_prompt', 'names', 'tagline', 'x_bio', 'thread', 'pons_description', 'mascot_prompt']
   }
 }
 
+// Logo types the creator can pick. "auto" picks two different ones at random for variety.
+const LOGO_TYPES = {
+  symbol: 'an iconic object or symbol taken from the meaning of the name (not a generic crypto icon)',
+  letter: 'a bold geometric monogram of the first letter of the ticker, built from thick custom letter strokes like a modern brand lettermark',
+  mascot: 'the head or face of a character or animal that fits the name, with simple eye and mouth cut-outs',
+  pixel: 'a pixel-art icon made only of square pixels on a 12x12 grid (every shape an axis-aligned square or rectangle snapped to 100/12 units)',
+  emblem: 'a round coin or badge emblem with one simple symbol from the name cut out of the middle',
+  '3d': 'a chunky, rounded object with depth: build it from overlapping rounded volumes so it reads as a 3D toy-like form'
+}
+const AUTO_POOL = ['symbol', 'letter', 'mascot', 'pixel', 'emblem', '3d']
+const pick2 = () => { const a = AUTO_POOL[Math.floor(Math.random() * AUTO_POOL.length)]; let b; do { b = AUTO_POOL[Math.floor(Math.random() * AUTO_POOL.length)] } while (b === a); return [a, b] }
 const VIBES = { degen: 'degen, playful, meme-heavy, lots of energy', clean: 'clean, confident, premium, minimal', funny: 'funny, self-aware, absurd humor', serious: 'serious, utility-focused, trustworthy' }
 
 export default async function handler(req, res) {
@@ -120,6 +131,9 @@ export default async function handler(req, res) {
   const myName = String(body.name || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 40)
   const myTicker = String(body.ticker || '').replace(/^\$/, '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10)
   const mine = myName || myTicker
+  const logoType = LOGO_TYPES[body.logo] ? body.logo : 'auto'
+  const [typeA, typeB] = logoType === 'auto' ? pick2() : [logoType, logoType]
+  const logoBrief = `\nLogo brief: concept A (logo_paths) is ${LOGO_TYPES[typeA]}. Concept B (logo_alt_paths) is ${LOGO_TYPES[typeB]}${typeA === typeB ? ', but a clearly different idea and composition from concept A' : ''}. Both must come from what the NAME and TICKER mean, so someone could guess the name from the logo. Do NOT use shields, up arrows, trend lines, candlesticks, bar charts, rockets, generic coins with a dollar sign or circuit patterns unless the name itself is literally about that thing. logo_image_prompt describes concept A's idea for an image model in at most 40 words, naming the exact object or character and its look, no style words about colour or rendering.`
 
   const ip = String(req.headers['x-real-ip'] || (req.headers['x-forwarded-for'] || '').split(',')[0] || 'unknown').trim()
   const lim = await charge('copy', user, ip, { user: Number(process.env.OUTPIX_FREE_COPY) || 2, ip: IP_LIMIT, global: GLOBAL_CAP, cooldown: COOLDOWN })
@@ -136,7 +150,7 @@ export default async function handler(req, res) {
         system: 'You are Outpix, a copywriter for memecoin and token launches on Robinhood Chain, launched via the Pons launchpad. Write sharp, original, confident and bullish English copy for crypto Twitter: high energy, community-first, built to make people want to join. Do not add disclaimers such as "not financial advice", "DYOR", "not an investment" or "for entertainment only". Do not promise profits, returns or price targets; sell the story, the meme and the community instead. Keep hashtags out. Always answer by calling the launch_copy tool exactly once, with no other text.',
         tools: [TOOL],
         tool_choice: { type: 'auto' },
-        messages: [{ role: 'user', content: `Token idea: ${idea}\nVibe: ${VIBES[vibe]}` + (mine ? `\nThe creator already chose${myName ? ` the name "${myName}"` : ''}${myName && myTicker ? ' and' : ''}${myTicker ? ` the ticker $${myTicker}` : ''}. Put it first in names exactly as given${myName ? '' : ' (invent a fitting name for it)'}${myTicker ? '' : ' (invent a fitting ticker for it)'}, with why = a short line on why it works, then add 2 alternative ideas. Use this name and ticker everywhere else: tagline, bio, listing, thread and logo.` : '') }]
+        messages: [{ role: 'user', content: `Token idea: ${idea}\nVibe: ${VIBES[vibe]}` + logoBrief + (mine ? `\nThe creator already chose${myName ? ` the name "${myName}"` : ''}${myName && myTicker ? ' and' : ''}${myTicker ? ` the ticker $${myTicker}` : ''}. Put it first in names exactly as given${myName ? '' : ' (invent a fitting name for it)'}${myTicker ? '' : ' (invent a fitting ticker for it)'}, with why = a short line on why it works, then add 2 alternative ideas. Use this name and ticker everywhere else: tagline, bio, listing, thread and logo.` : '') }]
       })
     })
     const data = await r.json()
@@ -144,6 +158,7 @@ export default async function handler(req, res) {
     let out = (data.content || []).find(c => c.type === 'tool_use')?.input
     if (!out) { const txt = (data.content || []).filter(c => c.type === 'text').map(c => c.text).join(''); const m = txt.match(/\{[\s\S]*\}/); if (m) { try { out = JSON.parse(m[0]) } catch {} } }
     if (!out) throw new Error('empty')
+    out.logo_kind = typeA
     if (mine) {
       const names = Array.isArray(out.names) ? out.names : []
       const first = names[0] || {}
