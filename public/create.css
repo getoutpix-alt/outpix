@@ -149,3 +149,11 @@
 .nm .mine{font-family:var(--mono);font-size:10.5px;color:#5dff9a;margin-left:8px;letter-spacing:.06em;text-transform:uppercase}
 .lreroll{display:flex;justify-content:center;margin:6px 0 2px}
 .lreroll .cpy:disabled{opacity:.5;cursor:wait}
+/* video style + text */
+.vopt{max-width:720px;margin:18px auto 0;display:flex;flex-direction:column;gap:10px}
+.vopt .lbl{margin:6px 0 0;text-align:center}
+.vopt .vtpl{justify-content:center;flex-wrap:wrap;gap:8px}
+.vtxt{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vtxt input{width:100%;background:var(--s2);border:1px solid var(--bd2);border-radius:12px;color:var(--tx);font-family:var(--sans);font-size:15px;padding:12px 14px;outline:none}
+.vtxt input:focus{border-color:#6a6a72}.vtxt input::placeholder{color:#5c5c64}
+@media(max-width:600px){.vtxt{grid-template-columns:1fr}}

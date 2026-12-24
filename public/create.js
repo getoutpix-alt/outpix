@@ -45,8 +45,8 @@
     }
     return lines.slice(0, 3);
   }
-  function vDraw(ctx, t) {
-    var R = RATIOS[VID.ratio] || RATIOS.square, W = R.W, H = R.H, d = VID.data || {}, acc = ACC[lastStyle] || '#fff';
+  function tReveal(ctx, t, E) {
+    var R = E.R, W = E.W, H = E.H, d = E.d, acc = E.acc;
     // background
     var g = ctx.createRadialGradient(W * .5, H * .38, 40, W * .5, H * .45, W * .85);
     g.addColorStop(0, '#1b1b20'); g.addColorStop(.55, '#0b0b0d'); g.addColorStop(1, '#030304');
@@ -87,7 +87,7 @@
     ctx.fillText(nm.toUpperCase().split('').join(' '), W / 2, H * R.tick + 58);
     // tagline
     ctx.font = '600 ' + (R.tgf || 46) + 'px Sora, system-ui, sans-serif';
-    var lines = vWrap(ctx, d.tagline || '', W - R.tw);
+    var lines = vWrap(ctx, E.head, W - R.tw);
     lines.forEach(function (ln, i) {
       var k = vEase(vSeg(t, 3.0 + i * .35, 3.7 + i * .35));
       ctx.globalAlpha = fin * fout * k; ctx.fillStyle = i ? '#a3a3ab' : '#f4f4f6';
@@ -97,7 +97,7 @@
     var kp = vEase(vSeg(t, 4.6, 5.3));
     ctx.globalAlpha = fin * fout * kp;
     ctx.font = '500 26px "Geist Mono", ui-monospace, monospace';
-    var label = 'LAUNCHING ON PONS · ROBINHOOD CHAIN', lw = ctx.measureText(label).width + 90, py = H - R.pill;
+    var label = E.sub, lw = ctx.measureText(label).width + 90, py = H - R.pill;
     ctx.fillStyle = 'rgba(20,20,23,.9)'; ctx.strokeStyle = 'rgba(255,255,255,.16)'; ctx.lineWidth = 2;
     vRound(ctx, W / 2 - lw / 2, py - 34, lw, 62, 31); ctx.fill(); ctx.stroke();
     ctx.fillStyle = acc; ctx.beginPath(); ctx.arc(W / 2 - lw / 2 + 34, py - 3, 7, 0, 7); ctx.fill();
@@ -106,6 +106,152 @@
     ctx.globalAlpha = fin * fout * .55; ctx.textAlign = 'right'; ctx.fillStyle = '#76767e';
     ctx.font = '500 20px "Geist Mono", ui-monospace, monospace'; ctx.fillText('made with outpix.xyz', W - 40, 52);
     ctx.globalAlpha = 1; ctx.textAlign = 'center';
+  }
+  // ---- more video styles ----
+  var SORA = 'Sora, system-ui, sans-serif', MONO = '"Geist Mono", ui-monospace, monospace';
+  function vRnd(i) { var x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x) }
+  function vBack(x) { x = Math.min(1, Math.max(0, x)); var c = 1.70158; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2) }
+  function vLogo(ctx, cx, cy, size, a, rot) { if (!VID.img || a <= 0) return; ctx.save(); ctx.globalAlpha *= a; ctx.translate(cx, cy); ctx.rotate(rot || 0); ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = size * .08; ctx.shadowOffsetY = size * .035; ctx.drawImage(VID.img, -size / 2, -size / 2, size, size); ctx.restore() }
+  function vFit(ctx, text, weight, size, maxW, fam) { ctx.font = weight + ' ' + size + 'px ' + (fam || SORA); var w = ctx.measureText(text).width; if (w > maxW) { size = Math.floor(size * maxW / w); ctx.font = weight + ' ' + size + 'px ' + (fam || SORA) } return size }
+  function vPill(ctx, W, y, label, acc, a, light) {
+    ctx.save(); ctx.globalAlpha *= a; ctx.font = '500 ' + Math.round(Math.min(W, 1080) * .024) + 'px ' + MONO;
+    var fs = Math.round(Math.min(W, 1080) * .024), lw = ctx.measureText(label).width + fs * 3.6, h = fs * 2.4;
+    ctx.fillStyle = light ? 'rgba(28,42,82,.08)' : 'rgba(20,20,23,.9)'; ctx.strokeStyle = light ? 'rgba(28,42,82,.5)' : 'rgba(255,255,255,.16)'; ctx.lineWidth = 2;
+    vRound(ctx, W / 2 - lw / 2, y - h / 2, lw, h, h / 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = acc; ctx.beginPath(); ctx.arc(W / 2 - lw / 2 + fs * 1.3, y, fs * .28, 0, 7); ctx.fill();
+    ctx.fillStyle = light ? '#1c2a52' : '#e4e4ea'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(label, W / 2 - lw / 2 + fs * 2.1, y + 1); ctx.restore(); ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'center'
+  }
+  function vMark(ctx, W, light) { ctx.save(); ctx.globalAlpha *= .55; ctx.textAlign = 'right'; ctx.fillStyle = light ? '#1c2a52' : '#76767e'; ctx.font = '500 20px ' + MONO; ctx.fillText('made with outpix.xyz', W - 40, 52); ctx.restore() }
+  function vHead(ctx, E, y, maxW, size, col, col2, t0, t) {
+    ctx.font = '600 ' + size + 'px ' + SORA; var lines = vWrap(ctx, E.head, maxW);
+    lines.forEach(function (ln, i) { var k = vEase(vSeg(t, t0 + i * .3, t0 + .6 + i * .3)); ctx.save(); ctx.globalAlpha *= k; ctx.fillStyle = i ? col2 : col; ctx.fillText(ln, E.W / 2, y + i * size * 1.22 + 18 * (1 - k)); ctx.restore() });
+  }
+  // Kinetic: the headline slams in word by word, then the logo
+  function tKinetic(ctx, t, E) {
+    var W = E.W, H = E.H, S = Math.min(W, H);
+    ctx.fillStyle = '#050506'; ctx.fillRect(0, 0, W, H);
+    var words = E.head.split(/\s+/).filter(Boolean).slice(0, 7), step = .42, end = .2 + words.length * step;
+    if (t < end + .1) {
+      ctx.save(); ctx.globalAlpha = .07; ctx.strokeStyle = E.acc; ctx.lineWidth = S * .05;
+      for (var i = -6; i < 12; i++) { var o = (t * 220) % (S * .16); ctx.beginPath(); ctx.moveTo(i * S * .16 + o, -50); ctx.lineTo(i * S * .16 + o - H * .6, H + 50); ctx.stroke() } ctx.restore();
+      var wi = Math.min(words.length - 1, Math.floor((t - .2) / step));
+      if (t >= .2) { var lt = (t - .2 - wi * step) / step, k = vEase(lt * 2.2), sc = 1.5 - .5 * k, sh = (1 - k) * S * .012;
+        ctx.save(); ctx.translate(W / 2 + (vRnd(wi + t) - .5) * sh, H / 2 + (vRnd(wi + t * 2) - .5) * sh); ctx.scale(sc, sc);
+        var fs = vFit(ctx, words[wi].toUpperCase(), '800', S * .22, W * .86 / 1.0); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = wi === words.length - 1 ? E.acc : '#fafafa'; ctx.globalAlpha = Math.min(1, k * 1.5); ctx.fillText(words[wi].toUpperCase(), 0, 0); ctx.restore(); ctx.textBaseline = 'alphabetic' }
+    }
+    if (t > end) {
+      var fl = 1 - vSeg(t, end, end + .25); if (fl > 0) { ctx.fillStyle = 'rgba(255,255,255,' + fl * .85 + ')'; ctx.fillRect(0, 0, W, H) }
+      var k2 = vBack(vSeg(t, end, end + .6)); vLogo(ctx, W / 2, H * .4, S * .4 * k2, vSeg(t, end, end + .2));
+      var k3 = vEase(vSeg(t, end + .3, end + .9)); ctx.globalAlpha = k3; ctx.textAlign = 'center'; vFit(ctx, '$' + E.tk, '700', S * .12, W * .8); ctx.fillStyle = '#fafafa'; ctx.fillText('$' + E.tk, W / 2, H * .4 + S * .32);
+      ctx.globalAlpha = vEase(vSeg(t, end + .6, end + 1.1)); ctx.font = '500 ' + Math.round(S * .028) + 'px ' + MONO; ctx.fillStyle = '#8d8d96'; ctx.fillText(E.nm.toUpperCase(), W / 2, H * .4 + S * .32 + S * .06);
+      ctx.globalAlpha = 1; vPill(ctx, W, H - S * .09, E.sub, E.acc, vEase(vSeg(t, end + .9, end + 1.4)));
+    }
+    vMark(ctx, W);
+  }
+  // Glitch: RGB split, slices and scanlines
+  function tGlitch(ctx, t, E) {
+    var W = E.W, H = E.H, S = Math.min(W, H), fr = Math.floor(t * 30);
+    ctx.fillStyle = '#06060a'; ctx.fillRect(0, 0, W, H);
+    var burst = (t < 1.4) || (t > 3.4 && t < 3.7) || (t > 5.2 && t < 5.45), amt = burst ? (t < 1.4 ? 1 - t / 1.4 : .7) : 0;
+    var cy = H * .4, size = S * .42;
+    if (VID.img) {
+      var a = vSeg(t, .1, .5);
+      ctx.save(); ctx.globalAlpha = a * .7; ctx.globalCompositeOperation = 'lighter';
+      [[-1, 'rgba(255,40,90,1)'], [1, 'rgba(40,220,255,1)']].forEach(function (c) { ctx.save(); ctx.translate(c[0] * (6 + 40 * amt), 0); ctx.globalAlpha = a * .5; ctx.drawImage(VID.img, W / 2 - size / 2, cy - size / 2, size, size); ctx.restore() });
+      ctx.restore(); vLogo(ctx, W / 2, cy, size, a);
+      if (amt > 0) for (var i = 0; i < 7; i++) { var sy = vRnd(fr * 7 + i) * size, sh = 6 + vRnd(fr + i * 3) * 26, off = (vRnd(fr * 3 + i) - .5) * 120 * amt;
+        try { ctx.drawImage(ctx.canvas, W / 2 - size / 2, cy - size / 2 + sy, size, sh, W / 2 - size / 2 + off, cy - size / 2 + sy, size, sh) } catch (e) {} }
+    }
+    var k = vEase(vSeg(t, 1.2, 1.8)); ctx.textAlign = 'center'; var fs = vFit(ctx, '$' + E.tk, '800', S * .13, W * .84); var ty = cy + size / 2 + fs * 1.1;
+    ctx.save(); ctx.globalAlpha = k; ctx.globalCompositeOperation = 'lighter'; var j = 4 + 14 * amt;
+    ctx.fillStyle = 'rgba(255,40,90,.85)'; ctx.fillText('$' + E.tk, W / 2 - j, ty); ctx.fillStyle = 'rgba(40,220,255,.85)'; ctx.fillText('$' + E.tk, W / 2 + j, ty); ctx.restore();
+    ctx.globalAlpha = k; ctx.fillStyle = '#ffffff'; ctx.fillText('$' + E.tk, W / 2, ty); ctx.globalAlpha = 1;
+    vHead(ctx, E, ty + S * .09, W * .8, Math.round(S * .042), '#f4f4f6', '#a3a3ab', 2.2, t);
+    vPill(ctx, W, H - S * .09, E.sub, E.acc, vEase(vSeg(t, 3.8, 4.4)));
+    ctx.fillStyle = 'rgba(0,0,0,.22)'; for (var y = 0; y < H; y += 4) ctx.fillRect(0, y, W, 2);
+    if (burst && vRnd(fr) > .5) { ctx.fillStyle = 'rgba(255,255,255,.06)'; ctx.fillRect(0, vRnd(fr + 9) * H, W, 20 + vRnd(fr + 4) * 80) }
+    vMark(ctx, W);
+  }
+  // Poster: retro print on cream paper
+  function tPoster(ctx, t, E) {
+    var W = E.W, H = E.H, S = Math.min(W, H), ink = '#1c2a52', red = '#c2402f';
+    ctx.fillStyle = '#efdfc2'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(28,42,82,.07)'; var gs = S * .03; for (var y = gs / 2; y < H; y += gs) for (var x = gs / 2; x < W; x += gs) { var r = gs * .22 * (.4 + .6 * (y / H)); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill() }
+    var fk = vEase(vSeg(t, .1, .8)); ctx.strokeStyle = ink; ctx.lineWidth = 4; ctx.globalAlpha = fk; var m = S * .05; ctx.strokeRect(m, m, W - 2 * m, H - 2 * m); ctx.lineWidth = 1.5; ctx.strokeRect(m + 12, m + 12, W - 2 * m - 24, H - 2 * m - 24); ctx.globalAlpha = 1;
+    ctx.textAlign = 'center'; ctx.fillStyle = ink; ctx.globalAlpha = vEase(vSeg(t, .3, .8)); ctx.font = '500 ' + Math.round(S * .026) + 'px ' + MONO; ctx.fillText(E.nm.toUpperCase().split('').join(' '), W / 2, m + S * .072); ctx.globalAlpha = 1;
+    var sk = vSeg(t, .6, 1.1), sc = 1.7 - .7 * vEase(sk), shake = sk > .8 && sk < 1 ? (vRnd(t * 99) - .5) * 10 : 0;
+    var py = H * .4 - S * .04; vLogo(ctx, W / 2 + shake, py, S * .36 * sc, Math.min(1, sk * 2));
+    var tk = vEase(vSeg(t, 1.4, 2)); ctx.globalAlpha = tk; ctx.fillStyle = ink; vFit(ctx, '$' + E.tk, '800', S * .14, W * .8); ctx.fillText('$' + E.tk, W / 2, py + S * .3); ctx.globalAlpha = 1;
+    vHead(ctx, E, py + S * .39, W * .74, Math.round(S * .04), ink, 'rgba(28,42,82,.7)', 2.2, t);
+    var stk = vBack(vSeg(t, 3.6, 4.1)); if (stk > 0) { ctx.save(); ctx.translate(W / 2, H - m - S * .075); ctx.rotate(-.06); ctx.scale(stk, stk); ctx.font = '700 ' + Math.round(S * .028) + 'px ' + MONO; var lab = E.sub, w = ctx.measureText(lab).width + 40; ctx.strokeStyle = red; ctx.lineWidth = 4; ctx.strokeRect(-w / 2, -S * .035, w, S * .07); ctx.fillStyle = red; ctx.textBaseline = 'middle'; ctx.fillText(lab, 0, 2); ctx.restore(); ctx.textBaseline = 'alphabetic' }
+    vMark(ctx, W, true);
+  }
+  // Countdown: 3, 2, 1, then the reveal
+  function tCountdown(ctx, t, E) {
+    var W = E.W, H = E.H, S = Math.min(W, H);
+    var g = ctx.createRadialGradient(W / 2, H / 2, 10, W / 2, H / 2, S * .8); g.addColorStop(0, '#16161b'); g.addColorStop(1, '#030304'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    if (t < 2.4) { var n = 3 - Math.floor(t / .8), lt = (t % .8) / .8;
+      ctx.strokeStyle = 'rgba(255,255,255,.1)'; ctx.lineWidth = S * .012; ctx.beginPath(); ctx.arc(W / 2, H / 2, S * .26, 0, 7); ctx.stroke();
+      ctx.strokeStyle = E.acc; ctx.beginPath(); ctx.arc(W / 2, H / 2, S * .26, -Math.PI / 2, -Math.PI / 2 + lt * Math.PI * 2); ctx.stroke();
+      ctx.save(); ctx.translate(W / 2, H / 2); var sc = 1.25 - .25 * vEase(lt * 2.5); ctx.scale(sc, sc); ctx.globalAlpha = 1 - vSeg(lt, .8, 1); ctx.font = '800 ' + Math.round(S * .3) + 'px ' + SORA; ctx.fillStyle = '#fafafa'; ctx.fillText(String(n), 0, S * .02); ctx.restore();
+      ctx.font = '500 ' + Math.round(S * .026) + 'px ' + MONO; ctx.fillStyle = '#8d8d96'; ctx.fillText('$' + E.tk + ' IN', W / 2, H / 2 - S * .36);
+    } else {
+      var k = vSeg(t, 2.4, 3); var fl = 1 - vSeg(t, 2.4, 2.65); if (fl > 0) { ctx.fillStyle = 'rgba(255,255,255,' + fl + ')'; ctx.fillRect(0, 0, W, H) }
+      ctx.save(); ctx.translate(W / 2, H * .4); ctx.rotate(t * .25); ctx.globalAlpha = .12 * vEase(k); ctx.fillStyle = E.acc;
+      for (var i = 0; i < 16; i++) { ctx.rotate(Math.PI / 8); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(S, -S * .07); ctx.lineTo(S, S * .07); ctx.closePath(); ctx.fill() } ctx.restore();
+      vLogo(ctx, W / 2, H * .4, S * .42 * vBack(k), Math.min(1, k * 3));
+      ctx.textBaseline = 'alphabetic'; var k2 = vEase(vSeg(t, 2.9, 3.5)); ctx.globalAlpha = k2; vFit(ctx, '$' + E.tk, '800', S * .13, W * .84); ctx.fillStyle = '#fafafa'; ctx.fillText('$' + E.tk, W / 2, H * .4 + S * .33); ctx.globalAlpha = 1;
+      vHead(ctx, E, H * .4 + S * .42, W * .8, Math.round(S * .04), '#f4f4f6', '#a3a3ab', 3.4, t);
+      vPill(ctx, W, H - S * .09, E.sub, E.acc, vEase(vSeg(t, 4.4, 5)));
+    }
+    ctx.textBaseline = 'alphabetic'; vMark(ctx, W);
+  }
+  // Market: candles rising and a scrolling ticker tape
+  function tMarket(ctx, t, E) {
+    var W = E.W, H = E.H, S = Math.min(W, H), up = '#3ddc84', dn = '#e5484d';
+    var g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#050a07'); g.addColorStop(1, '#0a1a10'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    var cw = S * .04, base = H * .9, n = Math.ceil(W / (cw * 1.6)) + 2, scroll = (t * cw * 1.2) % (cw * 1.6), grow = vEase(vSeg(t, 0, 2.5));
+    ctx.globalAlpha = .55; for (var i = 0; i < n; i++) { var id = i + Math.floor(t * 1.2 / 1.6 * 0) , x = i * cw * 1.6 - scroll, trend = i / n, h = (S * .08 + trend * S * .32 + vRnd(i) * S * .08) * grow, isUp = vRnd(i + 5) > .25;
+      ctx.fillStyle = isUp ? up : dn; ctx.fillRect(x, base - h, cw, h * (isUp ? 1 : .6)); ctx.fillRect(x + cw / 2 - 1.5, base - h - S * .03, 3, h + S * .05) } ctx.globalAlpha = 1;
+    var vg = ctx.createLinearGradient(0, 0, 0, H); vg.addColorStop(0, 'rgba(5,10,7,.95)'); vg.addColorStop(.55, 'rgba(5,10,7,.55)'); vg.addColorStop(1, 'rgba(5,10,7,.2)'); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+    function tape(y, dir, a) { ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = 'rgba(61,220,132,.12)'; ctx.fillRect(0, y - S * .03, W, S * .06); ctx.font = '600 ' + Math.round(S * .026) + 'px ' + MONO; ctx.fillStyle = up; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+      var unit = '\u25B2 $' + E.tk + '   \u2605   ' + E.nm.toUpperCase() + '   \u2605   ', uw = ctx.measureText(unit).width, off = (t * S * .12 * dir) % uw; for (var x = -uw + off; x < W + uw; x += uw) ctx.fillText(unit, x, y); ctx.restore(); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic' }
+    tape(S * .07, 1, vEase(vSeg(t, .2, .8)));
+    var k = vBack(vSeg(t, .8, 1.4)); vLogo(ctx, W / 2, H * .38, S * .38 * k, Math.min(1, vSeg(t, .8, 1) * 2));
+    var k2 = vEase(vSeg(t, 1.5, 2.1)); ctx.globalAlpha = k2; vFit(ctx, '$' + E.tk, '800', S * .13, W * .84); ctx.fillStyle = '#fafafa'; ctx.fillText('$' + E.tk, W / 2, H * .38 + S * .31);
+    ctx.globalAlpha = 1;
+    vHead(ctx, E, H * .38 + S * .4, W * .8, Math.round(S * .04), '#f4f4f6', '#9fb8a8', 2.4, t);
+    vPill(ctx, W, H - S * .1, E.sub, up, vEase(vSeg(t, 3.8, 4.4)));
+    vMark(ctx, W);
+  }
+  // Orbit: rings and particles around the logo
+  function tOrbit(ctx, t, E) {
+    var W = E.W, H = E.H, S = Math.min(W, H), cx = W / 2, cy = H * .4;
+    var g = ctx.createRadialGradient(cx, cy, 10, cx, cy, S * .9); g.addColorStop(0, '#121633'); g.addColorStop(.5, '#07081a'); g.addColorStop(1, '#020208'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    for (var i = 0; i < 90; i++) { ctx.fillStyle = 'rgba(255,255,255,' + (.15 + .5 * vRnd(i + 2) * (.6 + .4 * Math.sin(t * 2 + i))) + ')'; ctx.fillRect(vRnd(i) * W, vRnd(i + 1) * H, 2, 2) }
+    var a = vEase(vSeg(t, .2, 1.2));
+    [[.36, .14, .5, 1], [.44, .2, -.35, .7]].forEach(function (r, j) {
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(-.35 + j * .7); ctx.globalAlpha = a * .5; ctx.strokeStyle = E.acc; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(0, 0, S * r[0], S * r[1], 0, 0, 7); ctx.stroke();
+      for (var p = 0; p < 3; p++) { var ang = t * r[2] * 2 + p * 2.1; ctx.globalAlpha = a; ctx.fillStyle = j ? '#fff' : E.acc; ctx.beginPath(); ctx.arc(Math.cos(ang) * S * r[0], Math.sin(ang) * S * r[1], S * .008 * r[3] + 2, 0, 7); ctx.fill() } ctx.restore() });
+    var pulse = 1 + .03 * Math.sin(t * 3); vHalo(ctx, cx, cy, S * .32, E.acc, a); vLogo(ctx, cx, cy, S * .36 * vBack(vSeg(t, .3, 1.1)) * pulse, a);
+    var k = vEase(vSeg(t, 1.5, 2.3)); ctx.globalAlpha = k; ctx.textAlign = 'center'; var sp = (1 - k) * S * .02; var fs = vFit(ctx, '$' + E.tk, '700', S * .12, W * .84); ctx.fillStyle = '#fafafa';
+    if (ctx.letterSpacing !== undefined) ctx.letterSpacing = sp + 'px'; ctx.fillText('$' + E.tk, cx, cy + S * .34); if (ctx.letterSpacing !== undefined) ctx.letterSpacing = '0px'; ctx.globalAlpha = 1;
+    vHead(ctx, E, cy + S * .43, W * .8, Math.round(S * .04), '#f4f4f6', '#a3a8c9', 2.4, t);
+    vPill(ctx, W, H - S * .09, E.sub, E.acc, vEase(vSeg(t, 3.8, 4.4)));
+    vMark(ctx, W);
+  }
+  var VTPL = { reveal: ['Reveal', tReveal], kinetic: ['Kinetic', tKinetic], glitch: ['Glitch', tGlitch], poster: ['Poster', tPoster], countdown: ['Countdown', tCountdown], market: ['Market', tMarket], orbit: ['Orbit', tOrbit] };
+  VID.tpl = 'reveal'; VID.head = ''; VID.sub = '';
+  function vDraw(ctx, t) {
+    var R = RATIOS[VID.ratio] || RATIOS.square, d = VID.data || {}, n = curName(d);
+    var E = { R: R, W: R.W, H: R.H, d: d, acc: ACC[lastStyle] || '#fff', tk: String(n.ticker || 'TOKEN').replace(/^\$/, '').toUpperCase(), nm: n.name || '',
+      head: (VID.head || d.tagline || '').trim(), sub: (VID.sub || 'Launching on Pons · Robinhood Chain').trim().toUpperCase() };
+    ctx.save(); ctx.globalAlpha = 1; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    (VTPL[VID.tpl] || VTPL.reveal)[1](ctx, t, E);
+    ctx.restore();
+    var fo = vSeg(t, VID.DUR - .5, VID.DUR), fi = 1 - vSeg(t, 0, .25);
+    if (VID.tpl !== 'reveal' && (fo > 0 || fi > 0)) { ctx.fillStyle = 'rgba(0,0,0,' + Math.max(fo, fi) + ')'; ctx.fillRect(0, 0, R.W, R.H) }
   }
   function vHalo(c, x, y, r, col, k) { var g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); c.save(); c.globalAlpha *= .16 * (k == null ? 1 : k); c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.restore() }
   function vRound(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath() }
@@ -136,6 +282,14 @@
   out.addEventListener('click', function (e) {
     var b = e.target.closest('[data-v]'); if (!b) return; var cv = out.querySelector('#vcv'); if (!cv) return;
     if (b.dataset.v === 'play') { if (!VID.busy) vPlay(cv) } else vRecord(cv, b);
+  });
+  out.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-vt]'); if (!b || VID.busy) return; VID.tpl = b.dataset.vt;
+    out.querySelectorAll('[data-vt]').forEach(function (x) { x.classList.toggle('on', x === b) }); var cv = out.querySelector('#vcv'); if (cv) vPlay(cv);
+  });
+  var vTxtT; out.addEventListener('input', function (e) {
+    if (e.target.id !== 'vhead' && e.target.id !== 'vsub') return; VID[e.target.id === 'vhead' ? 'head' : 'sub'] = e.target.value;
+    clearTimeout(vTxtT); vTxtT = setTimeout(function () { var cv = out.querySelector('#vcv'); if (cv && !VID.busy) vPlay(cv) }, 500);
   });
   function vSetRatio(cv, r) { var R = RATIOS[r]; if (!R) return; VID.ratio = r; cv.width = R.W; cv.height = R.H; cv.className = 'r-' + r; var l = out.querySelector('.vid .lbl'); if (l) l.textContent = 'Launch video \u00b7 7s \u00b7 ' + R.W + '\u00d7' + R.H }
   out.addEventListener('click', function (e) {
@@ -406,7 +560,7 @@
     var names=(c.names||[]).map(function(n,i){return '<div class="nm'+(i===namePick?' on':'')+'" data-nm="'+i+'"><b>'+esc(n.name)+'</b><span class="tk">$'+esc(String(n.ticker||'').replace(/^\$/,''))+'</span><span class="use">'+(i===namePick?'Using':'Use')+'</span><p>'+esc(n.why)+(n.mine?'<span class="mine">your pick</span>':'')+'</p></div>'}).join('');
     var namesTxt=(c.names||[]).map(function(n){return n.name+' ($'+String(n.ticker||'').replace(/^\$/,'')+')'}).join('\n');
     var thread=(c.thread||[]).map(function(t,i){store['t'+i]=t;return '<div class="tw"><i>'+(i+1)+'/'+(c.thread.length)+'</i><span>'+esc(t)+'</span><button class="cpy" data-c="t'+i+'">Copy</button></div>'}).join('');
-    if(id!==currentRenderId){if(!c._st){var ks=Object.keys(LOGO_STYLES);c._st=ks[Math.floor(Math.random()*ks.length)]}lastStyle=c._st;currentRenderId=id;logoPick=0;aiLogo=null;stickerImgs=null;bgColor='';kitData=c;setTimeout(function(){loadAiLogo(c,id)},0)}
+    if(id!==currentRenderId){VID.head='';if(!c._st){var ks=Object.keys(LOGO_STYLES);c._st=ks[Math.floor(Math.random()*ks.length)]}lastStyle=c._st;currentRenderId=id;logoPick=0;aiLogo=null;stickerImgs=null;bgColor='';kitData=c;setTimeout(function(){loadAiLogo(c,id)},0)}
     kitData=c;lastPaths=pathsFor(c,logoPick===1?1:0);lastSVG=lastPaths.length?logoSVG(lastPaths,lastStyle,bgColor):'';
     var tk=curName(c).ticker?String(curName(c).ticker).replace(/^\$/,'').toLowerCase():'logo';lastName='outpix-'+tk;
     var logo=lastSVG?'<div class="ob lg"><div class="oh"><span class="lbl">Logo</span><span class="dls">'+(currentId?'<button class="cpy shr" data-share>'+(sharedIds[currentId]?'Shared \u2713':'Share to gallery')+'</button>':'')+'<button class="cpy" data-dl="png">PNG</button><button class="cpy" data-dl="svg">SVG</button></span></div><div class="lgart">'+logoArt()+'</div>'+lopts(c)+'<div class="chips lst lstyles"'+(useMine&&customLogo||showingAi()?' hidden':'')+'>'+Object.keys(LOGO_STYLES).map(function(k){return '<span class="chip'+(k===lastStyle?' on':'')+'" data-st="'+k+'">'+LOGO_STYLES[k].name+'</span>'}).join('')+'</div>'+bgRow()+'</div>':'';
@@ -415,7 +569,7 @@
       block('tag','Tagline','<div class="ot big">'+esc(c.tagline)+'</div>',false,c.tagline)+
       block('bio','X bio · '+String(c.x_bio||'').length+' chars','<div class="ot">'+esc(c.x_bio)+'</div>',false,c.x_bio)+
       block('pons','Pons listing','<div class="ot">'+esc(c.pons_description)+'</div>',!lastSVG,c.pons_description)+
-      (lastSVG?'<div class="ob wide vid"><div class="oh"><span class="lbl">Launch video · 7s · 1080×1080</span><span class="dls"><button class="cpy" data-v="play">Replay</button><button class="cpy" data-v="rec">Download MP4</button></span></div><canvas id="vcv" width="1080" height="1080"></canvas><div class="chips lst">'+Object.keys(RATIOS).map(function(k){return '<span class="chip'+(k===VID.ratio?' on':'')+'" data-r="'+k+'">'+RATIOS[k].name+'</span>'}).join('')+'</div><p class="vnote">Plays in real time while it records, keep this tab open.</p></div>':'')+
+      (lastSVG?'<div class="ob wide vid"><div class="oh"><span class="lbl">Launch video · 7s · 1080×1080</span><span class="dls"><button class="cpy" data-v="play">Replay</button><button class="cpy" data-v="rec">Download MP4</button></span></div><canvas id="vcv" width="1080" height="1080"></canvas><div class="chips lst">'+Object.keys(RATIOS).map(function(k){return '<span class="chip'+(k===VID.ratio?' on':'')+'" data-r="'+k+'">'+RATIOS[k].name+'</span>'}).join('')+'</div><div class="vopt"><span class="lbl">Video style</span><div class="chips vtpl">'+Object.keys(VTPL).map(function(k){return '<span class="chip'+(k===VID.tpl?' on':'')+'" data-vt="'+k+'">'+VTPL[k][0]+'</span>'}).join('')+'</div><span class="lbl">Your text <span class="opt">optional</span></span><div class="vtxt"><input id="vhead" maxlength="70" placeholder="Headline, e.g. your tagline" value="'+esc(VID.head)+'"><input id="vsub" maxlength="44" placeholder="Bottom line, e.g. Live on Pons" value="'+esc(VID.sub)+'"></div></div><p class="vnote">Plays in real time while it records, keep this tab open.</p></div>':'')+
       (lastSVG?postHTML():'')+
       (lastSVG?kitHTML():'')+
       block('thread','Launch thread',thread,true,(c.thread||[]).join('\n\n'))+
