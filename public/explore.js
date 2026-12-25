@@ -47,7 +47,8 @@
     var items=(d.items||[]).slice(0,8),strip=document.getElementById('gstrip'),sec=document.getElementById('fresh');
     if(strip&&sec&&items.length>=4){
       var card=function(it,dup){return '<a class="gcard" href="t/'+esc(it.id)+'"'+(dup?' aria-hidden="true" tabindex="-1"':'')+'><span class="gart">'+L.art(it)+'</span><b>$'+esc(it.ticker)+'</b><span>'+esc(it.tagline)+'</span></a>'};
-      var set=function(dup){return items.map(function(it){return card(it,dup)}).join('')};
+      var OF=function(dup){return '<a class="gcard gofc" href="launch"'+(dup?' aria-hidden="true" tabindex="-1"':'')+'><span class="gart"><img src="favicon-512.png" alt="" draggable="false"></span><b>$OUTPIX</b><span>Official \u00b7 live on Pons</span></a>'};
+      var set=function(dup){return OF(dup)+items.map(function(it){return card(it,dup)}).join('')};
       strip.innerHTML='<div class="gmq">'+set(0)+'</div>';
       sec.hidden=false;
       marquee(strip,strip.firstChild,set);

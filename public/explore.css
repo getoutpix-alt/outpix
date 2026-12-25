@@ -56,3 +56,25 @@
 .gstrip{-webkit-user-select:none;user-select:none}
 .gmq .gcard{-webkit-user-drag:none}
 .gmq img,.gmq svg{pointer-events:none}
+
+/* $OUTPIX featured card */
+.tokfeat .wrap{margin-bottom:0}
+.tkf-tx{min-width:0}
+.tokfeat+.fresh,.tokfeat+section{padding-top:72px}
+.tkf{display:grid;grid-template-columns:minmax(0,300px) 1fr;gap:34px;align-items:center;padding:28px;border-radius:30px;border:1px solid rgba(93,255,154,.22);background:radial-gradient(120% 140% at 0% 0%,rgba(93,255,154,.08),rgba(0,0,0,0) 55%),linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 40%),var(--s1);text-align:left}
+.tkf-art{display:block;aspect-ratio:1;border-radius:24%;overflow:hidden;background:#000;box-shadow:0 30px 70px rgba(0,0,0,.65)}
+.tkf-art img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.tkf-art:hover img{transform:scale(1.04)}
+.tkf-live{display:inline-flex;align-items:center;gap:9px;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#5dff9a;padding:6px 12px;border:1px solid rgba(93,255,154,.3);border-radius:999px}
+.tkf-live i{width:7px;height:7px;border-radius:50%;background:#5dff9a;box-shadow:0 0 10px #5dff9a;animation:tkfp 2s ease-in-out infinite}
+@keyframes tkfp{50%{opacity:.35}}
+.tkf h2{font-size:clamp(44px,7vw,76px);margin:14px 0 8px}
+.tkf p{color:var(--tx2);max-width:520px;line-height:1.55}
+.tkf-ca{display:flex;align-items:center;gap:12px;margin-top:20px;padding:12px 14px;border-radius:14px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.08);max-width:560px}
+.tkf-ca span{font-family:var(--mono);font-size:11px;color:var(--mu);letter-spacing:.08em}
+.tkf-ca code{flex:1;font-family:var(--mono);font-size:13px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.tkf-b{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+@media(max-width:760px){.tkf{grid-template-columns:1fr;gap:22px;padding:20px}.tkf-art{max-width:220px}.tkf-ca code{font-size:11.5px}}
+.gcard.gofc{border-color:rgba(93,255,154,.35)}
+.gcard.gofc .gart img{width:100%;height:100%;object-fit:cover;display:block}
+.gcard.gofc b{color:#5dff9a}
