@@ -301,7 +301,7 @@
     var b = e.target.closest('[data-r]'); if (!b || VID.busy) return; var cv = out.querySelector('#vcv'); if (!cv) return;
     vSetRatio(cv, b.dataset.r); out.querySelectorAll('[data-r]').forEach(function (x) { x.classList.toggle('on', x === b) }); vPlay(cv);
   });
-  out.addEventListener('click',function(e){var st=e.target.closest('[data-st]');if(st&&(LOGO_STYLES[st.dataset.st]||{}).premium&&!premOK()){var tt=document.getElementById('toast');if(tt){tt.textContent='Holder finish: hold 2M+ $OUTPIX and link your wallet to unlock';tt.classList.add('on');clearTimeout(tt._h);tt._h=setTimeout(function(){tt.classList.remove('on')},2800)}return}if(st&&lastPaths.length){lastStyle=st.dataset.st;lastSVG=logoSVG(lastPaths,lastStyle,bgColor);var lw=out.querySelector('.lwrap');if(lw&&kitData)lw.outerHTML=lopts(kitData);out.querySelector('.lgart').innerHTML=lastSVG;out.querySelectorAll('[data-st]').forEach(function(x){x.classList.toggle('on',x===st)});var cv=out.querySelector('#vcv');if(cv)vLoadLogo(lastSVG,function(){if(!VID.busy)vPlay(cv)});kitDraw();postDraw();memeRenderAll();return}
+  out.addEventListener('click',function(e){var st=e.target.closest('[data-st]');if(st&&(LOGO_STYLES[st.dataset.st]||{}).premium&&!premOK()){var tt=document.getElementById('toast');if(tt){tt.textContent='Holder finish: hold 2M+ $OUTPIX and link your wallet to unlock';tt.classList.add('on');clearTimeout(tt._h);tt._h=setTimeout(function(){tt.classList.remove('on')},2800)}return}if(st&&lastPaths.length){lastStyle=st.dataset.st;lastSVG=vecSVG();var lw=out.querySelector('.lwrap');if(lw&&kitData)lw.outerHTML=lopts(kitData);out.querySelector('.lgart').innerHTML=lastSVG;out.querySelectorAll('[data-st]').forEach(function(x){x.classList.toggle('on',x===st)});var cv=out.querySelector('#vcv');if(cv)vLoadLogo(lastSVG,function(){if(!VID.busy)vPlay(cv)});kitDraw();postDraw();memeRenderAll();return}
     var b=e.target.closest('[data-dl]');if(!b||!lastSVG)return;
     if(b.dataset.dl==='svg'){dl(lastName+'-'+lastStyle+'.svg',new Blob([lastSVG],{type:'image/svg+xml'}));return}
     var img=new Image(),u=URL.createObjectURL(new Blob([lastSVG],{type:'image/svg+xml'}));
@@ -332,6 +332,19 @@
   // ---------- your own logo (stays in the browser) ----------
   var customLogo=null,useMine=false,kitData=null,logoPick=0,namePick=0,aiLogo=null,aiLogos={1:null,2:null},bgColor='',stickerImgs=null;
   function pathsFor(c,k){return (c&&c.logo_paths)||[]}
+  // ---------- pixel art concept A: a 16x16 grid with an automatic black outline ----------
+  var PXBGS=['#f39a4a','#5b6fa8','#7cc4e8','#8fdcb0','#b9a7e8','#f2cf4a','#5bb8b0'];
+  function artOK(a){return !!(a&&a.palette&&Array.isArray(a.rows)&&a.rows.length===16)}
+  function pxBg(c){if(bgColor)return bgColor;var s=String((c&&c.tagline)||'')+String(curName(c||{}).ticker||''),h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return PXBGS[h%PXBGS.length]}
+  function pxCells(a){var N=18,g=[];for(var y=0;y<N;y++){g.push([]);for(var x=0;x<N;x++){var ch=(y>0&&y<17&&x>0&&x<17)?a.rows[y-1][x-1]:'.';g[y].push(a.palette[ch]||null)}}
+    var o=g.map(function(r){return r.slice()});for(var y2=0;y2<N;y2++)for(var x2=0;x2<N;x2++){if(g[y2][x2])continue;var nb=[[0,1],[1,0],[0,-1],[-1,0]].some(function(d){var yy=y2+d[0],xx=x2+d[1];return yy>=0&&yy<N&&xx>=0&&xx<N&&g[yy][xx]});if(nb)o[y2][x2]='#0e0e10'}return o}
+  function pixelSVG(a,c){var g=pxCells(a),bg=pxBg(c),r='';for(var y=0;y<18;y++){var x=0;while(x<18){var col=g[y][x];if(!col){x++;continue}var e=x;while(e<18&&g[y][e]===col)e++;r+='<rect x="'+x+'" y="'+y+'" width="'+(e-x)+'" height="1" fill="'+col+'"/>';x=e}}
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><defs><clipPath id="pxc"><rect width="512" height="512" rx="112"/></clipPath></defs><g clip-path="url(#pxc)"><rect width="512" height="512" fill="'+bg+'"/><g transform="translate(40 40) scale(24)" shape-rendering="crispEdges">'+r+'</g></g></svg>'}
+  function pixelPNG(a,c){var cv=document.createElement('canvas');cv.width=cv.height=512;var x=cv.getContext('2d');x.fillStyle=pxBg(c);x.fillRect(0,0,512,512);var g=pxCells(a);for(var y=0;y<18;y++)for(var xx=0;xx<18;xx++)if(g[y][xx]){x.fillStyle=g[y][xx];x.fillRect(40+xx*24,40+y*24,24,24)}return cv.toDataURL('image/png')}
+  function pixA(c){c=c||kitData;return !!(c&&c.logo_kind==='pixel'&&artOK(c.pixel_art))}
+  function isPixA(){return !useMine&&logoPick===0&&pixA()}
+  function vecSVG(){return pixA()?pixelSVG(kitData.pixel_art,kitData):logoSVG(lastPaths,lastStyle,bgColor)}
+
   // concept B and the AI render are both image renders; aiLogo always points at the one on screen
   function showingAi(){aiLogo=logoPick>=1?aiLogos[logoPick]:null;return !useMine&&logoPick>=1&&!!(aiLogo&&aiLogo.img)}
   // the image every output uses: your upload, the AI render or the vector concept
@@ -342,20 +355,20 @@
   }
   function redrawAll(){
     var a=out.querySelector('.lgart');if(a)a.innerHTML=logoArt();
-    var vec=!(useMine&&customLogo)&&!showingAi();out.querySelectorAll('.lstyles,.lbg').forEach(function(x){x.hidden=!vec});
+    var vec=!(useMine&&customLogo)&&!showingAi();out.querySelectorAll('.lbg').forEach(function(x){x.hidden=!vec});out.querySelectorAll('.lstyles').forEach(function(x){x.hidden=!vec||isPixA()});
     out.querySelectorAll('[data-lp]').forEach(function(x){var k=x.dataset.lp;x.classList.toggle('on',useMine?k==='mine':String(logoPick)===k)});
     var cv=out.querySelector('#vcv');if(cv)vLoadLogo(lastSVG,function(){if(!VID.busy)vPlay(cv)});kitDraw();postDraw();memeRenderAll();
   }
   function lopts(c){
     var t=function(k,lab,inner){return '<button class="lopt" data-lp="'+k+'"><span class="lthumb">'+inner+'</span><span>'+lab+'</span></button>'};
     return '<div class="lwrap"><div class="lopts">'+(customLogo?t('mine','Your logo','<img src="'+customLogo.url+'" alt="">'):'')+
-      t('0','Concept A',logoSVG(pathsFor(c,0),lastStyle,bgColor))+
+      t('0','Concept A',pixA(c)?pixelSVG(c.pixel_art,c):logoSVG(pathsFor(c,0),lastStyle,bgColor))+
       [1,2].map(function(k){var a=aiLogos[k];return t(String(k),k===1?'Concept B':'AI render',a&&a.url?'<img src="'+a.url+'" alt="">':'<i class="lspin">'+(a&&a.err?'\u2715':'')+'</i>')}).join('')+'</div>'+
       '<div class="lreroll"><button class="cpy" data-k="reroll"'+((aiLogos[1]&&!aiLogos[1].url&&!aiLogos[1].err)||(aiLogos[2]&&!aiLogos[2].url&&!aiLogos[2].err)?' disabled':'')+'>\u21bb New render</button></div></div>';
   }
   var BGS=[['','Auto'],['#0b0b0c','Black'],['#f4f4f6','White'],['#0c3b1f','Green'],['#0f2350','Blue'],['#2b1452','Purple'],['#4a2108','Orange']];
   function bgRow(){return '<div class="chips lst lbg"'+(useMine&&customLogo||showingAi()?' hidden':'')+'><span class="lbgl">Background</span>'+BGS.map(function(b){return '<span class="sw'+(bgColor===b[0]?' on':'')+'" data-bg="'+b[0]+'" title="'+b[1]+'" style="background:'+(b[0]||'linear-gradient(135deg,#2a2a2f,#070708)')+'"></span>'}).join('')+'<label class="sw swc" title="Custom colour"><input type="color" id="bgc" value="'+(bgColor||'#1a1a1f')+'"></label></div>'}
-  function setPaths(){lastPaths=pathsFor(kitData,0);lastSVG=lastPaths.length?logoSVG(lastPaths,lastStyle,bgColor):''}
+  function setPaths(){lastPaths=pathsFor(kitData,0);lastSVG=lastPaths.length?vecSVG():''}
   out.addEventListener('click',function(e){var m=e.target.closest('[data-nm]');if(!m)return;var i=+m.dataset.nm;if(i===namePick)return;namePick=i;
     out.querySelectorAll('[data-nm]').forEach(function(x){var on=+x.dataset.nm===i;x.classList.toggle('on',on);var u=x.querySelector('.use');if(u)u.textContent=on?'Using':'Use'});
     var n=curName(kitData||{});lastName='outpix-'+String(n.ticker||'logo').replace(/^\$/,'').toLowerCase();redrawAll();toast('Using '+(n.name||'')+' ($'+String(n.ticker||'').replace(/^\$/,'').toUpperCase()+')')});
@@ -393,7 +406,7 @@
     try{var token=await A.getToken();var r=await fetch('/api/logo',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({prompt:prompt,kind:kind,letter:String(curName(c).ticker||'').replace(/^\$/,'')})});var d=await r.json().catch(function(){return{}});
       if(currentId!==id)return;if(!r.ok)throw new Error(d.error||'Render failed.');
       var im=new Image();im.crossOrigin='anonymous';im.onload=function(){if(currentId!==id)return;
-        if(kind==='pixel'){try{var px=pixelate(im);var pi=new Image();pi.onload=function(){if(currentId!==id)return;set({url:px,img:pi});if(logoPick===0&&!useMine){logoPick=slot;setPaths()}refreshThumbs()};pi.src=px;return}catch(e){}}
+        if(kind==='pixel'){try{var px=pixelate(im);var pi=new Image();pi.onload=function(){if(currentId!==id)return;set({url:px,img:pi});if(logoPick===0&&!useMine&&c.logo_kind==='pixel'&&!pixA(c)){logoPick=slot;setPaths()}refreshThumbs()};pi.src=px;return}catch(e){}}
         set({url:d.url,img:im});refreshThumbs()};im.onerror=function(){set({err:'Render failed.'});refreshThumbs()};im.src=d.url;
     }catch(err){if(currentId===id){set({err:err.message});refreshThumbs()}}
   }
@@ -576,7 +589,7 @@
     box.hidden=false;box.querySelector('.rxx').addEventListener('click',function(){CHALLENGE=false;box.hidden=true;history.replaceState(null,'',location.pathname)})}).catch(function(){});
 
   // image logo for the gallery: the AI render, concept B or your upload, as a 512px picture
-  function shareImage(){var src=useMine&&customLogo?customLogo.img:(showingAi()?aiLogo.img:null);if(!src)return '';
+  function shareImage(){if(isPixA())try{return pixelPNG(kitData.pixel_art,kitData)}catch(e){return ''}var src=useMine&&customLogo?customLogo.img:(showingAi()?aiLogo.img:null);if(!src)return '';
     var c=document.createElement('canvas');c.width=c.height=512;var x=c.getContext('2d');var n=Math.min(src.width||src.naturalWidth,src.height||src.naturalHeight)||512,w=src.width||src.naturalWidth,h=src.height||src.naturalHeight;
     x.fillStyle='#0b0b0c';x.fillRect(0,0,512,512);x.drawImage(src,(w-n)/2,(h-n)/2,n,n,0,0,512,512);
     var pix=/^data:image\/png/.test(aiLogo&&aiLogo.url||'')&&!(useMine&&customLogo);try{return pix?c.toDataURL('image/png'):c.toDataURL('image/jpeg',.88)}catch(e){return ''}}
@@ -717,9 +730,9 @@
     var namesTxt=(c.names||[]).map(function(n){return n.name+' ($'+String(n.ticker||'').replace(/^\$/,'')+')'}).join('\n');
     var thread=(c.thread||[]).map(function(t,i){store['t'+i]=t;return '<div class="tw"><i>'+(i+1)+'/'+(c.thread.length)+'</i><span>'+esc(t)+'</span><button class="cpy" data-c="t'+i+'">Copy</button></div>'}).join('');
     if(id!==currentRenderId){VID.head='';MEMES=null;if(!c._st&&REMIX&&REMIX.style)c._st=REMIX.style;if(!c._st){var ks=freeStyles();c._st=ks[Math.floor(Math.random()*ks.length)]}lastStyle=c._st;currentRenderId=id;logoPick=0;aiLogo=null;aiLogos={1:null,2:null};stickerImgs=null;bgColor='';kitData=c;setTimeout(function(){loadAiLogo(c,id)},0)}
-    kitData=c;lastPaths=pathsFor(c,logoPick===1?1:0);lastSVG=lastPaths.length?logoSVG(lastPaths,lastStyle,bgColor):'';
+    kitData=c;lastPaths=pathsFor(c,logoPick===1?1:0);lastSVG=lastPaths.length?vecSVG():'';
     var tk=curName(c).ticker?String(curName(c).ticker).replace(/^\$/,'').toLowerCase():'logo';lastName='outpix-'+tk;
-    var logo=lastSVG?'<div class="ob lg"><div class="oh"><span class="lbl">Logo</span><span class="dls">'+(currentId?'<button class="cpy shr" data-share>'+(sharedIds[currentId]?'Post on X':'Share to gallery')+'</button>':'')+'<button class="cpy" data-dl="png">PNG</button><button class="cpy" data-dl="svg">SVG</button></span></div><div class="lgart">'+logoArt()+'</div>'+lopts(c)+'<div class="chips lst lstyles"'+(useMine&&customLogo||showingAi()?' hidden':'')+'>'+Object.keys(LOGO_STYLES).map(function(k){var P=LOGO_STYLES[k].premium;return '<span class="chip'+(k===lastStyle?' on':'')+(P?' prem'+(premOK()?'':' lock'):'')+'" data-st="'+k+'"'+(P?' title="Holder finish \u00b7 hold 2M+ $OUTPIX"':'')+'>'+LOGO_STYLES[k].name+'</span>'}).join('')+'</div>'+bgRow()+'</div>':'';
+    var logo=lastSVG?'<div class="ob lg"><div class="oh"><span class="lbl">Logo</span><span class="dls">'+(currentId?'<button class="cpy shr" data-share>'+(sharedIds[currentId]?'Post on X':'Share to gallery')+'</button>':'')+'<button class="cpy" data-dl="png">PNG</button><button class="cpy" data-dl="svg">SVG</button></span></div><div class="lgart">'+logoArt()+'</div>'+lopts(c)+'<div class="chips lst lstyles"'+(useMine&&customLogo||showingAi()||isPixA()?' hidden':'')+'>'+Object.keys(LOGO_STYLES).map(function(k){var P=LOGO_STYLES[k].premium;return '<span class="chip'+(k===lastStyle?' on':'')+(P?' prem'+(premOK()?'':' lock'):'')+'" data-st="'+k+'"'+(P?' title="Holder finish \u00b7 hold 2M+ $OUTPIX"':'')+'>'+LOGO_STYLES[k].name+'</span>'}).join('')+'</div>'+bgRow()+'</div>':'';
     out.innerHTML=(lastSVG?packHTML():'')+logo+(lastSVG?motionHTML():'')+
       block('names','Name ideas',names,false,namesTxt)+
       block('tag','Tagline','<div class="ot big">'+esc(c.tagline)+'</div>',false,c.tagline)+

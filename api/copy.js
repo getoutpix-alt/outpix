@@ -95,6 +95,7 @@ const TOOL = {
       mascot_prompt: { type: 'string', description: 'Detailed image prompt for the mascot/logo' },
       logo_image_prompt_b: { type: 'string', description: 'A second short prompt (max 30 words) for an image model: concept B, a clearly different idea and composition from concept A for the same token, exactly one main subject named plainly, no colour or rendering words' },
       logo_image_prompt: { type: 'string', description: 'A short prompt (max 40 words) describing one bold logo symbol for this token, for an image model. When concept A is a pixel logo, describe instead one character portrait for a pixel-art profile picture: who it is (an animal, robot or person tied to the idea), its colours, and one or two accessories from the idea, such as shades, a cap, headphones or a gold chain' },
+      pixel_art: { type: 'object', description: 'Only when the logo brief says concept A is pixel art: a 16x16 pixel-art avatar. Leave it out otherwise.', properties: { palette: { type: 'object', description: 'Map of single lowercase letters to #rrggbb colours, 3 to 7 entries. Use a base colour, one darker shade and one lighter highlight for the main body, plus accessory colours. Never use near-black: the black outline is added automatically.', additionalProperties: { type: 'string' } }, rows: { type: 'array', minItems: 16, maxItems: 16, description: 'Exactly 16 strings of exactly 16 characters, top to bottom. "." is empty background, every other character is a palette letter.', items: { type: 'string' } } }, required: ['palette', 'rows'] },
       logo_paths: { type: 'array', minItems: 1, maxItems: 6, description: 'The token logo as a bold, simple, instantly recognizable filled silhouette of the mascot or symbol, drawn as SVG path data in a 100x100 space (coordinates 0-100). Only filled closed shapes: no strokes and no text (a single monogram letter is fine when the logo brief asks for one). Details such as eyes, mouth or markings are drawn as shapes on top of the body: they are rendered as cut-outs (all paths are combined with fill-rule evenodd), so never draw a detail outside the body. Centered, filling about 75% of the space. Design it like a professional app icon or crypto token logo: one bold, iconic symbol that matches the token (a mascot head, an animal, an object, a monogram), built with smooth curves (C, Q and A commands), not just rectangles. Keep it simple and balanced, symmetric when it suits the subject, with at most three cut-outs (for example eyes, a mouth or a highlight) that are large enough to read at small sizes. Avoid generic diamonds, plain rotated squares, thin lines and random blobs. It will be rendered in a chrome metal style, so silhouette and cut-outs carry the design.', items: { type: 'object', properties: { d: { type: 'string', description: 'SVG path d attribute' } }, required: ['d'] } }
     },
     required: ['logo_paths', 'logo_image_prompt', 'logo_image_prompt_b', 'names', 'tagline', 'x_bio', 'thread', 'pons_description', 'mascot_prompt']
@@ -106,12 +107,30 @@ const LOGO_TYPES = {
   symbol: 'one iconic object from the idea drawn as a single bold flat silhouette, with a few clean geometric cut-outs that define it (think of a revolver cylinder drawn as a scalloped disc with round holes): recognisable at a glance, no outline strokes',
   letter: 'a modern split monogram of the first letter of the ticker: the letter built from 3 or 4 separate bold pieces divided by thin even gaps, mixing straight cuts and smooth curves so the strokes flow into each other, like a premium brand lettermark',
   mascot: 'a negative-space head of a character or animal from the idea: one bold head silhouette (ears or horns included) where the eyes, nose, mouth and fur markings are carved out as cut-outs, symmetric, confident and calm, not cartoonish',
-  pixel: 'a retro pixel-art avatar head (an animal, robot or character from the idea) made only of square pixels on a 12x12 grid: every shape an axis-aligned square or rectangle snapped to 100/12 units, merged into at most 4 paths, a solid head silhouette with the eyes, nose or mouth and one accessory from the idea (glasses, cap, headphones, visor) cut out as pixel blocks, facing slightly to the side like a classic NFT profile picture',
+  pixel: 'a retro pixel-art avatar of a character from the idea (an animal, robot or person), drawn in pixel_art as a 16x16 grid like a classic NFT profile picture: head and shoulders, facing slightly to the side, the body touching the bottom edge, one empty cell of margin on the top, left and right, big readable shapes, shading with one darker shade on the side away from the light and a highlight on top, eyes two cells wide, and one or two accessories from the idea (shades, cap, headphones, gold chain, visor) in their own colours. Draw no outline, it is added automatically. For logo_paths give just a simple filled silhouette of the same head',
   emblem: 'a round badge: a thick circular ring with a simple scene or element from the idea inside it (for example a wave, a horizon, a mountain or a chart line), the inner element flowing to the ring edges',
   '3d': 'a chunky, rounded object with depth: build it from overlapping rounded volumes so it reads as a 3D toy-like form'
 }
-const AUTO_POOL = ['symbol', 'letter', 'mascot', 'pixel', 'emblem', '3d']
+// pixel art only when the creator picks Pixel: Surprise me never turns a normal logo into pixel art
+const AUTO_POOL = ['symbol', 'letter', 'mascot', 'emblem', '3d']
 const pick2 = () => { const a = AUTO_POOL[Math.floor(Math.random() * AUTO_POOL.length)]; let b; do { b = AUTO_POOL[Math.floor(Math.random() * AUTO_POOL.length)] } while (b === a); return [a, b] }
+// keep a 16x16 pixel grid only if it is well formed
+function cleanPixel(p) {
+  if (!p || typeof p !== 'object' || !Array.isArray(p.rows) || !p.palette) return undefined
+  const pal = {}
+  for (const [k, v] of Object.entries(p.palette)) if (/^[a-z]$/.test(k) && /^#[0-9a-fA-F]{6}$/.test(String(v))) pal[k] = String(v).toLowerCase()
+  if (Object.keys(pal).length < 2) return undefined
+  const rows = p.rows.slice(0, 16).map(r => String(r || '').slice(0, 16).padEnd(16, '.').replace(/./g, ch => pal[ch] ? ch : '.'))
+  while (rows.length < 16) rows.push('.'.repeat(16))
+  const filled = rows.join('').replace(/\./g, '').length
+  return filled >= 40 ? { palette: pal, rows } : undefined
+}
+// silhouette of the pixel art as one path in the 100x100 logo space (for vector cards)
+function pixelPath(p) {
+  const u = 100 / 18, f = v => +(v.toFixed(2)); let d = ''
+  p.rows.forEach((r, y) => { let x = 0; while (x < 16) { if (r[x] === '.') { x++; continue } let e = x; while (e < 16 && r[e] !== '.') e++; d += `M${f((x + 1) * u)} ${f((y + 1) * u)}h${f((e - x) * u)}v${f(u)}h${f(-(e - x) * u)}z`; x = e } })
+  return d
+}
 const VIBES = { degen: 'degen, playful, meme-heavy, lots of energy', clean: 'clean, confident, premium, minimal', funny: 'funny, self-aware, absurd humor', serious: 'serious, utility-focused, trustworthy' }
 
 export default async function handler(req, res) {
@@ -159,6 +178,8 @@ export default async function handler(req, res) {
     if (!out) { const txt = (data.content || []).filter(c => c.type === 'text').map(c => c.text).join(''); const m = txt.match(/\{[\s\S]*\}/); if (m) { try { out = JSON.parse(m[0]) } catch {} } }
     if (!out) { console.error('copy empty', data.stop_reason); throw new Error('empty') }
     out.logo_kind = typeA
+    out.pixel_art = typeA === 'pixel' ? cleanPixel(out.pixel_art) : undefined
+    if (out.pixel_art) out.logo_paths = [{ d: pixelPath(out.pixel_art) }]
     out.logo_kind_b = typeB
     out.logo_alt_paths = []
     if (mine) {
