@@ -106,7 +106,7 @@ const LOGO_TYPES = {
   symbol: 'one iconic object from the idea drawn as a single bold flat silhouette, with a few clean geometric cut-outs that define it (think of a revolver cylinder drawn as a scalloped disc with round holes): recognisable at a glance, no outline strokes',
   letter: 'a modern split monogram of the first letter of the ticker: the letter built from 3 or 4 separate bold pieces divided by thin even gaps, mixing straight cuts and smooth curves so the strokes flow into each other, like a premium brand lettermark',
   mascot: 'a negative-space head of a character or animal from the idea: one bold head silhouette (ears or horns included) where the eyes, nose, mouth and fur markings are carved out as cut-outs, symmetric, confident and calm, not cartoonish',
-  pixel: 'a retro pixel-art avatar head (an animal, robot or character from the idea) made only of square pixels on a 16x16 grid: every shape an axis-aligned square or rectangle snapped to 100/16 units, a solid head silhouette with the eyes, nose or mouth and one accessory from the idea (glasses, cap, headphones, visor) cut out as pixel blocks, facing slightly to the side like a classic NFT profile picture',
+  pixel: 'a retro pixel-art avatar head (an animal, robot or character from the idea) made only of square pixels on a 12x12 grid: every shape an axis-aligned square or rectangle snapped to 100/12 units, merged into at most 4 paths, a solid head silhouette with the eyes, nose or mouth and one accessory from the idea (glasses, cap, headphones, visor) cut out as pixel blocks, facing slightly to the side like a classic NFT profile picture',
   emblem: 'a round badge: a thick circular ring with a simple scene or element from the idea inside it (for example a wave, a horizon, a mountain or a chart line), the inner element flowing to the ring edges',
   '3d': 'a chunky, rounded object with depth: build it from overlapping rounded volumes so it reads as a 3D toy-like form'
 }
@@ -146,7 +146,7 @@ export default async function handler(req, res) {
       headers: { 'content-type': 'application/json', 'x-api-key': KEY, 'anthropic-version': '2023-06-01' },
       body: JSON.stringify({
         model: MODEL,
-        max_tokens: 4500,
+        max_tokens: 8000,
         system: 'You are Outpix, a copywriter for memecoin and token launches on Robinhood Chain, launched via the Pons launchpad. Write sharp, original, confident and bullish English copy for crypto Twitter: high energy, community-first, built to make people want to join. Do not add disclaimers such as "not financial advice", "DYOR", "not an investment" or "for entertainment only". Do not promise profits, returns or price targets; sell the story, the meme and the community instead. Keep hashtags out. Always answer by calling the launch_copy tool exactly once, with no other text.',
         tools: [TOOL],
         tool_choice: { type: 'auto' },
@@ -157,7 +157,7 @@ export default async function handler(req, res) {
     if (!r.ok) { console.error('anthropic', r.status, data?.error?.type, data?.error?.message); throw new Error('upstream') }
     let out = (data.content || []).find(c => c.type === 'tool_use')?.input
     if (!out) { const txt = (data.content || []).filter(c => c.type === 'text').map(c => c.text).join(''); const m = txt.match(/\{[\s\S]*\}/); if (m) { try { out = JSON.parse(m[0]) } catch {} } }
-    if (!out) throw new Error('empty')
+    if (!out) { console.error('copy empty', data.stop_reason); throw new Error('empty') }
     out.logo_kind = typeA
     if (mine) {
       const names = Array.isArray(out.names) ? out.names : []
