@@ -51,3 +51,8 @@
 .olive i{width:7px;height:7px;border-radius:50%;background:#5dff9a;box-shadow:0 0 10px #5dff9a;animation:olp 1.8s ease-in-out infinite}
 @keyframes olp{50%{opacity:.35}}
 @media(max-width:640px){.ostats{display:grid;grid-template-columns:repeat(var(--c,3),1fr);width:100%}.ost{padding:11px 14px;border-bottom:1px solid rgba(255,255,255,.08)}.ost b{font-size:19px}.ost{align-items:center;text-align:center}.ost span{font-size:10px}.olive{grid-column:1/-1;justify-content:center;padding:9px 14px}}
+/* JS-driven endless strip */
+.gmq{animation:none!important;touch-action:pan-y;cursor:grab}
+.gstrip{-webkit-user-select:none;user-select:none}
+.gmq .gcard{-webkit-user-drag:none}
+.gmq img,.gmq svg{pointer-events:none}

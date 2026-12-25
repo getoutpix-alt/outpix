@@ -3,7 +3,7 @@
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function ago(t){var s=(Date.now()-t)/1000;if(s<3600)return Math.max(1,Math.floor(s/60))+'m ago';if(s<86400)return Math.floor(s/3600)+'h ago';return Math.floor(s/86400)+'d ago'}
   var CREATOR=(location.search.match(/[?&]c=([a-f0-9]{6,10})/)||[])[1]||'';
-  var sort='new',liked={};try{liked=JSON.parse(localStorage.getItem('opx_liked')||'{}')}catch(e){}
+  var sort=/[?&]tab=creators/.test(location.search)?'creators':'new',liked={};var WANT_ME=/[?&]me=1/.test(location.search);try{liked=JSON.parse(localStorage.getItem('opx_liked')||'{}')}catch(e){}
   var tabs=document.getElementById('gtabs');
   if(tabs)tabs.addEventListener('click',function(e){var b=e.target.closest('[data-s]');if(!b||b.dataset.s===sort)return;sort=b.dataset.s;tabs.querySelectorAll('[data-s]').forEach(function(x){x.classList.toggle('on',x===b)});load()});
   var SHARE='<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10V2M5 5l3-3 3 3"/><path d="M3 9v4h10V9"/></svg>';
@@ -66,10 +66,12 @@
       MINE.forEach(function(it){it.byn=CR.name});document.title=CR.name+' \u00b7 Outpix';renderCreator();toast('Profile saved')}
     catch(err){er.textContent='Could not save, try again.';bt.disabled=false}});
   async function whoami(){var A=window.outpixAuth;if(!A||!A.authenticated||ME)return;try{var tok=await A.getToken();var r=await fetch('/api/gallery?me=1',{headers:{authorization:'Bearer '+tok}});if(!r.ok)return;ME=await r.json();
+    if(WANT_ME&&!CREATOR){location.replace('gallery?c='+ME.cid);return}
     var m=document.getElementById('gme');if(m&&!CREATOR){m.href='gallery?c='+ME.cid;m.hidden=false;if(ME.likes>ME.seen)m.insertAdjacentHTML('beforeend','<span class="gdot">+'+(ME.likes-ME.seen)+'</span>')}
     if(CREATOR===ME.cid){fetch('/api/gallery',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tok},body:JSON.stringify({seen:1})}).then(function(){document.dispatchEvent(new CustomEvent('outpix:seen'))}).catch(function(){})}
     if(CREATOR&&CR)renderCreator();else if(CH&&sort!=='creators')load()}catch(e){}}
-  document.addEventListener('outpix:auth',function(e){if(e.detail&&e.detail.authenticated)whoami()});whoami();
+  document.addEventListener('outpix:auth',function(e){if(e.detail&&e.detail.authenticated)whoami();else if(WANT_ME&&e.detail&&e.detail.ready&&window.outpixAuth&&window.outpixAuth.login)window.outpixAuth.login()});whoami();
+  if(sort==='creators'&&tabs){tabs.querySelectorAll('[data-s]').forEach(function(x){x.classList.toggle('on',x.dataset.s==='creators')})}
   function loadBoard(){grid.className='gboard';grid.innerHTML='<div class="gsk gsk-row"></div><div class="gsk gsk-row"></div><div class="gsk gsk-row"></div>';
     fetch('/api/gallery?board=week',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(d){var b=d.board||[];
       if(!b.length){grid.innerHTML='<div class="gempty"><b>No creators on the board this week yet.</b><span>Share a launch to the gallery and climb the board.</span><a href="create" class="btn btn-w btn-sm">Write a launch</a></div>';return}

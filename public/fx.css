@@ -94,3 +94,33 @@ section{padding:112px 0}
 /* white buttons without an arrow icon: balanced padding */
 .btn-w:not(:has(.arr)){padding:0 18px}
 .btn-sm.btn-w:not(:has(.arr)){padding:0 14px}
+/* footer v2 */
+.ft-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ft-ic{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.03);color:#d4d4da;transition:color .2s,border-color .2s}
+.ft-ic:hover{color:#fff;border-color:rgba(255,255,255,.3)}
+.ft-cols{grid-template-columns:repeat(4,1fr)!important;gap:20px!important}
+.ft-top{grid-template-columns:1fr 2fr!important}
+@media(max-width:820px){.ft-top{grid-template-columns:1fr!important;gap:36px!important}.ft-cols{grid-template-columns:repeat(2,1fr)!important;gap:28px 16px!important}.ft-cols a{padding:7px 0}.ft-word{font-size:27vw;margin:40px 0 6px}.ft-bot{padding-bottom:20px}.ft-bot p{text-align:left!important}}
+.ft{padding-bottom:calc(110px + env(safe-area-inset-bottom))!important}
+/* bottom nav: 5 even items + More sheet */
+.bnav a{cursor:pointer}
+.msheet{position:fixed;inset:0;z-index:200;visibility:hidden}
+.msheet.on{visibility:visible}
+.msbg{position:absolute;inset:0;background:rgba(0,0,0,.55);opacity:0;transition:opacity .3s;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.msheet.on .msbg{opacity:1}
+.mspan{position:absolute;left:50%;bottom:0;width:min(560px,100%);transform:translate(-50%,104%);transition:transform .38s cubic-bezier(.2,.8,.2,1);background:#121215;border:1px solid rgba(255,255,255,.1);border-bottom:0;border-radius:28px 28px 0 0;padding:10px 18px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -20px 60px rgba(0,0,0,.6)}
+.msheet.on .mspan{transform:translate(-50%,0)}
+.msgrab{width:40px;height:5px;border-radius:9px;background:rgba(255,255,255,.18);margin:4px auto 14px}
+.mshd{display:flex;align-items:center;justify-content:space-between;margin:0 4px 14px}
+.mshd b{font-family:var(--disp);font-size:20px;font-weight:600}
+.mshd button{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:none;color:#c9c9d0;font-size:20px;line-height:1;cursor:pointer}
+.msg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.msg a{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:14px;border-radius:18px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);color:#ececf0;font-size:13.5px;font-weight:500;line-height:1.25;transition:background .2s,border-color .2s}
+.msg a:hover,.msg a:active{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.16)}
+.msg a svg{width:22px;height:22px;color:#fff}
+.msg a svg .ac{color:#5dff9a;stroke:#5dff9a}
+.msg a.on{border-color:rgba(93,255,154,.45)}
+.msl{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mu);margin:18px 4px 10px}
+.msrow{display:flex;gap:8px}
+.msrow a{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.1);color:#ececf0;font-size:14px;font-weight:500}
+body.msopen{overflow:hidden}

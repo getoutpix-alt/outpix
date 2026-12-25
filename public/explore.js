@@ -21,13 +21,36 @@
   }).catch(function(){})}
   stats(true);setInterval(function(){if(!document.hidden)stats(false)},60000);
   // ---- fresh gallery strip ----
+  // Endless strip: JS-driven so it never stops (iOS Reduce Motion, sticky hover) and can be dragged.
+  function marquee(strip,track,set){
+    var gap=12,setW=0,off=0,last=0,speed=38,drag=null,moved=0;
+    function measure(){
+      var first=track.children,n=first.length,w=0;
+      // width of one set = distance from first card of copy 1 to first card of copy 2
+      if(!setW){var c=track.children.length;track.insertAdjacentHTML('beforeend',set(1));setW=track.children[c].offsetLeft-track.children[0].offsetLeft}
+      // keep enough copies to cover the strip plus one set
+      while(track.scrollWidth<strip.clientWidth+setW*2)track.insertAdjacentHTML('beforeend',set(1));
+    }
+    measure();window.addEventListener('resize',function(){measure()});
+    function tick(t){var dt=last?Math.min(64,t-last):16;last=t;
+      if(!drag&&!document.hidden)off+=speed*dt/1000;
+      if(setW){off=((off%setW)+setW)%setW;track.style.transform='translate3d('+(-off)+'px,0,0)'}
+      requestAnimationFrame(tick)}
+    requestAnimationFrame(tick);
+    strip.addEventListener('pointerdown',function(e){drag={x:e.clientX,o:off};moved=0});
+    window.addEventListener('pointermove',function(e){if(!drag)return;var d=e.clientX-drag.x;moved=Math.max(moved,Math.abs(d));off=drag.o-d});
+    window.addEventListener('pointerup',function(){setTimeout(function(){drag=null},0)});
+    window.addEventListener('pointercancel',function(){drag=null});
+    strip.addEventListener('click',function(e){if(moved>6){e.preventDefault();e.stopPropagation()}},true);
+  }
   fetch('/api/gallery',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(d){
     var items=(d.items||[]).slice(0,8),strip=document.getElementById('gstrip'),sec=document.getElementById('fresh');
     if(strip&&sec&&items.length>=4){
-      var card=function(it,dup){return '<a class="gcard" href="gallery"'+(dup?' aria-hidden="true" tabindex="-1"':'')+'><span class="gart">'+L.svg(it.logo_paths,it.style)+'</span><b>$'+esc(it.ticker)+'</b><span>'+esc(it.tagline)+'</span></a>'};
-      var cards=items.map(function(it){return card(it)}).join(''),copy=items.map(function(it){return card(it,1)}).join('');
-      // two copies side by side, the track slides left by exactly one copy and loops seamlessly
-      strip.innerHTML='<div class="gmq" style="--n:'+items.length+'">'+cards+copy+'</div>';
+      var card=function(it,dup){return '<a class="gcard" href="t/'+esc(it.id)+'"'+(dup?' aria-hidden="true" tabindex="-1"':'')+'><span class="gart">'+L.svg(it.logo_paths,it.style)+'</span><b>$'+esc(it.ticker)+'</b><span>'+esc(it.tagline)+'</span></a>'};
+      var set=function(dup){return items.map(function(it){return card(it,dup)}).join('')};
+      strip.innerHTML='<div class="gmq">'+set(0)+'</div>';
+      sec.hidden=false;
+      marquee(strip,strip.firstChild,set);
       sec.hidden=false;
     }
   }).catch(function(){});
