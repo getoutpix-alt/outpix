@@ -325,9 +325,10 @@
     if(b.dataset.m==='dl'&&lastMascotUrl){fetch(lastMascotUrl).then(function(r){return r.blob()}).then(function(bl){dl(lastName+'-mascot.png',bl)}).catch(function(){window.open(lastMascotUrl,'_blank','noopener')})}
   });
   // ---------- your own logo (stays in the browser) ----------
-  var customLogo=null,useMine=false,kitData=null,logoPick=0,namePick=0,aiLogo=null,bgColor='',stickerImgs=null;
-  function pathsFor(c,k){return k===1&&c&&c.logo_alt_paths&&c.logo_alt_paths.length?c.logo_alt_paths:((c&&c.logo_paths)||[])}
-  function showingAi(){return !useMine&&logoPick===2&&aiLogo&&aiLogo.img}
+  var customLogo=null,useMine=false,kitData=null,logoPick=0,namePick=0,aiLogo=null,aiLogos={1:null,2:null},bgColor='',stickerImgs=null;
+  function pathsFor(c,k){return (c&&c.logo_paths)||[]}
+  // concept B and the AI render are both image renders; aiLogo always points at the one on screen
+  function showingAi(){aiLogo=logoPick>=1?aiLogos[logoPick]:null;return !useMine&&logoPick>=1&&!!(aiLogo&&aiLogo.img)}
   // the image every output uses: your upload, the AI render or the vector concept
   function curLogoImg(cb){
     if(useMine&&customLogo)return cb(customLogo.img);
@@ -344,19 +345,18 @@
     var t=function(k,lab,inner){return '<button class="lopt" data-lp="'+k+'"><span class="lthumb">'+inner+'</span><span>'+lab+'</span></button>'};
     return '<div class="lwrap"><div class="lopts">'+(customLogo?t('mine','Your logo','<img src="'+customLogo.url+'" alt="">'):'')+
       t('0','Concept A',logoSVG(pathsFor(c,0),lastStyle,bgColor))+
-      (c.logo_alt_paths&&c.logo_alt_paths.length?t('1','Concept B',logoSVG(pathsFor(c,1),lastStyle,bgColor)):'')+
-      t('2','AI render',aiLogo&&aiLogo.url?'<img src="'+aiLogo.url+'" alt="">':'<i class="lspin">'+(aiLogo&&aiLogo.err?'\u2715':'')+'</i>')+'</div>'+
-      '<div class="lreroll"><button class="cpy" data-k="reroll"'+(aiLogo&&!aiLogo.url&&!aiLogo.err?' disabled':'')+'>\u21bb New AI render</button></div></div>';
+      [1,2].map(function(k){var a=aiLogos[k];return t(String(k),k===1?'Concept B':'AI render',a&&a.url?'<img src="'+a.url+'" alt="">':'<i class="lspin">'+(a&&a.err?'\u2715':'')+'</i>')}).join('')+'</div>'+
+      '<div class="lreroll"><button class="cpy" data-k="reroll"'+((aiLogos[1]&&!aiLogos[1].url&&!aiLogos[1].err)||(aiLogos[2]&&!aiLogos[2].url&&!aiLogos[2].err)?' disabled':'')+'>\u21bb New render</button></div></div>';
   }
   var BGS=[['','Auto'],['#0b0b0c','Black'],['#f4f4f6','White'],['#0c3b1f','Green'],['#0f2350','Blue'],['#2b1452','Purple'],['#4a2108','Orange']];
   function bgRow(){return '<div class="chips lst lbg"'+(useMine&&customLogo||showingAi()?' hidden':'')+'><span class="lbgl">Background</span>'+BGS.map(function(b){return '<span class="sw'+(bgColor===b[0]?' on':'')+'" data-bg="'+b[0]+'" title="'+b[1]+'" style="background:'+(b[0]||'linear-gradient(135deg,#2a2a2f,#070708)')+'"></span>'}).join('')+'<label class="sw swc" title="Custom colour"><input type="color" id="bgc" value="'+(bgColor||'#1a1a1f')+'"></label></div>'}
-  function setPaths(){lastPaths=pathsFor(kitData,logoPick===1?1:0);lastSVG=lastPaths.length?logoSVG(lastPaths,lastStyle,bgColor):''}
+  function setPaths(){lastPaths=pathsFor(kitData,0);lastSVG=lastPaths.length?logoSVG(lastPaths,lastStyle,bgColor):''}
   out.addEventListener('click',function(e){var m=e.target.closest('[data-nm]');if(!m)return;var i=+m.dataset.nm;if(i===namePick)return;namePick=i;
     out.querySelectorAll('[data-nm]').forEach(function(x){var on=+x.dataset.nm===i;x.classList.toggle('on',on);var u=x.querySelector('.use');if(u)u.textContent=on?'Using':'Use'});
     var n=curName(kitData||{});lastName='outpix-'+String(n.ticker||'logo').replace(/^\$/,'').toLowerCase();redrawAll();toast('Using '+(n.name||'')+' ($'+String(n.ticker||'').replace(/^\$/,'').toUpperCase()+')')});
   (function(){var tt=document.getElementById('ttick');if(tt)tt.addEventListener('input',function(){var v=tt.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,10);if(v!==tt.value)tt.value=v})})();
   out.addEventListener('click',function(e){var b=e.target.closest('[data-lp]');if(!b)return;var k=b.dataset.lp;
-    if(k==='mine'){useMine=true}else{useMine=false;logoPick=+k;if(k==='2'&&!(aiLogo&&aiLogo.img)){toast(aiLogo&&aiLogo.err?aiLogo.err:'The AI logo is still rendering\u2026');logoPick=0}}
+    if(k==='mine'){useMine=true}else{useMine=false;logoPick=+k;var al=aiLogos[logoPick];if(logoPick>=1&&!(al&&al.img)){toast(al&&al.err?al.err:'This logo is still rendering\u2026');logoPick=0}}
     setPaths();redrawAll()});
   out.addEventListener('click',function(e){var b=e.target.closest('[data-bg]');if(!b)return;bgColor=b.dataset.bg;out.querySelectorAll('[data-bg]').forEach(function(x){x.classList.toggle('on',x===b)});setPaths();refreshThumbs();redrawAll()});
   out.addEventListener('input',function(e){if(e.target.id!=='bgc')return;bgColor=e.target.value;out.querySelectorAll('[data-bg]').forEach(function(x){x.classList.remove('on')});setPaths();refreshThumbs();redrawAll()});
@@ -380,14 +380,17 @@
     var o=document.createElement('canvas');o.width=o.height=N;var ox=o.getContext('2d');
     cells.forEach(function(p,q){var m=P[as[q]];ox.fillStyle='rgb('+m[0]+','+m[1]+','+m[2]+')';ox.fillRect((q%G)*S,Math.floor(q/G)*S,S+.5,S+.5)});
     return o.toDataURL('image/png')}
-  async function loadAiLogo(c,id){
-    aiLogo={};var A=window.outpixAuth;if(!c.logo_image_prompt||!A||!A.authenticated){aiLogo.err='AI render is not available for this launch.';return refreshThumbs()}
-    try{var token=await A.getToken();var r=await fetch('/api/logo',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({prompt:c.logo_image_prompt,kind:c.logo_kind||'symbol',letter:String(curName(c).ticker||'').replace(/^\$/,'')})});var d=await r.json().catch(function(){return{}});
-      if(currentId!==id)return;if(!r.ok)throw new Error(d.error||'AI render failed.');
+  async function loadAiLogo(c,id,slot){
+    if(!slot){loadAiLogo(c,id,1);return loadAiLogo(c,id,2)}
+    var set=function(v){aiLogos[slot]=v;showingAi()};
+    set({});var A=window.outpixAuth,prompt=slot===1?(c.logo_image_prompt_b||c.logo_image_prompt):c.logo_image_prompt,kind=slot===1?(c.logo_kind_b||c.logo_kind||'symbol'):(c.logo_kind||'symbol');
+    if(!prompt||!A||!A.authenticated){set({err:'Image logos are not available for this launch.'});return refreshThumbs()}
+    try{var token=await A.getToken();var r=await fetch('/api/logo',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({prompt:prompt,kind:kind,letter:String(curName(c).ticker||'').replace(/^\$/,'')})});var d=await r.json().catch(function(){return{}});
+      if(currentId!==id)return;if(!r.ok)throw new Error(d.error||'Render failed.');
       var im=new Image();im.crossOrigin='anonymous';im.onload=function(){if(currentId!==id)return;
-        if((c.logo_kind||'')==='pixel'){try{var px=pixelate(im);var pi=new Image();pi.onload=function(){if(currentId!==id)return;aiLogo={url:px,img:pi};if(logoPick===0&&!useMine)logoPick=2;refreshThumbs()};pi.src=px;return}catch(e){}}
-        aiLogo={url:d.url,img:im};refreshThumbs()};im.onerror=function(){aiLogo={err:'AI render failed.'};refreshThumbs()};im.src=d.url;
-    }catch(err){if(currentId===id){aiLogo={err:err.message};refreshThumbs()}}
+        if(kind==='pixel'){try{var px=pixelate(im);var pi=new Image();pi.onload=function(){if(currentId!==id)return;set({url:px,img:pi});if(logoPick===0&&!useMine){logoPick=slot;setPaths()}refreshThumbs()};pi.src=px;return}catch(e){}}
+        set({url:d.url,img:im});refreshThumbs()};im.onerror=function(){set({err:'Render failed.'});refreshThumbs()};im.src=d.url;
+    }catch(err){if(currentId===id){set({err:err.message});refreshThumbs()}}
   }
   function logoArt(){return useMine&&customLogo?'<img class="mine" src="'+customLogo.url+'" alt="Your logo">':showingAi()?'<img class="mine" src="'+aiLogo.url+'" alt="AI logo">':lastSVG}
   var upEl=$('#up'),upf=$('#upf'),upd=$('#upd');
@@ -451,7 +454,7 @@
   function cvBlob(cv){return new Promise(function(r){cv.toBlob(r,'image/png')})}
   out.addEventListener('click',async function(e){var b=e.target.closest('[data-k]');if(!b)return;var k=b.dataset.k,tk=kTick().toLowerCase();
     if(k==='ai')return makeStickers(b);
-    if(k==='reroll'){if(!kitData)return;logoPick=2;b.disabled=true;b.textContent='Rendering\u2026';return loadAiLogo(kitData,currentId)}
+    if(k==='reroll'){if(!kitData)return;var sl=logoPick===1?1:2;logoPick=sl;b.disabled=true;b.textContent='Rendering\u2026';return loadAiLogo(kitData,currentId,sl)}
     if(k==='ban')return dl('outpix-'+tk+'-x-banner.png',await cvBlob(out.querySelector('#kban')));
     if(k==='pfp')return dl('outpix-'+tk+'-pfp.png',await cvBlob(out.querySelector('#kpfp')));
     var files=[['x-banner.png',out.querySelector('#kban')],['pfp.png',out.querySelector('#kpfp')]];
@@ -557,7 +560,7 @@
   (function(){var m=location.search.match(/[?&]remix=([a-z0-9]{4,16})/i),box=document.getElementById('remix');if(!m||!box)return;
     fetch('/api/gallery?id='+m[1],{cache:'no-cache'}).then(function(r){return r.ok?r.json():null}).then(function(d){if(!d||!d.item)return;REMIX=d.item;
       var st=(window.outpixLogo.STYLES[REMIX.style]||{}).name||'';
-      box.innerHTML='<span class="rxart">'+window.outpixLogo.svg(REMIX.logo_paths,REMIX.style)+'</span><span class="rxt"><b>Remixing $'+esc(REMIX.ticker)+'</b><span>Your launch gets the same '+esc(st)+' look. Write your own idea below.</span></span><button class="rxx" aria-label="Stop remixing">\u00d7</button>';
+      box.innerHTML='<span class="rxart">'+window.outpixLogo.art(REMIX)+'</span><span class="rxt"><b>Remixing $'+esc(REMIX.ticker)+'</b><span>Your launch gets the same '+esc(st)+' look. Write your own idea below.</span></span><button class="rxx" aria-label="Stop remixing">\u00d7</button>';
       box.hidden=false;box.querySelector('.rxx').addEventListener('click',function(){REMIX=null;box.hidden=true;history.replaceState(null,'',location.pathname)});
     }).catch(function(){})})();
   // ---------- weekly challenge: create?challenge=1 prefills the theme, sharing also enters it ----------
@@ -567,6 +570,11 @@
     box.innerHTML='<span class="rxt"><b>Weekly challenge: '+esc(c.theme.name)+'</b><span>'+esc(c.theme.desc)+' Share your logo to the gallery and it enters automatically.</span></span><button class="rxx" aria-label="Leave challenge">\u00d7</button>';
     box.hidden=false;box.querySelector('.rxx').addEventListener('click',function(){CHALLENGE=false;box.hidden=true;history.replaceState(null,'',location.pathname)})}).catch(function(){});
 
+  // image logo for the gallery: the AI render, concept B or your upload, as a 512px picture
+  function shareImage(){var src=useMine&&customLogo?customLogo.img:(showingAi()?aiLogo.img:null);if(!src)return '';
+    var c=document.createElement('canvas');c.width=c.height=512;var x=c.getContext('2d');var n=Math.min(src.width||src.naturalWidth,src.height||src.naturalHeight)||512,w=src.width||src.naturalWidth,h=src.height||src.naturalHeight;
+    x.fillStyle='#0b0b0c';x.fillRect(0,0,512,512);x.drawImage(src,(w-n)/2,(h-n)/2,n,n,0,0,512,512);
+    var pix=/^data:image\/png/.test(aiLogo&&aiLogo.url||'')&&!(useMine&&customLogo);try{return pix?c.toDataURL('image/png'):c.toDataURL('image/jpeg',.88)}catch(e){return ''}}
   // ---------- animated logo (GIF / MP4) ----------
   var MO={style:'spin',stop:null,busy:false};
   function motionHTML(){var M=window.outpixMotion;if(!M)return '';
@@ -673,7 +681,7 @@
     if(sharedIds[currentId]){var u=location.origin+'/t/'+currentId,tx='Made with @getoutpix';if(/iPhone|iPad|Android/i.test(navigator.userAgent)&&navigator.share)navigator.share({text:tx,url:u}).catch(function(){});else window.open('https://x.com/intent/post?text='+encodeURIComponent(tx)+'&url='+encodeURIComponent(u),'_blank','noopener');return}
     var A=window.outpixAuth;if(!A||!A.authenticated){A&&A.login();return}
     b.disabled=true;b.textContent='Sharing\u2026';
-    try{var token=await A.getToken();var r=await fetch('/api/gallery',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({id:currentId,style:lastStyle,pick:logoPick===1?1:0,name:namePick})});var d=await r.json().catch(function(){return{}});
+    try{var token=await A.getToken();var r=await fetch('/api/gallery',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({id:currentId,style:lastStyle,pick:0,name:namePick,image:shareImage()})});var d=await r.json().catch(function(){return{}});
       if(!r.ok)throw new Error(d.error||'Could not share right now.');
       sharedIds[currentId]=1;b.disabled=false;b.textContent='Post on X';toast('Added to the gallery');
       if(CHALLENGE){fetch('/api/gallery',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({enter:currentId})}).then(function(r){return r.json().then(function(d){toast(r.ok?'Added to the gallery and entered the weekly challenge':(d.error||'Shared, but could not enter the challenge'))})}).catch(function(){})}renderHist();
@@ -703,7 +711,7 @@
     var names=(c.names||[]).map(function(n,i){return '<div class="nm'+(i===namePick?' on':'')+'" data-nm="'+i+'"><b>'+esc(n.name)+'</b><span class="tk">$'+esc(String(n.ticker||'').replace(/^\$/,''))+'</span><span class="use">'+(i===namePick?'Using':'Use')+'</span><p>'+esc(n.why)+(n.mine?'<span class="mine">your pick</span>':'')+'</p></div>'}).join('');
     var namesTxt=(c.names||[]).map(function(n){return n.name+' ($'+String(n.ticker||'').replace(/^\$/,'')+')'}).join('\n');
     var thread=(c.thread||[]).map(function(t,i){store['t'+i]=t;return '<div class="tw"><i>'+(i+1)+'/'+(c.thread.length)+'</i><span>'+esc(t)+'</span><button class="cpy" data-c="t'+i+'">Copy</button></div>'}).join('');
-    if(id!==currentRenderId){VID.head='';MEMES=null;if(!c._st&&REMIX&&REMIX.style)c._st=REMIX.style;if(!c._st){var ks=Object.keys(LOGO_STYLES);c._st=ks[Math.floor(Math.random()*ks.length)]}lastStyle=c._st;currentRenderId=id;logoPick=0;aiLogo=null;stickerImgs=null;bgColor='';kitData=c;setTimeout(function(){loadAiLogo(c,id)},0)}
+    if(id!==currentRenderId){VID.head='';MEMES=null;if(!c._st&&REMIX&&REMIX.style)c._st=REMIX.style;if(!c._st){var ks=Object.keys(LOGO_STYLES);c._st=ks[Math.floor(Math.random()*ks.length)]}lastStyle=c._st;currentRenderId=id;logoPick=0;aiLogo=null;aiLogos={1:null,2:null};stickerImgs=null;bgColor='';kitData=c;setTimeout(function(){loadAiLogo(c,id)},0)}
     kitData=c;lastPaths=pathsFor(c,logoPick===1?1:0);lastSVG=lastPaths.length?logoSVG(lastPaths,lastStyle,bgColor):'';
     var tk=curName(c).ticker?String(curName(c).ticker).replace(/^\$/,'').toLowerCase():'logo';lastName='outpix-'+tk;
     var logo=lastSVG?'<div class="ob lg"><div class="oh"><span class="lbl">Logo</span><span class="dls">'+(currentId?'<button class="cpy shr" data-share>'+(sharedIds[currentId]?'Post on X':'Share to gallery')+'</button>':'')+'<button class="cpy" data-dl="png">PNG</button><button class="cpy" data-dl="svg">SVG</button></span></div><div class="lgart">'+logoArt()+'</div>'+lopts(c)+'<div class="chips lst lstyles"'+(useMine&&customLogo||showingAi()?' hidden':'')+'>'+Object.keys(LOGO_STYLES).map(function(k){return '<span class="chip'+(k===lastStyle?' on':'')+'" data-st="'+k+'">'+LOGO_STYLES[k].name+'</span>'}).join('')+'</div>'+bgRow()+'</div>':'';

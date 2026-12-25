@@ -59,5 +59,7 @@
       '<rect width="512" height="512" rx="112" fill="url(#' + id + 'bg)"/>' +
       '<rect x="1.5" y="1.5" width="509" height="509" rx="110" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="3"/>' + g + '</svg>';
   };
-  window.outpixLogo={STYLES:LOGO_STYLES,svg:logoSVG};
+  // gallery entries can hold an image logo (AI render, image concept or an upload) instead of vector paths
+  function logoArt(it){if(it&&it.img&&it.id)return '<img class="limg" src="/api/img?id='+String(it.id).replace(/[^a-z0-9]/gi,'')+'" alt="" loading="lazy">';return logoSVG((it&&it.logo_paths)||[],(it&&it.style)||'chrome')}
+  window.outpixLogo={STYLES:LOGO_STYLES,svg:logoSVG,art:logoArt};
 })();

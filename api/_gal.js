@@ -37,7 +37,7 @@ export function avatarOf(cid, items, profs) {
   const mine = items.filter(i => i.by === cid)
   const p = profs[cid] || {}
   const a = (p.av && mine.find(i => i.id === p.av)) || mine.slice().sort((a, b) => (b.likes || 0) - (a.likes || 0) || b.t - a.t)[0]
-  return a ? { id: a.id, logo_paths: a.logo_paths, style: a.style } : null
+  return a ? { id: a.id, logo_paths: a.logo_paths, style: a.style, img: a.img || 0 } : null
 }
 
 export function creatorOf(cid, items, profs) {
@@ -115,4 +115,12 @@ export async function badgesOf(cid, items, profs) {
   if (w) out.push({ id: 'winner', name: w > 1 ? `Challenge winner x${w}` : 'Challenge winner' })
   if (Number(hold) > 0) out.push({ id: 'holder', name: '$OUTPIX holder' })
   return out
+}
+
+// image logos for server-rendered cards: attach the stored data URL to entries that have one
+export async function withImages(list) {
+  const need = list.filter(x => x && x.img && x.id && !x.imgData)
+  if (!need.length) return
+  const rows = await redis(need.map(x => ['GET', `opx:img:${x.id}`]))
+  need.forEach((x, k) => { if (typeof rows[k] === 'string') x.imgData = rows[k] })
 }

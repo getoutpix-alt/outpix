@@ -93,11 +93,11 @@ const TOOL = {
       thread: { type: 'array', minItems: 4, maxItems: 5, items: { type: 'string', description: 'One post, max 260 characters' } },
       pons_description: { type: 'string', description: '2-3 sentences for the launchpad listing' },
       mascot_prompt: { type: 'string', description: 'Detailed image prompt for the mascot/logo' },
-      logo_alt_paths: { type: 'array', minItems: 1, maxItems: 6, description: 'A second, clearly different logo concept for the same token, same rules as logo_paths (for example a monogram or an object instead of a mascot head).', items: { type: 'object', properties: { d: { type: 'string', description: 'SVG path d attribute' } }, required: ['d'] } },
+      logo_image_prompt_b: { type: 'string', description: 'A second short prompt (max 30 words) for an image model: concept B, a clearly different idea and composition from concept A for the same token, exactly one main subject named plainly, no colour or rendering words' },
       logo_image_prompt: { type: 'string', description: 'A short prompt (max 40 words) describing one bold logo symbol for this token, for an image model. When concept A is a pixel logo, describe instead one character portrait for a pixel-art profile picture: who it is (an animal, robot or person tied to the idea), its colours, and one or two accessories from the idea, such as shades, a cap, headphones or a gold chain' },
       logo_paths: { type: 'array', minItems: 1, maxItems: 6, description: 'The token logo as a bold, simple, instantly recognizable filled silhouette of the mascot or symbol, drawn as SVG path data in a 100x100 space (coordinates 0-100). Only filled closed shapes: no strokes and no text (a single monogram letter is fine when the logo brief asks for one). Details such as eyes, mouth or markings are drawn as shapes on top of the body: they are rendered as cut-outs (all paths are combined with fill-rule evenodd), so never draw a detail outside the body. Centered, filling about 75% of the space. Design it like a professional app icon or crypto token logo: one bold, iconic symbol that matches the token (a mascot head, an animal, an object, a monogram), built with smooth curves (C, Q and A commands), not just rectangles. Keep it simple and balanced, symmetric when it suits the subject, with at most three cut-outs (for example eyes, a mouth or a highlight) that are large enough to read at small sizes. Avoid generic diamonds, plain rotated squares, thin lines and random blobs. It will be rendered in a chrome metal style, so silhouette and cut-outs carry the design.', items: { type: 'object', properties: { d: { type: 'string', description: 'SVG path d attribute' } }, required: ['d'] } }
     },
-    required: ['logo_paths', 'logo_alt_paths', 'logo_image_prompt', 'names', 'tagline', 'x_bio', 'thread', 'pons_description', 'mascot_prompt']
+    required: ['logo_paths', 'logo_image_prompt', 'logo_image_prompt_b', 'names', 'tagline', 'x_bio', 'thread', 'pons_description', 'mascot_prompt']
   }
 }
 
@@ -133,7 +133,7 @@ export default async function handler(req, res) {
   const mine = myName || myTicker
   const logoType = LOGO_TYPES[body.logo] ? body.logo : 'auto'
   const [typeA, typeB] = logoType === 'auto' ? pick2() : [logoType, logoType]
-  const logoBrief = `\nLogo brief: concept A (logo_paths) is ${LOGO_TYPES[typeA]}. Concept B (logo_alt_paths) is ${LOGO_TYPES[typeB]}${typeA === typeB ? ', but a clearly different idea and composition from concept A' : ''}. Both must show what the TOKEN IDEA is about, the thing it actually does or is (for an AI agent: the agent itself combined with its subject, e.g. a robot head with a scanning eye for a wallet checker), and fit the name. Never introduce an animal, character or object that neither the idea nor the name is literally about, and never pick a metaphor that needs explaining. One main subject only, no scenes, no extra objects. Do NOT use shields, up arrows, trend lines, candlesticks, bar charts, rockets, generic coins with a dollar sign or circuit patterns unless the name itself is literally about that thing. logo_image_prompt describes concept A for an image model in at most 30 words: exactly one main subject from the idea, named plainly, and its shape, no style words about colour or rendering.`
+  const logoBrief = `\nLogo brief: concept A (logo_paths) is ${LOGO_TYPES[typeA]}. Concept B is drawn by an image model from logo_image_prompt_b as ${LOGO_TYPES[typeB]}${typeA === typeB ? ', but a clearly different idea and composition from concept A' : ''}. Both must show what the TOKEN IDEA is about, the thing it actually does or is (for an AI agent: the agent itself combined with its subject, e.g. a robot head with a scanning eye for a wallet checker), and fit the name. Never introduce an animal, character or object that neither the idea nor the name is literally about, and never pick a metaphor that needs explaining. One main subject only, no scenes, no extra objects. Do NOT use shields, up arrows, trend lines, candlesticks, bar charts, rockets, generic coins with a dollar sign or circuit patterns unless the name itself is literally about that thing. logo_image_prompt describes concept A for an image model in at most 30 words: exactly one main subject from the idea, named plainly, and its shape, no style words about colour or rendering.`
 
   const ip = String(req.headers['x-real-ip'] || (req.headers['x-forwarded-for'] || '').split(',')[0] || 'unknown').trim()
   const lim = await charge('copy', user, ip, { user: Number(process.env.OUTPIX_FREE_COPY) || 2, ip: IP_LIMIT, global: GLOBAL_CAP, cooldown: COOLDOWN })
@@ -159,6 +159,8 @@ export default async function handler(req, res) {
     if (!out) { const txt = (data.content || []).filter(c => c.type === 'text').map(c => c.text).join(''); const m = txt.match(/\{[\s\S]*\}/); if (m) { try { out = JSON.parse(m[0]) } catch {} } }
     if (!out) { console.error('copy empty', data.stop_reason); throw new Error('empty') }
     out.logo_kind = typeA
+    out.logo_kind_b = typeB
+    out.logo_alt_paths = []
     if (mine) {
       const names = Array.isArray(out.names) ? out.names : []
       const first = names[0] || {}
@@ -170,7 +172,6 @@ export default async function handler(req, res) {
       out.x_bio = dot > 80 ? cut.slice(0, dot + 1) : cut.slice(0, cut.lastIndexOf(' ')).replace(/[,;:\s]+$/, '')
     }
     const clean = v => (Array.isArray(v) ? v : []).map(x => String((x && x.d) || x || '')).filter(d => d.length > 4 && d.length < 6000 && /^[MmLlHhVvCcSsQqTtAaZz0-9.,\s\-eE]+$/.test(d)).slice(0, 8).map(d => ({ d }))
-    out.logo_alt_paths = clean(out.logo_alt_paths)
     out.logo_paths = (Array.isArray(out.logo_paths) ? out.logo_paths : []).map(x => String((x && x.d) || x || '')).filter(d => d.length > 4 && d.length < 6000 && /^[MmLlHhVvCcSsQqTtAaZz0-9.,\s\-eE]+$/.test(d)).slice(0, 8).map(d => ({ d }))
     const id = crypto.randomBytes(6).toString('hex')
     if (R_URL && R_TOKEN) {

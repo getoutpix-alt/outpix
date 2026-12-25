@@ -27,6 +27,11 @@ function wrap(text, size, max, lines) {
   else if (out.length === lines && words.join(' ') !== out.join(' ')) out[lines - 1] = out[lines - 1].replace(/[\s.,;:!?-]*\S*$/, '') + '\u2026'
   return out
 }
+let CLIP = 0
+function artAt(o, X, Y, size) {
+  if (o && o.imgData) { const id = 'ic' + (CLIP++); return `<clipPath id="${id}"><rect x="${X}" y="${Y}" width="${size}" height="${size}" rx="${size * .22}"/></clipPath><image href="${o.imgData}" x="${X}" y="${Y}" width="${size}" height="${size}" clip-path="url(#${id})" preserveAspectRatio="xMidYMid slice"/>` }
+  return logoAt(o.logo_paths, o.style, X, Y, size)
+}
 function logoAt(paths, style, X, Y, size) {
   const svg = logoLib().svg(paths, style)
   return svg.replace('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">',
@@ -58,13 +63,13 @@ export function itemCard(it) {
   y += 52
   tag.forEach(l => { t += `<text x="${tx}" y="${y}" font-family="Sora" font-weight="600" font-size="30" fill="#8f8f99">${x(l)}</text>`; y += 42 })
   if (it.byn) t += `<text x="${tx}" y="${Math.max(y + 14, 470)}" font-family="Geist Mono Medium, Geist Mono" font-weight="500" font-size="22" fill="#c9c9d0">by ${x(String(it.byn).slice(0, 24))}</text>`
-  return frame(`<rect x="72" y="62" width="440" height="440" rx="98" fill="#000" opacity=".35" transform="translate(0 14)"/>${logoAt(it.logo_paths, it.style, 72, 62, 440)}${t}`)
+  return frame(`<rect x="72" y="62" width="440" height="440" rx="98" fill="#000" opacity=".35" transform="translate(0 14)"/>${artAt(it, 72, 62, 440)}${t}`)
 }
 
 export function creatorCard(c) {
   const tx = 592, maxW = 536, nm = String(c.name || '')
   const ns = Math.min(84, Math.floor(maxW / (wid(nm, 1) || 1)))
-  const av = c.avatar ? logoAt(c.avatar.logo_paths, c.avatar.style, 106, 116, 380) : '<rect x="106" y="116" width="380" height="380" rx="190" fill="#16161a"/>'
+  const av = c.avatar ? artAt(c.avatar, 106, 116, 380) : '<rect x="106" y="116" width="380" height="380" rx="190" fill="#16161a"/>'
   let t = `<text x="${tx}" y="190" font-family="Geist Mono Medium, Geist Mono" font-weight="500" font-size="20" letter-spacing="3" fill="#5dff9a">CREATOR ON OUTPIX</text>`
   t += `<text x="${tx - 3}" y="${216 + ns * .86}" font-family="Sora" font-weight="700" font-size="${ns}" fill="#ffffff" letter-spacing="-1.5">${x(nm)}</text>`
   const stat = (v, l, X) => `<text x="${X}" y="420" font-family="Sora" font-weight="700" font-size="54" fill="#ffffff">${v}</text><text x="${X}" y="456" font-family="Geist Mono Medium, Geist Mono" font-weight="500" font-size="18" letter-spacing="2" fill="#8a8a93">${l}</text>`
@@ -77,7 +82,7 @@ export function siteCard() {
 }
 
 export function logoOnly(it) {
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">${logoAt(it.logo_paths, it.style, 0, 0, 1024)}</svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">${artAt(it, 0, 0, 1024)}</svg>`
 }
 
 // Weekly recap card for X: last week's challenge winner and top creators.
@@ -90,7 +95,7 @@ export function recapCard(r) {
   if (r.winner) {
     const w = r.winner
     t += `<rect x="72" y="206" width="500" height="300" rx="30" fill="#111114" stroke="rgba(243,207,107,.45)" stroke-width="2"/>`
-    t += logoAt(w.logo_paths, w.style, 100, 240, 170)
+    t += artAt(w, 100, 240, 170)
     t += `<text x="298" y="270" font-family="Geist Mono Medium, Geist Mono" font-weight="500" font-size="17" letter-spacing="2" fill="#f3cf6b">CHALLENGE WINNER</text>`
     const tk = '$' + String(w.ticker || '').toUpperCase(), ts = Math.min(52, Math.floor(250 / (wid(tk, 1) || 1)))
     t += `<text x="296" y="${284 + ts}" font-family="Sora" font-weight="700" font-size="${ts}" fill="#fff">${x(tk)}</text>`
@@ -108,7 +113,7 @@ export function recapCard(r) {
     const y = 256 + i * 84
     t += `<rect x="632" y="${y}" width="496" height="70" rx="20" fill="#111114" stroke="${i === 0 ? 'rgba(243,207,107,.45)' : 'rgba(255,255,255,.1)'}" stroke-width="2"/>`
     t += `<text x="656" y="${y + 44}" font-family="Geist Mono Medium, Geist Mono" font-weight="500" font-size="22" fill="${i === 0 ? '#f3cf6b' : '#5dff9a'}">${i + 1}</text>`
-    if (c.avatar) t += `<clipPath id="ra${i}"><circle cx="712" cy="${y + 35}" r="24"/></clipPath><g clip-path="url(#ra${i})">${logoAt(c.avatar.logo_paths, c.avatar.style, 684, y + 7, 56)}</g>`
+    if (c.avatar) t += `<clipPath id="ra${i}"><circle cx="712" cy="${y + 35}" r="24"/></clipPath><g clip-path="url(#ra${i})">${artAt(c.avatar, 684, y + 7, 56)}</g>`
     t += `<text x="750" y="${y + 44}" font-family="Sora" font-weight="600" font-size="24" fill="#fff">${x(String(c.name || 'creator').slice(0, 16))}</text>`
     t += hrt(1074 - String(c.likes).length * 14, y + 25, 22) + `<text x="1104" y="${y + 44}" text-anchor="end" font-family="Sora" font-weight="600" font-size="22" fill="#ff5a7a">${c.likes}</text>`
   })

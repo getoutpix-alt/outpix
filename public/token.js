@@ -19,18 +19,18 @@
     var st = (L.STYLES[it.style] || {}).name || it.style
     root.innerHTML =
       '<a class="tback" href="gallery">Gallery</a>' +
-      '<section class="thero"><div class="tart">' + L.svg(it.logo_paths, it.style) + '</div>' +
+      '<section class="thero"><div class="tart">' + L.art(it) + '</div>' +
       '<div class="tinfo">' + (it.ch ? '<span class="gtag tch">Weekly challenge entry</span>' : '') +
       '<h1>$' + esc(it.ticker) + '</h1><h2>' + esc(it.name) + '</h2><p class="ttag">' + esc(it.tagline) + '</p>' +
       '<div class="tmeta">' + (it.by ? '<a href="gallery?c=' + esc(it.by) + '">by ' + esc(it.byn || 'creator') + '</a>' : '') + '<span>' + esc(st) + ' style</span><span>' + ago(it.t) + '</span><span class="tlk">' + HEART + (it.likes || 0) + '</span></div>' +
       '<div class="tbtns"><button class="btn btn-w btn-sm" data-t="share">Share on X</button><a class="btn btn-o btn-sm" href="create?remix=' + esc(it.id) + '">Remix this look</a><a class="btn btn-o btn-sm" href="gallery#g-' + esc(it.id) + '">Like in gallery</a></div></div></section>' +
       '<section class="tgrid">' +
-      '<div class="tbox"><div class="tbh"><span class="lbl">Logo files</span></div><div class="tdl"><a class="cpy" href="/api/og?logo=' + esc(it.id) + '" download="outpix-' + esc(String(it.ticker).toLowerCase()) + '-logo.png">PNG 1024</a><button class="cpy" data-t="svg">SVG</button><button class="cpy" data-t="card">X card</button></div><p class="tsm">Free to use for this token. Made on Outpix.</p></div>' +
+      '<div class="tbox"><div class="tbh"><span class="lbl">Logo files</span></div><div class="tdl"><a class="cpy" href="/api/og?logo=' + esc(it.id) + '" download="outpix-' + esc(String(it.ticker).toLowerCase()) + '-logo.png">PNG 1024</a>' + (it.img ? '' : '<button class="cpy" data-t="svg">SVG</button>') + '<button class="cpy" data-t="card">X card</button></div><p class="tsm">Free to use for this token. Made on Outpix.</p></div>' +
       '<div class="tbox tmo"><div class="tbh"><span class="lbl">Animated logo</span><span class="tdl"><button class="cpy" data-t="gif">GIF</button><button class="cpy" data-t="mp4">MP4</button></span></div><div class="tmow"><canvas id="tmcv" width="300" height="300"></canvas><div class="chips">' + Object.keys(M.STYLES).map(function (k) { return '<span class="chip' + (k === MS ? ' on' : '') + '" data-ms="' + k + '">' + M.STYLES[k] + '</span>' }).join('') + '</div></div></div>' +
       '</section>' +
-      (more.length ? '<section class="tmore"><h3>More from ' + esc(it.byn || 'this creator') + '</h3><div class="tmg">' + more.slice(0, 6).map(function (m) { return '<a href="/t/' + esc(m.id) + '"><span>' + L.svg(m.logo_paths, m.style) + '</span><b>$' + esc(m.ticker) + '</b></a>' }).join('') + '</div></section>' : '') +
+      (more.length ? '<section class="tmore"><h3>More from ' + esc(it.byn || 'this creator') + '</h3><div class="tmg">' + more.slice(0, 6).map(function (m) { return '<a href="/t/' + esc(m.id) + '"><span>' + L.art(m) + '</span><b>$' + esc(m.ticker) + '</b></a>' }).join('') + '</div></section>' : '') +
       '<section class="tcta"><b>Launching a token?</b><span>Type one sentence and get the name, logo, copy, video and memes in minutes.</span><a class="btn btn-w btn-sm" href="create">Write your launch</a></section>'
-    var im = new Image(); im.onload = function () { IMG = im; mo() }; im.src = URL.createObjectURL(new Blob([L.svg(it.logo_paths, it.style)], { type: 'image/svg+xml' }))
+    var im = new Image(); im.onload = function () { IMG = im; mo() }; im.src = it.img ? '/api/img?id=' + it.id : URL.createObjectURL(new Blob([L.svg(it.logo_paths, it.style)], { type: 'image/svg+xml' }))
   }
   function mo() { var cv = document.getElementById('tmcv'); if (!cv || !IMG) return; if (stop) stop(); stop = M.preview(cv, IMG, MS) }
   function dl(name, blob) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove() }, 1500) }

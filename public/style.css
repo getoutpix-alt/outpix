@@ -105,3 +105,4 @@ footer{border-top:1px solid var(--bd);padding:40px 0}
 @media (max-width:980px){.gp{grid-template-columns:1fr}.g3,.g4{grid-template-columns:1fr 1fr}}
 @media (max-width:640px){.wrap{padding:0 18px}section{padding:64px 0}.g2,.g3,.g4{grid-template-columns:1fr}.cta-box{padding:60px 22px}.pad{padding:24px}.bnav a{width:62px;font-size:10.5px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+.limg{display:block;width:100%;height:100%;object-fit:cover;border-radius:22%}

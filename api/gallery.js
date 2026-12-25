@@ -153,11 +153,15 @@ export default async function handler(req, res) {
     if (!isNew) { await redis([['DECR', k]]); return res.status(200).json({ ok: true, already: true }) }
     if (n > SHARE_LIMIT) { await redis([['SREM', 'opx:gallery:ids', id], ['DECR', k]]); return res.status(429).json({ error: `You can share ${SHARE_LIMIT} launches per day.` }) }
     const c = it.copy || {}, ni = Math.max(0, Math.min(2, Number(body.name) || 0)), nm = (c.names && (c.names[ni] || c.names[0])) || {}
-    const paths = body.pick === 1 && Array.isArray(c.logo_alt_paths) && c.logo_alt_paths.length ? c.logo_alt_paths : (c.logo_paths || [])
+    const paths = c.logo_paths || []
     const [wal] = await redis([['GET', `opx:wallet:${user}`]])
     const by = cidOf(user)
     const entry = { id, by, byn: short(wal) || 'creator-' + by.slice(0, 4), t: Date.now(), name: String(nm.name || '').slice(0, 40), ticker: String(nm.ticker || '').replace(/^\$/, '').slice(0, 8), tagline: String(c.tagline || '').slice(0, 80), logo_paths: paths, style }
-    await redis([['LPUSH', 'opx:gallery', JSON.stringify(entry)], ['LTRIM', 'opx:gallery', 0, 199]])
+    // an image logo (AI render or upload) is kept as a small picture next to the entry
+    const img = typeof body.image === 'string' ? body.image : ''
+    const cmds = []
+    if (img && /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(img) && img.length < 700000) { entry.img = 1; cmds.push(['SET', `opx:img:${id}`, img]) }
+    await redis([...cmds, ['LPUSH', 'opx:gallery', JSON.stringify(entry)], ['LTRIM', 'opx:gallery', 0, 199]])
     return res.status(200).json({ ok: true })
   } catch (e) { console.error('share', e.message); return res.status(500).json({ error: 'Could not share right now, try again.' }) }
 }
