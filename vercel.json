@@ -2,12 +2,20 @@
   "cleanUrls": true,
   "rewrites": [
     {
+      "source": "/t/:id",
+      "destination": "/api/t?id=:id"
+    },
+    {
       "source": "/s/:id",
       "destination": "/api/s?id=:id"
     },
     {
       "source": "/u/:c",
       "destination": "/api/s?c=:c"
+    },
+    {
+      "source": "/recap",
+      "destination": "/api/s?recap=1"
     }
   ],
   "functions": {

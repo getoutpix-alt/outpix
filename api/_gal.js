@@ -54,10 +54,10 @@ export function creatorOf(cid, items, profs) {
 }
 
 // weekly board: launches shared in the last 7 days and the likes they got
-export function board(items, profs) {
-  const since = Date.now() - 7 * 864e5, by = {}
+export function board(items, profs, since = Date.now() - 7 * 864e5, until = Infinity) {
+  const by = {}
   for (const it of items) {
-    if (!it.by || it.t < since) continue
+    if (!it.by || it.t < since || it.t >= until) continue
     const b = by[it.by] || (by[it.by] = { id: it.by, launches: 0, likes: 0 })
     b.launches++; b.likes += it.likes || 0
   }

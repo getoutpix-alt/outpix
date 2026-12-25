@@ -145,3 +145,4 @@
 .bdg-liked svg{color:#ff5a7a}.bdg-holder svg{color:#5dff9a}.bdg-holder{border-color:rgba(93,255,154,.4)}
 .gdot{margin-left:6px;padding:1px 6px;border-radius:99px;background:#ff5a7a;color:#fff;font-size:10.5px}
 @media(max-width:760px){.gchr{grid-template-columns:1fr}}
+a.gart{display:block}.gnm{color:inherit;text-decoration:none}.gnm:hover{text-decoration:underline}

@@ -75,3 +75,43 @@ export function creatorCard(c) {
 export function siteCard() {
   return frame(`<text x="72" y="250" font-family="Sora" font-weight="700" font-size="88" fill="#fff" letter-spacing="-2">Type a prompt.</text><text x="72" y="350" font-family="Sora" font-weight="700" font-size="88" fill="#8f8f99" letter-spacing="-2">Get a whole launch.</text>`)
 }
+
+export function logoOnly(it) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">${logoAt(it.logo_paths, it.style, 0, 0, 1024)}</svg>`
+}
+
+// Weekly recap card for X: last week's challenge winner and top creators.
+const hrt = (X, Y, sz) => `<path transform="translate(${X} ${Y}) scale(${sz / 24})" fill="#ff5a7a" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.6 1.2 5.2 3 1.6-1.8 3.1-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/>`
+export function recapCard(r) {
+  const fmt = ts => new Date(ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
+  let t = `<text x="72" y="104" font-family="Geist Mono Medium, Geist Mono" font-weight="500" font-size="20" letter-spacing="3" fill="#5dff9a">WEEKLY RECAP \u00b7 ${x(fmt(r.start).toUpperCase())} \u2013 ${x(fmt(r.end - 1).toUpperCase())}</text>`
+  t += `<text x="72" y="164" font-family="Sora" font-weight="700" font-size="50" fill="#fff" letter-spacing="-1">${x(r.theme || 'This week on Outpix')}</text>`
+  // winner
+  if (r.winner) {
+    const w = r.winner
+    t += `<rect x="72" y="206" width="500" height="300" rx="30" fill="#111114" stroke="rgba(243,207,107,.45)" stroke-width="2"/>`
+    t += logoAt(w.logo_paths, w.style, 100, 240, 170)
+    t += `<text x="298" y="270" font-family="Geist Mono Medium, Geist Mono" font-weight="500" font-size="17" letter-spacing="2" fill="#f3cf6b">CHALLENGE WINNER</text>`
+    const tk = '$' + String(w.ticker || '').toUpperCase(), ts = Math.min(52, Math.floor(250 / (wid(tk, 1) || 1)))
+    t += `<text x="296" y="${284 + ts}" font-family="Sora" font-weight="700" font-size="${ts}" fill="#fff">${x(tk)}</text>`
+    t += `<text x="298" y="${318 + ts}" font-family="Sora" font-weight="600" font-size="22" fill="#a1a1aa">by ${x(String(w.byn || 'creator').slice(0, 18))}</text>`
+    t += hrt(298, 333 + ts, 22) + `<text x="328" y="${352 + ts}" font-family="Sora" font-weight="600" font-size="22" fill="#ff5a7a">${w.likes || 0} like${w.likes === 1 ? '' : 's'}</text>`
+    wrap(w.tagline, 22, 440, 2).forEach((l, i) => { t += `<text x="100" y="${452 + i * 30}" font-family="Sora" font-weight="600" font-size="22" fill="#8f8f99">${x(l)}</text>` })
+  } else {
+    t += `<rect x="72" y="206" width="500" height="300" rx="30" fill="#111114" stroke="rgba(255,255,255,.1)" stroke-width="2"/><text x="322" y="350" text-anchor="middle" font-family="Sora" font-weight="600" font-size="28" fill="#fff">No winner yet</text><text x="322" y="390" text-anchor="middle" font-family="Sora" font-weight="600" font-size="20" fill="#8f8f99">Enter this week's challenge on outpix.xyz</text>`
+  }
+  // top creators
+  t += `<text x="632" y="232" font-family="Geist Mono Medium, Geist Mono" font-weight="500" font-size="17" letter-spacing="2" fill="#8a8a93">TOP CREATORS</text>`
+  const rows = (r.top || []).slice(0, 3)
+  if (!rows.length) t += `<text x="632" y="300" font-family="Sora" font-weight="600" font-size="24" fill="#8f8f99">The board is open. Climb it this week.</text>`
+  rows.forEach((c, i) => {
+    const y = 256 + i * 84
+    t += `<rect x="632" y="${y}" width="496" height="70" rx="20" fill="#111114" stroke="${i === 0 ? 'rgba(243,207,107,.45)' : 'rgba(255,255,255,.1)'}" stroke-width="2"/>`
+    t += `<text x="656" y="${y + 44}" font-family="Geist Mono Medium, Geist Mono" font-weight="500" font-size="22" fill="${i === 0 ? '#f3cf6b' : '#5dff9a'}">${i + 1}</text>`
+    if (c.avatar) t += `<clipPath id="ra${i}"><circle cx="712" cy="${y + 35}" r="24"/></clipPath><g clip-path="url(#ra${i})">${logoAt(c.avatar.logo_paths, c.avatar.style, 684, y + 7, 56)}</g>`
+    t += `<text x="750" y="${y + 44}" font-family="Sora" font-weight="600" font-size="24" fill="#fff">${x(String(c.name || 'creator').slice(0, 16))}</text>`
+    t += hrt(1074 - String(c.likes).length * 14, y + 25, 22) + `<text x="1104" y="${y + 44}" text-anchor="end" font-family="Sora" font-weight="600" font-size="22" fill="#ff5a7a">${c.likes}</text>`
+  })
+  t += `<text x="632" y="${rows.length ? 256 + rows.length * 84 + 34 : 340}" font-family="Sora" font-weight="600" font-size="20" fill="#8f8f99">${r.launches} launch${r.launches === 1 ? '' : 'es'} shared last week</text>`
+  return frame(t)
+}

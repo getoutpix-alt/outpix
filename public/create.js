@@ -479,7 +479,7 @@
     if(mascotImg&&mascotImg._src===lastMascotUrl)return cb(mascotImg);
     var im=new Image();im.crossOrigin='anonymous';im.onload=function(){im._src=lastMascotUrl;mascotImg=im;cb(im)};im.onerror=function(){cb(null)};im.src=lastMascotUrl;
   }
-  function postDraw(){
+  function postDraw(){motionRefresh();
     var cv=out.querySelector('#pcv');if(!cv)return;var S=PSIZE[PI.size];cv.width=S.W;cv.height=S.H;cv.className='p-'+PI.size;
     var note=out.querySelector('#pnote');
     kitLogo(function(logo){loadMascot(function(masc){
@@ -545,6 +545,47 @@
     if(ta&&!ta.value)ta.value=c.theme.prompt;
     box.innerHTML='<span class="rxt"><b>Weekly challenge: '+esc(c.theme.name)+'</b><span>'+esc(c.theme.desc)+' Share your logo to the gallery and it enters automatically.</span></span><button class="rxx" aria-label="Leave challenge">\u00d7</button>';
     box.hidden=false;box.querySelector('.rxx').addEventListener('click',function(){CHALLENGE=false;box.hidden=true;history.replaceState(null,'',location.pathname)})}).catch(function(){});
+
+  // ---------- animated logo (GIF / MP4) ----------
+  var MO={style:'spin',stop:null,busy:false};
+  function motionHTML(){var M=window.outpixMotion;if(!M)return '';
+    return '<div class="ob wide mo"><div class="oh"><span class="lbl">Animated logo \u00b7 for PFP and posts</span><span class="dls"><button class="cpy" data-mo="gif">GIF</button><button class="cpy" data-mo="mp4">MP4</button></span></div>'+
+      '<div class="mowrap"><canvas id="mocv" width="360" height="360"></canvas><div class="mosd"><span class="lbl">Motion</span><div class="chips">'+Object.keys(M.STYLES).map(function(k){return '<span class="chip'+(k===MO.style?' on':'')+'" data-mos="'+k+'">'+M.STYLES[k]+'</span>'}).join('')+'</div><p class="mohint">GIF loops forever and works as a Telegram or Discord PFP. MP4 is 1080\u00d71080 for X posts.</p></div></div></div>'}
+  function motionRefresh(){var cv=out.querySelector('#mocv');if(!cv||!window.outpixMotion||!lastSVG)return;curLogoImg(function(img){if(MO.stop)MO.stop();MO.img=img;MO.stop=window.outpixMotion.preview(cv,img,MO.style)})}
+  out.addEventListener('click',function(e){var s=e.target.closest('[data-mos]');if(s){MO.style=s.dataset.mos;out.querySelectorAll('[data-mos]').forEach(function(x){x.classList.toggle('on',x===s)});motionRefresh();return}
+    var b=e.target.closest('[data-mo]');if(!b||MO.busy||!MO.img)return;var M=window.outpixMotion,old=b.textContent;MO.busy=true;
+    if(b.dataset.mo==='gif'){b.textContent='Making GIF\u2026';M.gif(MO.img,MO.style).then(function(bl){dl(lastName+'-'+MO.style+'.gif',bl)}).catch(function(){toast('Could not make the GIF.')}).then(function(){MO.busy=false;b.textContent=old})}
+    else{b.textContent='Recording\u2026';M.video(MO.img,MO.style).then(function(r){dl(lastName+'-'+MO.style+'.'+r.ext,r.blob);if(r.ext==='webm')toast('Saved as WebM. Convert it to MP4 before posting on X.')}).catch(function(err){toast(err.message||'Video export failed.')}).then(function(){MO.busy=false;b.textContent=old})}});
+  // ---------- launch pack: everything in one zip ----------
+  function packHTML(){return '<div class="ob wide pack"><div class="packt"><b>Launch pack</b><span>Logo, animated logo, launch video, X banner, PFP, stickers, post image, memes, mascot and every line of copy in one zip.</span></div><button class="btn btn-w btn-sm" data-pack>Download launch pack</button></div>'}
+  function vCapture(cv){return new Promise(function(res){if(VID.busy||!cv||!cv.captureStream||!window.MediaRecorder)return res(null);
+    var types=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'],type=types.find(function(x){return MediaRecorder.isTypeSupported(x)})||'',rec,chunks=[];
+    try{rec=new MediaRecorder(cv.captureStream(30),type?{mimeType:type,videoBitsPerSecond:8e6}:undefined)}catch(e){return res(null)}
+    VID.busy=true;rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};
+    rec.onstop=function(){VID.busy=false;var mime=rec.mimeType||type||'video/webm';res({blob:new Blob(chunks,{type:mime.split(';')[0]}),ext:mime.indexOf('mp4')>-1?'mp4':'webm'})};
+    rec.start(200);vPlay(cv,function(){setTimeout(function(){rec.stop()},150)})})}
+  function packCopy(c){var n=curName(c),L=[],tk=String(n.ticker||'').replace(/^\$/,'');
+    L.push((n.name||'')+' ($'+tk+')','','TAGLINE',c.tagline||'','','X BIO',c.x_bio||'','','PONS LISTING',c.pons_description||'','','LAUNCH THREAD');
+    (c.thread||[]).forEach(function(t,i){L.push((i+1)+'/'+c.thread.length+' '+t,'')});
+    L.push('NAME IDEAS');(c.names||[]).forEach(function(x){L.push('- '+x.name+' ($'+String(x.ticker||'').replace(/^\$/,'')+')'+(x.why?': '+x.why:''))});
+    if(c.mascot_prompt)L.push('','MASCOT PROMPT',c.mascot_prompt);
+    L.push('','Made with Outpix \u00b7 outpix.xyz');return L.join('\n')}
+  out.addEventListener('click',async function(e){var b=e.target.closest('[data-pack]');if(!b||b.disabled||!kitData)return;var old=b.textContent;b.disabled=true;
+    var tk=kTick().toLowerCase(),parts=[],enc=new TextEncoder(),step=function(s){b.textContent=s};
+    var u8=async function(bl){return new Uint8Array(await bl.arrayBuffer())},cvU8=async function(cv){return cv?u8(await cvBlob(cv)):null},add=function(n,d){if(d)parts.push([n,d])};
+    try{
+      step('Logo\u2026');var img=await new Promise(function(r){curLogoImg(r)});var lc=document.createElement('canvas');lc.width=lc.height=1024;lc.getContext('2d').drawImage(img,0,0,1024,1024);add('logo/logo-1024.png',await cvU8(lc));
+      if(!(useMine&&customLogo)&&!showingAi()&&lastSVG)add('logo/logo.svg',enc.encode(lastSVG));
+      if(window.outpixMotion){step('Animated logo\u2026');try{add('logo/logo-animated-'+MO.style+'.gif',await u8(await window.outpixMotion.gif(img,MO.style)))}catch(x){}}
+      add('x/x-banner.png',await cvU8(out.querySelector('#kban')));add('x/pfp.png',await cvU8(out.querySelector('#kpfp')));add('x/post-image.png',await cvU8(out.querySelector('#pcv')));
+      var si=out.querySelectorAll('[data-si]');for(var i=0;i<si.length;i++)add('stickers/sticker-'+(i+1)+'.png',await cvU8(si[i]));
+      var mi=out.querySelectorAll('[data-mi]');for(var j=0;j<mi.length;j++)add('memes/meme-'+(j+1)+'.png',await cvU8(mi[j]));
+      if(lastMascotUrl){step('Mascot\u2026');try{add('mascot.png',await u8(await (await fetch(lastMascotUrl)).blob()))}catch(x){}}
+      step('Recording video\u2026');var v=await vCapture(out.querySelector('#vcv'));if(v)add('video/launch-video-'+VID.ratio.replace(':','x')+'.'+v.ext,await u8(v.blob));
+      add('launch-copy.txt',enc.encode(packCopy(kitData)));
+      step('Zipping\u2026');dl('outpix-'+tk+'-launch-pack.zip',zipStore(parts));toast('Launch pack ready: '+parts.length+' files');
+    }catch(err){toast('Could not build the pack, try again.')}
+    b.disabled=false;b.textContent=old});
   // ---------- meme generator ----------
   var MEMES=null;
   function memeHTML(){
@@ -608,7 +649,7 @@
   });
   // ---------- share to gallery ----------
   out.addEventListener('click',async function(e){var b=e.target.closest('[data-share]');if(!b||!currentId)return;
-    if(sharedIds[currentId]){var u=location.origin+'/s/'+currentId,tx='Made with @getoutpix';if(/iPhone|iPad|Android/i.test(navigator.userAgent)&&navigator.share)navigator.share({text:tx,url:u}).catch(function(){});else window.open('https://x.com/intent/post?text='+encodeURIComponent(tx)+'&url='+encodeURIComponent(u),'_blank','noopener');return}
+    if(sharedIds[currentId]){var u=location.origin+'/t/'+currentId,tx='Made with @getoutpix';if(/iPhone|iPad|Android/i.test(navigator.userAgent)&&navigator.share)navigator.share({text:tx,url:u}).catch(function(){});else window.open('https://x.com/intent/post?text='+encodeURIComponent(tx)+'&url='+encodeURIComponent(u),'_blank','noopener');return}
     var A=window.outpixAuth;if(!A||!A.authenticated){A&&A.login();return}
     b.disabled=true;b.textContent='Sharing\u2026';
     try{var token=await A.getToken();var r=await fetch('/api/gallery',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({id:currentId,style:lastStyle,pick:logoPick===1?1:0,name:namePick})});var d=await r.json().catch(function(){return{}});
@@ -645,7 +686,7 @@
     kitData=c;lastPaths=pathsFor(c,logoPick===1?1:0);lastSVG=lastPaths.length?logoSVG(lastPaths,lastStyle,bgColor):'';
     var tk=curName(c).ticker?String(curName(c).ticker).replace(/^\$/,'').toLowerCase():'logo';lastName='outpix-'+tk;
     var logo=lastSVG?'<div class="ob lg"><div class="oh"><span class="lbl">Logo</span><span class="dls">'+(currentId?'<button class="cpy shr" data-share>'+(sharedIds[currentId]?'Post on X':'Share to gallery')+'</button>':'')+'<button class="cpy" data-dl="png">PNG</button><button class="cpy" data-dl="svg">SVG</button></span></div><div class="lgart">'+logoArt()+'</div>'+lopts(c)+'<div class="chips lst lstyles"'+(useMine&&customLogo||showingAi()?' hidden':'')+'>'+Object.keys(LOGO_STYLES).map(function(k){return '<span class="chip'+(k===lastStyle?' on':'')+'" data-st="'+k+'">'+LOGO_STYLES[k].name+'</span>'}).join('')+'</div>'+bgRow()+'</div>':'';
-    out.innerHTML=logo+
+    out.innerHTML=(lastSVG?packHTML():'')+logo+(lastSVG?motionHTML():'')+
       block('names','Name ideas',names,false,namesTxt)+
       block('tag','Tagline','<div class="ot big">'+esc(c.tagline)+'</div>',false,c.tagline)+
       block('bio','X bio · '+String(c.x_bio||'').length+' chars','<div class="ot">'+esc(c.x_bio)+'</div>',false,c.x_bio)+
