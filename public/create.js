@@ -361,11 +361,29 @@
   out.addEventListener('click',function(e){var b=e.target.closest('[data-bg]');if(!b)return;bgColor=b.dataset.bg;out.querySelectorAll('[data-bg]').forEach(function(x){x.classList.toggle('on',x===b)});setPaths();refreshThumbs();redrawAll()});
   out.addEventListener('input',function(e){if(e.target.id!=='bgc')return;bgColor=e.target.value;out.querySelectorAll('[data-bg]').forEach(function(x){x.classList.remove('on')});setPaths();refreshThumbs();redrawAll()});
   function refreshThumbs(){var w=out.querySelector('.lwrap');if(w&&kitData)w.outerHTML=lopts(kitData);redrawAll()}
+  // turns the AI render into true pixel art: snap to a 32x32 grid (most common colour per cell), cut the palette to 16 colours
+  function pixelate(img,G,K){G=G||32;K=K||16;var N=1024,c=document.createElement('canvas');c.width=c.height=N;var x=c.getContext('2d',{willReadFrequently:true});var n=Math.min(img.width,img.height);x.drawImage(img,(img.width-n)/2,(img.height-n)/2,n,n,0,0,N,N);
+    var D=x.getImageData(0,0,N,N).data,S=N/G,cells=[];
+    for(var cy=0;cy<G;cy++)for(var cx=0;cx<G;cx++){var h={},best=null;
+      for(var yy=Math.floor(cy*S+S*.15);yy<(cy+1)*S-S*.15;yy+=2)for(var xx=Math.floor(cx*S+S*.15);xx<(cx+1)*S-S*.15;xx+=2){var i=(yy*N+xx)*4,k=(D[i]>>5)+'_'+(D[i+1]>>5)+'_'+(D[i+2]>>5),b=h[k]||(h[k]={n:0,r:0,g:0,b:0});b.n++;b.r+=D[i];b.g+=D[i+1];b.b+=D[i+2];if(!best||b.n>best.n)best=b}
+      cells.push([best.r/best.n,best.g/best.n,best.b/best.n])}
+    // k-means palette
+    var dist=function(a,b){return(a[0]-b[0])*(a[0]-b[0])+(a[1]-b[1])*(a[1]-b[1])+(a[2]-b[2])*(a[2]-b[2])};
+    var P=[cells[Math.floor(cells.length/2)].slice()];while(P.length<K){var far=null,fd=-1;cells.forEach(function(p){var d=1e9;P.forEach(function(m){d=Math.min(d,dist(p,m))});if(d>fd){fd=d;far=p}});if(fd<60)break;P.push(far.slice())}
+    var as=new Array(cells.length);for(var it=0;it<8;it++){var sum=P.map(function(){return[0,0,0,0]});
+      cells.forEach(function(p,q){var bi=0,bd=1e9;P.forEach(function(m,mi){var d=(p[0]-m[0])*(p[0]-m[0])+(p[1]-m[1])*(p[1]-m[1])+(p[2]-m[2])*(p[2]-m[2]);if(d<bd){bd=d;bi=mi}});as[q]=bi;var s2=sum[bi];s2[0]+=p[0];s2[1]+=p[1];s2[2]+=p[2];s2[3]++});
+      P=P.map(function(m,mi){var s2=sum[mi];return s2[3]?[s2[0]/s2[3],s2[1]/s2[3],s2[2]/s2[3]]:m})}
+    P=P.map(function(m){var l=.3*m[0]+.59*m[1]+.11*m[2];return l<30?[14,14,16]:m.map(Math.round)});
+    var o=document.createElement('canvas');o.width=o.height=N;var ox=o.getContext('2d');
+    cells.forEach(function(p,q){var m=P[as[q]];ox.fillStyle='rgb('+m[0]+','+m[1]+','+m[2]+')';ox.fillRect((q%G)*S,Math.floor(q/G)*S,S+.5,S+.5)});
+    return o.toDataURL('image/png')}
   async function loadAiLogo(c,id){
     aiLogo={};var A=window.outpixAuth;if(!c.logo_image_prompt||!A||!A.authenticated){aiLogo.err='AI render is not available for this launch.';return refreshThumbs()}
     try{var token=await A.getToken();var r=await fetch('/api/logo',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({prompt:c.logo_image_prompt,kind:c.logo_kind||'symbol',letter:String(curName(c).ticker||'').replace(/^\$/,'')})});var d=await r.json().catch(function(){return{}});
       if(currentId!==id)return;if(!r.ok)throw new Error(d.error||'AI render failed.');
-      var im=new Image();im.crossOrigin='anonymous';im.onload=function(){if(currentId!==id)return;aiLogo={url:d.url,img:im};refreshThumbs()};im.onerror=function(){aiLogo={err:'AI render failed.'};refreshThumbs()};im.src=d.url;
+      var im=new Image();im.crossOrigin='anonymous';im.onload=function(){if(currentId!==id)return;
+        if((c.logo_kind||'')==='pixel'){try{var px=pixelate(im);var pi=new Image();pi.onload=function(){if(currentId!==id)return;aiLogo={url:px,img:pi};if(logoPick===0&&!useMine)logoPick=2;refreshThumbs()};pi.src=px;return}catch(e){}}
+        aiLogo={url:d.url,img:im};refreshThumbs()};im.onerror=function(){aiLogo={err:'AI render failed.'};refreshThumbs()};im.src=d.url;
     }catch(err){if(currentId===id){aiLogo={err:err.message};refreshThumbs()}}
   }
   function logoArt(){return useMine&&customLogo?'<img class="mine" src="'+customLogo.url+'" alt="Your logo">':showingAi()?'<img class="mine" src="'+aiLogo.url+'" alt="AI logo">':lastSVG}
