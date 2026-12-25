@@ -90,3 +90,5 @@ details p{margin:0 0 16px!important}
   #token .t3 .tr>span:last-child{grid-column:1/-1}
   .kv .tr{grid-template-columns:1fr}
 }
+.rs.done .rk{color:#5dff9a}.rs.done{border-color:rgba(93,255,154,.25)}
+.rs.done .rk:before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#5dff9a;margin-right:8px;vertical-align:1px}
