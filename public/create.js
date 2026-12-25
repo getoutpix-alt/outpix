@@ -18,6 +18,11 @@
 
 
   var LOGO_STYLES=window.outpixLogo.STYLES,logoSVG=window.outpixLogo.svg;
+  // holder perks (set by credits.js): no watermark for any holder tier, premium finishes from 2M $OUTPIX
+  function noMark(){return !!(window.outpixPerks&&window.outpixPerks.noMark)}
+  function premOK(){return !!(window.outpixPerks&&window.outpixPerks.premium)}
+  function freeStyles(){return Object.keys(LOGO_STYLES).filter(function(k){return !LOGO_STYLES[k].premium})}
+  document.addEventListener('outpix:perks',function(){var o=document.getElementById('out');if(!o)return;o.querySelectorAll('[data-st]').forEach(function(x){var P=LOGO_STYLES[x.dataset.st]||{};x.classList.toggle('lock',!!P.premium&&!premOK())})});
   function dl(name,blob){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}
   var lastSVG='',lastName='outpix-logo',lastPaths=[],lastStyle='chrome';
   // ---------- Launch teaser video (canvas animation, recorded in the browser) ----------
@@ -27,7 +32,7 @@
     portrait: { name: 'Portrait 9:16', W: 1080, H: 1920, logo: 600, cy0: .45, cy1: .375, tick: .6, tag: .69, pill: 240, tf: 150, tw: 150, tgf: 56 },
     landscape: { name: 'Landscape 16:9', W: 1920, H: 1080, logo: 380, cy0: .45, cy1: .31, tick: .655, tag: .79, pill: 74, tf: 116, tw: 640 }
   };
-  var ACC = { chrome: '#e9e9ef', gold: '#f3cf6b', green: '#5dff86', glass: '#dfe7ff', neon: '#5dff9a', flat: '#f6f6f8', print: '#efdfc2', forest: '#5dd39e', navy: '#8fa8ff', outline: '#e2c492' };
+  var ACC = { chrome: '#e9e9ef', gold: '#f3cf6b', green: '#5dff86', glass: '#dfe7ff', neon: '#5dff9a', flat: '#f6f6f8', print: '#efdfc2', forest: '#5dd39e', navy: '#8fa8ff', outline: '#e2c492', holo: '#c8b8ff', obsidian: '#c9b8ff' };
   function vEase(x) { return 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3) }
   function vSeg(t, a, b) { return Math.min(1, Math.max(0, (t - a) / (b - a))) }
   function vLoadLogo(svg, cb) {
@@ -103,8 +108,8 @@
     ctx.fillStyle = acc; ctx.beginPath(); ctx.arc(W / 2 - lw / 2 + 34, py - 3, 7, 0, 7); ctx.fill();
     ctx.fillStyle = '#e4e4ea'; ctx.textAlign = 'left'; ctx.fillText(label, W / 2 - lw / 2 + 56, py + 6);
     // watermark
-    ctx.globalAlpha = fin * fout * .55; ctx.textAlign = 'right'; ctx.fillStyle = '#76767e';
-    ctx.font = '500 20px "Geist Mono", ui-monospace, monospace'; ctx.fillText('made with outpix.xyz', W - 40, 52);
+    if (!noMark()) { ctx.globalAlpha = fin * fout * .55; ctx.textAlign = 'right'; ctx.fillStyle = '#76767e';
+    ctx.font = '500 20px "Geist Mono", ui-monospace, monospace'; ctx.fillText('made with outpix.xyz', W - 40, 52); }
     ctx.globalAlpha = 1; ctx.textAlign = 'center';
   }
   // ---- more video styles ----
@@ -121,7 +126,7 @@
     ctx.fillStyle = acc; ctx.beginPath(); ctx.arc(W / 2 - lw / 2 + fs * 1.3, y, fs * .28, 0, 7); ctx.fill();
     ctx.fillStyle = light ? '#1c2a52' : '#e4e4ea'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(label, W / 2 - lw / 2 + fs * 2.1, y + 1); ctx.restore(); ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'center'
   }
-  function vMark(ctx, W, light) { ctx.save(); ctx.globalAlpha *= .55; ctx.textAlign = 'right'; ctx.fillStyle = light ? '#1c2a52' : '#76767e'; ctx.font = '500 20px ' + MONO; ctx.fillText('made with outpix.xyz', W - 40, 52); ctx.restore() }
+  function vMark(ctx, W, light) { if (noMark()) return; ctx.save(); ctx.globalAlpha *= .55; ctx.textAlign = 'right'; ctx.fillStyle = light ? '#1c2a52' : '#76767e'; ctx.font = '500 20px ' + MONO; ctx.fillText('made with outpix.xyz', W - 40, 52); ctx.restore() }
   function vHead(ctx, E, y, maxW, size, col, col2, t0, t) {
     ctx.font = '600 ' + size + 'px ' + SORA; var lines = vWrap(ctx, E.head, maxW);
     lines.forEach(function (ln, i) { var k = vEase(vSeg(t, t0 + i * .3, t0 + .6 + i * .3)); ctx.save(); ctx.globalAlpha *= k; ctx.fillStyle = i ? col2 : col; ctx.fillText(ln, E.W / 2, y + i * size * 1.22 + 18 * (1 - k)); ctx.restore() });
@@ -296,7 +301,7 @@
     var b = e.target.closest('[data-r]'); if (!b || VID.busy) return; var cv = out.querySelector('#vcv'); if (!cv) return;
     vSetRatio(cv, b.dataset.r); out.querySelectorAll('[data-r]').forEach(function (x) { x.classList.toggle('on', x === b) }); vPlay(cv);
   });
-  out.addEventListener('click',function(e){var st=e.target.closest('[data-st]');if(st&&lastPaths.length){lastStyle=st.dataset.st;lastSVG=logoSVG(lastPaths,lastStyle,bgColor);var lw=out.querySelector('.lwrap');if(lw&&kitData)lw.outerHTML=lopts(kitData);out.querySelector('.lgart').innerHTML=lastSVG;out.querySelectorAll('[data-st]').forEach(function(x){x.classList.toggle('on',x===st)});var cv=out.querySelector('#vcv');if(cv)vLoadLogo(lastSVG,function(){if(!VID.busy)vPlay(cv)});kitDraw();postDraw();memeRenderAll();return}
+  out.addEventListener('click',function(e){var st=e.target.closest('[data-st]');if(st&&(LOGO_STYLES[st.dataset.st]||{}).premium&&!premOK()){var tt=document.getElementById('toast');if(tt){tt.textContent='Holder finish: hold 2M+ $OUTPIX and link your wallet to unlock';tt.classList.add('on');clearTimeout(tt._h);tt._h=setTimeout(function(){tt.classList.remove('on')},2800)}return}if(st&&lastPaths.length){lastStyle=st.dataset.st;lastSVG=logoSVG(lastPaths,lastStyle,bgColor);var lw=out.querySelector('.lwrap');if(lw&&kitData)lw.outerHTML=lopts(kitData);out.querySelector('.lgart').innerHTML=lastSVG;out.querySelectorAll('[data-st]').forEach(function(x){x.classList.toggle('on',x===st)});var cv=out.querySelector('#vcv');if(cv)vLoadLogo(lastSVG,function(){if(!VID.busy)vPlay(cv)});kitDraw();postDraw();memeRenderAll();return}
     var b=e.target.closest('[data-dl]');if(!b||!lastSVG)return;
     if(b.dataset.dl==='svg'){dl(lastName+'-'+lastStyle+'.svg',new Blob([lastSVG],{type:'image/svg+xml'}));return}
     var img=new Image(),u=URL.createObjectURL(new Blob([lastSVG],{type:'image/svg+xml'}));
@@ -517,7 +522,7 @@
       function pill(x,y,txt,center){c.font='500 '+Math.round(24*sc)+'px "Geist Mono", ui-monospace, monospace';var lw=c.measureText(txt).width+70*sc,h=54*sc,x0=center?x-lw/2:x;
         c.fillStyle='rgba(20,20,23,.92)';c.strokeStyle='rgba(255,255,255,.16)';c.lineWidth=2;vRound(c,x0,y-h/2,lw,h,h/2);c.fill();c.stroke();
         c.fillStyle=acc;c.beginPath();c.arc(x0+28*sc,y,7*sc,0,7);c.fill();c.fillStyle='#e4e4ea';c.textAlign='left';c.textBaseline='middle';c.fillText(txt,x0+46*sc,y+1);c.textBaseline='alphabetic'}
-      function wm(){c.globalAlpha=.55;c.textAlign='right';c.fillStyle='#76767e';c.font='500 '+Math.round(20*sc)+'px "Geist Mono", ui-monospace, monospace';c.fillText('made with outpix.xyz',W-36*sc,H-32*sc);c.globalAlpha=1}
+      function wm(){if(noMark())return;c.globalAlpha=.55;c.textAlign='right';c.fillStyle='#76767e';c.font='500 '+Math.round(20*sc)+'px "Geist Mono", ui-monospace, monospace';c.fillText('made with outpix.xyz',W-36*sc,H-32*sc);c.globalAlpha=1}
       if(tpl==='mascot'){
         var r=Math.max(W/masc.width,H/masc.height);c.drawImage(masc,(W-masc.width*r)/2,(H-masc.height*r)/2,masc.width*r,masc.height*r);
         var g=c.createLinearGradient(0,H*.45,0,H);g.addColorStop(0,'rgba(4,4,5,0)');g.addColorStop(1,'rgba(4,4,5,.92)');c.fillStyle=g;c.fillRect(0,0,W,H);
@@ -711,10 +716,10 @@
     var names=(c.names||[]).map(function(n,i){return '<div class="nm'+(i===namePick?' on':'')+'" data-nm="'+i+'"><b>'+esc(n.name)+'</b><span class="tk">$'+esc(String(n.ticker||'').replace(/^\$/,''))+'</span><span class="use">'+(i===namePick?'Using':'Use')+'</span><p>'+esc(n.why)+(n.mine?'<span class="mine">your pick</span>':'')+'</p></div>'}).join('');
     var namesTxt=(c.names||[]).map(function(n){return n.name+' ($'+String(n.ticker||'').replace(/^\$/,'')+')'}).join('\n');
     var thread=(c.thread||[]).map(function(t,i){store['t'+i]=t;return '<div class="tw"><i>'+(i+1)+'/'+(c.thread.length)+'</i><span>'+esc(t)+'</span><button class="cpy" data-c="t'+i+'">Copy</button></div>'}).join('');
-    if(id!==currentRenderId){VID.head='';MEMES=null;if(!c._st&&REMIX&&REMIX.style)c._st=REMIX.style;if(!c._st){var ks=Object.keys(LOGO_STYLES);c._st=ks[Math.floor(Math.random()*ks.length)]}lastStyle=c._st;currentRenderId=id;logoPick=0;aiLogo=null;aiLogos={1:null,2:null};stickerImgs=null;bgColor='';kitData=c;setTimeout(function(){loadAiLogo(c,id)},0)}
+    if(id!==currentRenderId){VID.head='';MEMES=null;if(!c._st&&REMIX&&REMIX.style)c._st=REMIX.style;if(!c._st){var ks=freeStyles();c._st=ks[Math.floor(Math.random()*ks.length)]}lastStyle=c._st;currentRenderId=id;logoPick=0;aiLogo=null;aiLogos={1:null,2:null};stickerImgs=null;bgColor='';kitData=c;setTimeout(function(){loadAiLogo(c,id)},0)}
     kitData=c;lastPaths=pathsFor(c,logoPick===1?1:0);lastSVG=lastPaths.length?logoSVG(lastPaths,lastStyle,bgColor):'';
     var tk=curName(c).ticker?String(curName(c).ticker).replace(/^\$/,'').toLowerCase():'logo';lastName='outpix-'+tk;
-    var logo=lastSVG?'<div class="ob lg"><div class="oh"><span class="lbl">Logo</span><span class="dls">'+(currentId?'<button class="cpy shr" data-share>'+(sharedIds[currentId]?'Post on X':'Share to gallery')+'</button>':'')+'<button class="cpy" data-dl="png">PNG</button><button class="cpy" data-dl="svg">SVG</button></span></div><div class="lgart">'+logoArt()+'</div>'+lopts(c)+'<div class="chips lst lstyles"'+(useMine&&customLogo||showingAi()?' hidden':'')+'>'+Object.keys(LOGO_STYLES).map(function(k){return '<span class="chip'+(k===lastStyle?' on':'')+'" data-st="'+k+'">'+LOGO_STYLES[k].name+'</span>'}).join('')+'</div>'+bgRow()+'</div>':'';
+    var logo=lastSVG?'<div class="ob lg"><div class="oh"><span class="lbl">Logo</span><span class="dls">'+(currentId?'<button class="cpy shr" data-share>'+(sharedIds[currentId]?'Post on X':'Share to gallery')+'</button>':'')+'<button class="cpy" data-dl="png">PNG</button><button class="cpy" data-dl="svg">SVG</button></span></div><div class="lgart">'+logoArt()+'</div>'+lopts(c)+'<div class="chips lst lstyles"'+(useMine&&customLogo||showingAi()?' hidden':'')+'>'+Object.keys(LOGO_STYLES).map(function(k){var P=LOGO_STYLES[k].premium;return '<span class="chip'+(k===lastStyle?' on':'')+(P?' prem'+(premOK()?'':' lock'):'')+'" data-st="'+k+'"'+(P?' title="Holder finish \u00b7 hold 2M+ $OUTPIX"':'')+'>'+LOGO_STYLES[k].name+'</span>'}).join('')+'</div>'+bgRow()+'</div>':'';
     out.innerHTML=(lastSVG?packHTML():'')+logo+(lastSVG?motionHTML():'')+
       block('names','Name ideas',names,false,namesTxt)+
       block('tag','Tagline','<div class="ot big">'+esc(c.tagline)+'</div>',false,c.tagline)+

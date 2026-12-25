@@ -141,7 +141,7 @@ export default async function handler(req, res) {
     } catch (e) { console.error('like', e.message); return res.status(500).json({ error: 'Try again.' }) }
   }
   const id = String(body.id || '').replace(/[^a-z0-9]/gi, '').slice(0, 16)
-  const style = ['chrome', 'gold', 'green', 'glass', 'neon', 'flat', 'print', 'forest', 'navy', 'outline'].includes(body.style) ? body.style : 'chrome'
+  const style = ['chrome', 'gold', 'green', 'glass', 'neon', 'flat', 'print', 'forest', 'navy', 'outline', 'holo', 'obsidian'].includes(body.style) ? body.style : 'chrome'
   if (!id) return res.status(400).json({ error: 'Nothing to share.' })
   try {
     // Only results this user actually generated can be shared, so the gallery never holds typed-in text.

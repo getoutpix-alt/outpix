@@ -1,7 +1,7 @@
 import { createPublicClient, http, defineChain, getAddress, isAddress } from 'viem'
-import { userFrom, hasRedis, redis, parse, rpc, decimals, holder, walletOf, USDG, TREASURY, TOKEN_CA, COSTS, PACKS, RATE, TIERS } from './_lib.js'
+import { userFrom, hasRedis, redis, parse, rpc, decimals, holder, walletOf, USDG, TREASURY, TOKEN_CA, COSTS, PACKS, RATE, TIERS, TOKEN_PACKS, TOKEN_RATE, PREMIUM_MIN } from './_lib.js'
 
-// Credits: GET balance, POST {action:'link'} to link a wallet, POST {action:'claim', tx} to add USDG credits.
+// Credits: GET balance, POST {action:'link'} to link a wallet, POST {action:'claim', tx} to add credits paid in USDG or $OUTPIX.
 const chain = defineChain({ id: 4663, name: 'Robinhood Chain', nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 }, rpcUrls: { default: { http: ['https://rpc.mainnet.chain.robinhood.com'] } } })
 const client = createPublicClient({ chain, transport: http() })
 const TRANSFER = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'
@@ -19,7 +19,8 @@ async function status(user) {
     account: user, wallet, paid: +paid || 0,
     holder: { ...h, used: Math.min(+hu || 0, h.daily), left: Math.max(0, h.daily - (+hu || 0)), token: TOKEN_CA || null, tiers: TIERS.map(([min, credits]) => ({ min, credits })) },
     free: Object.fromEntries(Object.keys(free).map(k => [k, { limit: free[k], left: Math.max(0, free[k] - used[k]) }])),
-    costs: COSTS, packs: PACKS, rate: RATE, usdg: USDG, treasury: TREASURY, decimals: await decimals(USDG)
+    costs: COSTS, packs: PACKS, rate: RATE, usdg: USDG, treasury: TREASURY, decimals: await decimals(USDG),
+    tokenPacks: TOKEN_CA ? TOKEN_PACKS : [], tokenRate: TOKEN_RATE, tokenDecimals: TOKEN_CA ? await decimals(TOKEN_CA) : 18, premiumMin: PREMIUM_MIN
   }
 }
 
@@ -58,21 +59,32 @@ export default async function handler(req, res) {
       const rc = await rpc('eth_getTransactionReceipt', [tx])
       if (!rc) return res.status(202).json({ pending: true })
       if (rc.status !== '0x1') return res.status(400).json({ error: 'That transaction failed onchain.' })
-      let raw = 0n
+      let raw = 0n, rawT = 0n
       for (const l of rc.logs || []) {
-        if (l.address.toLowerCase() !== USDG || l.topics[0] !== TRANSFER) continue
+        const addr = l.address.toLowerCase()
+        const isT = !!TOKEN_CA && addr === TOKEN_CA
+        if ((addr !== USDG && !isT) || l.topics[0] !== TRANSFER) continue
         const from = '0x' + l.topics[1].slice(26), to = '0x' + l.topics[2].slice(26)
-        if (from === wallet && to === TREASURY) raw += BigInt(l.data)
+        if (from !== wallet || to !== TREASURY) continue
+        if (addr === USDG) raw += BigInt(l.data); else rawT += BigInt(l.data)
       }
-      if (raw === 0n) return res.status(400).json({ error: 'No USDG payment from your linked wallet to Outpix in that transaction.' })
-      const dec = await decimals(USDG), usdg = Number(raw) / 10 ** dec
-      const pack = [...PACKS].reverse().find(p => Math.abs(usdg - p.usdg) < 1e-6)
-      const credits = pack ? pack.credits : Math.floor(usdg * RATE)
+      if (raw === 0n && rawT === 0n) return res.status(400).json({ error: 'No USDG or $OUTPIX payment from your linked wallet to Outpix in that transaction.' })
+      let credits = 0, usdg = 0, tokens = 0
+      if (raw > 0n) {
+        const dec = await decimals(USDG); usdg = Number(raw) / 10 ** dec
+        const pack = [...PACKS].reverse().find(p => Math.abs(usdg - p.usdg) < 1e-6)
+        credits += pack ? pack.credits : Math.floor(usdg * RATE)
+      }
+      if (rawT > 0n) {
+        const dec = await decimals(TOKEN_CA); tokens = Number(rawT / 10n ** BigInt(dec))
+        const pack = [...TOKEN_PACKS].reverse().find(p => tokens === p.tokens)
+        credits += pack ? pack.credits : Math.floor(tokens / 1e6 * TOKEN_RATE)
+      }
       if (credits < 1) return res.status(400).json({ error: 'Payment too small for a credit.' })
       const [first] = await redis([['SET', `opx:tx:${tx}`, user, 'NX']])
       if (first !== 'OK') return res.status(409).json({ error: 'This payment was already added.' })
-      await redis([['INCRBY', `opx:paid:${user}`, credits], ['LPUSH', `opx:pay:${user}`, JSON.stringify({ tx, usdg, credits, t: Date.now() })], ['INCRBYFLOAT', 'opx:stats:usdg', String(usdg)]])
-      return res.status(200).json({ added: credits, usdg, ...(await status(user)) })
+      await redis([['INCRBY', `opx:paid:${user}`, credits], ['LPUSH', `opx:pay:${user}`, JSON.stringify({ tx, usdg, tokens, credits, t: Date.now() })], ['INCRBYFLOAT', 'opx:stats:usdg', String(usdg)], ['INCRBY', 'opx:stats:outpixpaid', tokens]])
+      return res.status(200).json({ added: credits, usdg, tokens, ...(await status(user)) })
     }
     return res.status(400).json({ error: 'Unknown action.' })
   } catch (e) {

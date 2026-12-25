@@ -83,6 +83,10 @@ export const TOKEN_CA = (process.env.OUTPIX_TOKEN_CA || '').toLowerCase()
 export const COSTS = { copy: 1, mascot: 2, stk: 6, meme: 1 }
 export const PACKS = [{ usdg: 5, credits: 25 }, { usdg: 20, credits: 120 }, { usdg: 50, credits: 350 }]
 export const RATE = 5 // credits per USDG for amounts that don't match a pack
+// $OUTPIX packs "tokens:credits,...". Priced a little better than USDG; update the env var when the price moves a lot.
+export const TOKEN_PACKS = String(process.env.OUTPIX_TOKEN_PACKS || '1000000:30,4000000:150,10000000:420').split(',').map(x => x.split(':').map(Number)).filter(p => p[0] > 0 && p[1] > 0).map(([tokens, credits]) => ({ tokens, credits }))
+export const TOKEN_RATE = Number(process.env.OUTPIX_TOKEN_RATE) || 30 // credits per 1M $OUTPIX for amounts that don't match a pack
+export const PREMIUM_MIN = Number(process.env.OUTPIX_PREMIUM_MIN) || 2000000 // holder-only finishes unlock here
 // "min_tokens:daily_credits,..." e.g. 500000:5 means holding 500K $OUTPIX gives 10 credits every day
 export const TIERS = String(process.env.OUTPIX_HOLD_TIERS || '500000:5,2000000:15,10000000:50').split(',').map(x => x.split(':').map(Number)).filter(t => t[0] > 0 && t[1] > 0).sort((a, b) => a[0] - b[0])
 const today = () => new Date().toISOString().slice(0, 10)
@@ -105,7 +109,7 @@ export async function walletOf(user) { if (!hasRedis) return null; const [w] = a
 // Holder info for a user: token balance (whole tokens) and daily credits from the tiers. Cached 10 minutes.
 export async function holder(user, wallet) {
   wallet = wallet || await walletOf(user)
-  if (!TOKEN_CA || !wallet) return { enabled: !!TOKEN_CA, balance: 0, daily: 0 }
+  if (!TOKEN_CA || !wallet) return { enabled: !!TOKEN_CA, balance: 0, daily: 0, perks: { noMark: false, premium: false } }
   const ck = `opx:bal:${wallet}`
   let [bal] = await redis([['GET', ck]])
   if (bal == null) {
@@ -118,7 +122,7 @@ export async function holder(user, wallet) {
   }
   bal = Number(bal) || 0
   let daily = 0; for (const [min, cr] of TIERS) if (bal >= min) daily = cr
-  return { enabled: true, balance: bal, daily }
+  return { enabled: true, balance: bal, daily, perks: { noMark: daily > 0, premium: bal >= PREMIUM_MIN } }
 }
 
 // Lua: take `cost` from a paid balance only if it is enough.
@@ -143,7 +147,7 @@ export async function charge(kind, user, ip, lim) {
     const [v] = await redis([['EVAL', TAKE_PAID, 1, pk, cost]])
     if (v >= 0) return { ok: true, via: 'paid', left: v, refund: async () => { try { await redis([['INCRBY', pk, cost]]) } catch {} } }
   } catch (e) { console.error('charge', e.message); return { ok: false, status: 503, error: 'Busy right now, try again in a minute.' } }
-  return { ok: false, status: 402, code: 'no_credits', error: `${free.error} Top up credits with USDG to keep going.` }
+  return { ok: false, status: 402, code: 'no_credits', error: `${free.error} Top up credits with $OUTPIX or USDG to keep going.` }
 }
 
 // Public usage stats. Never throws.

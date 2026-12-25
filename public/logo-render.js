@@ -10,7 +10,10 @@
     print: { name: 'Print', bg: ['#f5e9d2', '#efdfc2', '#e4cfab'], ink: '#1c2a52', grain: 1 },
     forest: { name: 'Forest', bg: ['#16392c', '#0f2a1f', '#0a1d15'], ink: '#ffffff', solid: 1 },
     navy: { name: 'Navy', bg: ['#1d3278', '#13235f', '#0c1840'], ink: '#ffffff', solid: 1 },
-    outline: { name: 'Outline', bg: ['#174250', '#0f2a33', '#091c22'], line: '#e2c492', fills: ['#8ee3d4', '#3c968b'] }
+    outline: { name: 'Outline', bg: ['#174250', '#0f2a33', '#091c22'], line: '#e2c492', fills: ['#8ee3d4', '#3c968b'] },
+    // holder-only finishes (2M+ $OUTPIX)
+    holo: { name: 'Holo', premium: 1, bg: ['#26203a', '#120f1d', '#07060c'], stops: [['0', '#ffd6f5'], ['.18', '#b8a6ff'], ['.36', '#7fe7ff'], ['.5', '#3a3f78'], ['.62', '#a6ffd9'], ['.78', '#fff3b8'], ['.9', '#ff9ee0'], ['1', '#c8b8ff']], edge: 'rgba(255,240,255,.55)', bevel: 1 },
+    obsidian: { name: 'Obsidian', premium: 1, bg: ['#1a1620', '#0b0a0e', '#030304'], stops: [['0', '#8a8494'], ['.2', '#2a2630'], ['.42', '#08070a'], ['.5', '#000000'], ['.6', '#3d3646'], ['.74', '#c9b8ff'], ['.86', '#1b1820'], ['1', '#5a5266']], edge: 'rgba(200,184,255,.55)', bevel: 1 }
   };
   function shade(hex, k) { var n = parseInt(hex.slice(1), 16), r = n >> 16, g = n >> 8 & 255, b = n & 255, f = function (c) { return Math.round(k > 0 ? c + (255 - c) * k : c * (1 + k)) }; return 'rgb(' + f(r) + ',' + f(g) + ',' + f(b) + ')' }
   function isLight(hex) { var n = parseInt(hex.slice(1), 16); return ((n >> 16) * .299 + (n >> 8 & 255) * .587 + (n & 255) * .114) > 150 }
