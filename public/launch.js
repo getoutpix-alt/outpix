@@ -2,7 +2,7 @@
 // After the token is live on Pons, fill in the contract address (and the Pons page link)
 // and redeploy: every "Buy $OUTPIX" / "Buy on Pons" button and contract field switches on by itself.
 window.OUTPIX_LAUNCH = {
-  ca: '',   // contract address, e.g. 0x1234...abcd
+  ca: '0xa595bb280e72c0823075f158621be5db0b1b7ba3',   // contract address
   pons: '', // full link to the $OUTPIX page on Pons
   at: ''    // optional launch time for the countdown on /launch, e.g. '2026-12-30T14:00:00Z'
 };
