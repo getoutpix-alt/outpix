@@ -27,7 +27,7 @@ export default async function handler(req, res) {
   const bg = kind === 'pixel' || /background|paper/.test(look) ? '' : 'plain dark background, '
   const lead = kind === 'letter' && letter ? `The letter "${letter}" as a logo, inspired by: ${prompt}` : prompt
   const textRule = kind === 'letter' && letter ? `no other text, only the single letter ${letter}` : 'no text, no letters'
-  const lim = await takeLimit('logo', user, clientIp(req), { user: Number(process.env.OUTPIX_LOGO_LIMIT) || 80, ip: 80, global: Number(process.env.OUTPIX_LOGO_DAILY_CAP) || 600, cooldown: 10 })
+  const lim = await takeLimit('logo', user, clientIp(req), { user: Number(process.env.OUTPIX_LOGO_LIMIT) || 80, ip: 120, global: Number(process.env.OUTPIX_LOGO_DAILY_CAP) || 600, cooldown: 2 })
   if (!lim.ok) return res.status(429).json({ error: lim.error })
   try {
     const d = await fal('fal-ai/flux-2', { prompt: `${lead}. ${STYLE[kind]}, ${look}, one single subject only, no scene, no second object, ${bg}${textRule}, no watermark.`, image_size: { width: 1024, height: 1024 }, num_images: 1, output_format: 'png', enable_safety_checker: true })

@@ -381,7 +381,7 @@
     cells.forEach(function(p,q){var m=P[as[q]];ox.fillStyle='rgb('+m[0]+','+m[1]+','+m[2]+')';ox.fillRect((q%G)*S,Math.floor(q/G)*S,S+.5,S+.5)});
     return o.toDataURL('image/png')}
   async function loadAiLogo(c,id,slot){
-    if(!slot){loadAiLogo(c,id,1);return loadAiLogo(c,id,2)}
+    if(!slot){loadAiLogo(c,id,1);aiLogos[2]={};return setTimeout(function(){if(currentId===id)loadAiLogo(c,id,2)},2600)}
     var set=function(v){aiLogos[slot]=v;showingAi()};
     set({});var A=window.outpixAuth,prompt=slot===1?(c.logo_image_prompt_b||c.logo_image_prompt):c.logo_image_prompt,kind=slot===1?(c.logo_kind_b||c.logo_kind||'symbol'):(c.logo_kind||'symbol');
     if(!prompt||!A||!A.authenticated){set({err:'Image logos are not available for this launch.'});return refreshThumbs()}
