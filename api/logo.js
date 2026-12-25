@@ -1,6 +1,6 @@
 import { userFrom, takeLimit, clientIp, fal } from './_lib.js'
 
-// AI-rendered logo option (fal FLUX.2), shown next to the two vector concepts from Claude.
+// Image logo options (concept B and the AI render), shown next to the vector concept.
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store')
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })

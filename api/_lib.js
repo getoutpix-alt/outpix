@@ -66,11 +66,11 @@ export async function takeLimit(kind, user, ip, lim) {
   return { ok: true, left: lim.user - nu, refund }
 }
 
-// fal.ai helper: runs a model synchronously and returns the JSON result.
+// Image service helper: runs a model synchronously and returns the JSON result.
 export async function fal(model, input) {
   const r = await fetch(`https://fal.run/${model}`, { method: 'POST', headers: { authorization: `Key ${process.env.FAL_KEY}`, 'content-type': 'application/json' }, body: JSON.stringify(input) })
   const data = await r.json().catch(() => ({}))
-  if (!r.ok) { console.error('fal', model, r.status, JSON.stringify(data).slice(0, 300)); throw new Error('fal ' + r.status) }
+  if (!r.ok) { console.error('image ai', model, r.status, JSON.stringify(data).slice(0, 300)); throw new Error('fal ' + r.status) }
   return data
 }
 export const isFalUrl = u => { try { const h = new URL(u).hostname; return /^https:/.test(u) && (h === 'fal.media' || h.endsWith('.fal.media')) } catch { return false } }

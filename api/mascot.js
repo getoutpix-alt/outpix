@@ -1,7 +1,7 @@
 import crypto from 'node:crypto'
 import { charge, track } from './_lib.js'
 
-// Mascot image generation through fal.ai (FLUX.2), behind Privy login and daily limits.
+// Mascot image generation, behind Privy login and daily limits.
 const APP_ID = process.env.VITE_PRIVY_APP_ID
 const FAL_KEY = process.env.FAL_KEY
 const FAL_MODEL = 'fal-ai/flux-2'
@@ -103,7 +103,7 @@ export default async function handler(req, res) {
       body: JSON.stringify({ prompt: `${prompt}\n\n${STYLE}`, image_size: { width: 1024, height: 1024 }, num_images: 1, output_format: 'png', enable_safety_checker: true })
     })
     const data = await r.json().catch(() => ({}))
-    if (!r.ok) { console.error('fal', r.status, JSON.stringify(data).slice(0, 300)); throw new Error('upstream') }
+    if (!r.ok) { console.error('image ai', r.status, JSON.stringify(data).slice(0, 300)); throw new Error('upstream') }
     const url = data?.images?.[0]?.url
     if (!url || (data.has_nsfw_concepts && data.has_nsfw_concepts[0])) throw new Error('empty')
     await track(user, 'mascots')

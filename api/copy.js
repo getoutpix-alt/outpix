@@ -154,7 +154,7 @@ export default async function handler(req, res) {
       })
     })
     const data = await r.json()
-    if (!r.ok) { console.error('anthropic', r.status, data?.error?.type, data?.error?.message); throw new Error('upstream') }
+    if (!r.ok) { console.error('text ai', r.status, data?.error?.type, data?.error?.message); throw new Error('upstream') }
     let out = (data.content || []).find(c => c.type === 'tool_use')?.input
     if (!out) { const txt = (data.content || []).filter(c => c.type === 'text').map(c => c.text).join(''); const m = txt.match(/\{[\s\S]*\}/); if (m) { try { out = JSON.parse(m[0]) } catch {} } }
     if (!out) { console.error('copy empty', data.stop_reason); throw new Error('empty') }

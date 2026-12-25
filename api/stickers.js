@@ -1,6 +1,6 @@
 import { userFrom, charge, track, clientIp, fal, isFalUrl } from './_lib.js'
 
-// Telegram sticker pack: the user's mascot in six poses (fal FLUX.2 edit), then background removed (BiRefNet).
+// Telegram sticker pack: the user's mascot in six poses, then the background removed.
 const POSES = [
   ['GM', 'waving hello with a big warm smile, morning energy'],
   ['LFG', 'jumping with both fists in the air, super hyped'],

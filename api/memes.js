@@ -51,7 +51,7 @@ export default async function handler(req, res) {
       })
     })
     const data = await r.json()
-    if (!r.ok) { console.error('anthropic', r.status, data?.error?.message); throw new Error('upstream') }
+    if (!r.ok) { console.error('text ai', r.status, data?.error?.message); throw new Error('upstream') }
     const out = (data.content || []).find(c => c.type === 'tool_use')?.input
     const memes = (out?.memes || []).filter(m => m && m.top).slice(0, 6).map(m => ({ format: FORMATS.includes(m.format) ? m.format : 'classic', top: clean(m.top, 120), bottom: m.format === 'pov' ? '' : clean(m.bottom, 120) }))
     if (!memes.length) throw new Error('empty')
