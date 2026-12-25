@@ -362,7 +362,7 @@
   out.addEventListener('input',function(e){if(e.target.id!=='bgc')return;bgColor=e.target.value;out.querySelectorAll('[data-bg]').forEach(function(x){x.classList.remove('on')});setPaths();refreshThumbs();redrawAll()});
   function refreshThumbs(){var w=out.querySelector('.lwrap');if(w&&kitData)w.outerHTML=lopts(kitData);redrawAll()}
   // turns the AI render into true pixel art: snap to a 32x32 grid (most common colour per cell), cut the palette to 16 colours
-  function pixelate(img,G,K){G=G||32;K=K||16;var N=1024,c=document.createElement('canvas');c.width=c.height=N;var x=c.getContext('2d',{willReadFrequently:true});var n=Math.min(img.width,img.height);x.drawImage(img,(img.width-n)/2,(img.height-n)/2,n,n,0,0,N,N);
+  function pixelate(img,G,K){G=G||32;K=K||14;var N=1024,c=document.createElement('canvas');c.width=c.height=N;var x=c.getContext('2d',{willReadFrequently:true});var n=Math.min(img.width,img.height);x.drawImage(img,(img.width-n)/2,(img.height-n)/2,n,n,0,0,N,N);
     var D=x.getImageData(0,0,N,N).data,S=N/G,cells=[];
     for(var cy=0;cy<G;cy++)for(var cx=0;cx<G;cx++){var h={},best=null;
       for(var yy=Math.floor(cy*S+S*.15);yy<(cy+1)*S-S*.15;yy+=2)for(var xx=Math.floor(cx*S+S*.15);xx<(cx+1)*S-S*.15;xx+=2){var i=(yy*N+xx)*4,k=(D[i]>>5)+'_'+(D[i+1]>>5)+'_'+(D[i+2]>>5),b=h[k]||(h[k]={n:0,r:0,g:0,b:0});b.n++;b.r+=D[i];b.g+=D[i+1];b.b+=D[i+2];if(!best||b.n>best.n)best=b}
@@ -374,6 +374,9 @@
       cells.forEach(function(p,q){var bi=0,bd=1e9;P.forEach(function(m,mi){var d=(p[0]-m[0])*(p[0]-m[0])+(p[1]-m[1])*(p[1]-m[1])+(p[2]-m[2])*(p[2]-m[2]);if(d<bd){bd=d;bi=mi}});as[q]=bi;var s2=sum[bi];s2[0]+=p[0];s2[1]+=p[1];s2[2]+=p[2];s2[3]++});
       P=P.map(function(m,mi){var s2=sum[mi];return s2[3]?[s2[0]/s2[3],s2[1]/s2[3],s2[2]/s2[3]]:m})}
     P=P.map(function(m){var l=.3*m[0]+.59*m[1]+.11*m[2];return l<30?[14,14,16]:m.map(Math.round)});
+    // clean stray pixels: a lone cell whose 4 neighbours mostly agree takes their colour
+    for(var pass=0;pass<2;pass++){var nx=as.slice();for(var q2=0;q2<as.length;q2++){var gx=q2%G,gy=Math.floor(q2/G),nb=[];if(gx>0)nb.push(as[q2-1]);if(gx<G-1)nb.push(as[q2+1]);if(gy>0)nb.push(as[q2-G]);if(gy<G-1)nb.push(as[q2+G]);
+      if(nb.indexOf(as[q2])<0){var cnt={},bk=-1,bn=0;nb.forEach(function(v){cnt[v]=(cnt[v]||0)+1;if(cnt[v]>bn){bn=cnt[v];bk=v}});if(bn>=3||(bn>=2&&nb.length<4))nx[q2]=bk}}as=nx}
     var o=document.createElement('canvas');o.width=o.height=N;var ox=o.getContext('2d');
     cells.forEach(function(p,q){var m=P[as[q]];ox.fillStyle='rgb('+m[0]+','+m[1]+','+m[2]+')';ox.fillRect((q%G)*S,Math.floor(q/G)*S,S+.5,S+.5)});
     return o.toDataURL('image/png')}
