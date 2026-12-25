@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
+Allow: /api/og
+Allow: /api/img
 Disallow: /api/
 Disallow: /admin
 
