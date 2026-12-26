@@ -30,10 +30,10 @@ function wrap(text, size, max, lines) {
 let CLIP = 0
 function artAt(o, X, Y, size) {
   if (o && o.imgData) { const id = 'ic' + (CLIP++); return `<clipPath id="${id}"><rect x="${X}" y="${Y}" width="${size}" height="${size}" rx="${size * .22}"/></clipPath><image href="${o.imgData}" x="${X}" y="${Y}" width="${size}" height="${size}" clip-path="url(#${id})" preserveAspectRatio="xMidYMid slice"/>` }
-  return logoAt(o.logo_paths, o.style, X, Y, size)
+  return logoAt(o.logo_paths, o.style, X, Y, size, o.bg)
 }
-function logoAt(paths, style, X, Y, size) {
-  const svg = logoLib().svg(paths, style)
+function logoAt(paths, style, X, Y, size, bg) {
+  const svg = logoLib().svg(paths, style, bg)
   return svg.replace('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">',
     `<svg x="${X}" y="${Y}" width="${size}" height="${size}" viewBox="0 0 512 512">`)
 }

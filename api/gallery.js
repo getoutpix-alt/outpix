@@ -141,7 +141,8 @@ export default async function handler(req, res) {
     } catch (e) { console.error('like', e.message); return res.status(500).json({ error: 'Try again.' }) }
   }
   const id = String(body.id || '').replace(/[^a-z0-9]/gi, '').slice(0, 16)
-  const style = ['chrome', 'gold', 'green', 'glass', 'neon', 'flat', 'print', 'forest', 'navy', 'outline', 'holo', 'obsidian'].includes(body.style) ? body.style : 'chrome'
+  const style = ['chrome', 'gold', 'green', 'glass', 'neon', 'flat', 'print', 'forest', 'navy', 'outline', 'holo', 'obsidian', 'aura'].includes(body.style) ? body.style : 'chrome'
+  const bg = /^(#[0-9a-fA-F]{6}|mesh:[a-z]{3,12})$/.test(body.bg || '') ? body.bg : ''
   if (!id) return res.status(400).json({ error: 'Nothing to share.' })
   try {
     // Only results this user actually generated can be shared, so the gallery never holds typed-in text.
@@ -156,7 +157,7 @@ export default async function handler(req, res) {
     const paths = c.logo_paths || []
     const [wal] = await redis([['GET', `opx:wallet:${user}`]])
     const by = cidOf(user)
-    const entry = { id, by, byn: short(wal) || 'creator-' + by.slice(0, 4), t: Date.now(), name: String(nm.name || '').slice(0, 40), ticker: String(nm.ticker || '').replace(/^\$/, '').slice(0, 8), tagline: String(c.tagline || '').slice(0, 80), logo_paths: paths, style }
+    const entry = { id, by, byn: short(wal) || 'creator-' + by.slice(0, 4), t: Date.now(), name: String(nm.name || '').slice(0, 40), ticker: String(nm.ticker || '').replace(/^\$/, '').slice(0, 8), tagline: String(c.tagline || '').slice(0, 80), logo_paths: paths, style, ...(bg ? { bg } : {}) }
     // an image logo (AI render or upload) is kept as a small picture next to the entry
     const img = typeof body.image === 'string' ? body.image : ''
     const cmds = []

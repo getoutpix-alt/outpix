@@ -62,7 +62,7 @@
     var on=f.querySelector('.gpk.on'),body={profile:{name:f.n.value.trim(),avatar:on?on.dataset.av:''}};er.textContent='';bt.disabled=true;
     try{var tok=await A.getToken();var r=await fetch('/api/gallery',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tok},body:JSON.stringify(body)});var d=await r.json();
       if(!r.ok){er.textContent=d.error||'Could not save.';bt.disabled=false;return}
-      CR.name=d.profile.n;CR.custom=true;var a=MINE.find(function(it){return it.id===d.profile.av});if(a)CR.avatar={id:a.id,logo_paths:a.logo_paths,style:a.style};
+      CR.name=d.profile.n;CR.custom=true;var a=MINE.find(function(it){return it.id===d.profile.av});if(a)CR.avatar={id:a.id,logo_paths:a.logo_paths,style:a.style,bg:a.bg};
       MINE.forEach(function(it){it.byn=CR.name});document.title=CR.name+' \u00b7 Outpix';renderCreator();toast('Profile saved')}
     catch(err){er.textContent='Could not save, try again.';bt.disabled=false}});
   async function whoami(){var A=window.outpixAuth;if(!A||!A.authenticated||ME)return;try{var tok=await A.getToken();var r=await fetch('/api/gallery?me=1',{headers:{authorization:'Bearer '+tok}});if(!r.ok)return;ME=await r.json();

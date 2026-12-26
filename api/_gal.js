@@ -37,7 +37,7 @@ export function avatarOf(cid, items, profs) {
   const mine = items.filter(i => i.by === cid)
   const p = profs[cid] || {}
   const a = (p.av && mine.find(i => i.id === p.av)) || mine.slice().sort((a, b) => (b.likes || 0) - (a.likes || 0) || b.t - a.t)[0]
-  return a ? { id: a.id, logo_paths: a.logo_paths, style: a.style, img: a.img || 0 } : null
+  return a ? { id: a.id, logo_paths: a.logo_paths, style: a.style, bg: a.bg, img: a.img || 0 } : null
 }
 
 export function creatorOf(cid, items, profs) {

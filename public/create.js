@@ -32,7 +32,7 @@
     portrait: { name: 'Portrait 9:16', W: 1080, H: 1920, logo: 600, cy0: .45, cy1: .375, tick: .6, tag: .69, pill: 240, tf: 150, tw: 150, tgf: 56 },
     landscape: { name: 'Landscape 16:9', W: 1920, H: 1080, logo: 380, cy0: .45, cy1: .31, tick: .655, tag: .79, pill: 74, tf: 116, tw: 640 }
   };
-  var ACC = { chrome: '#e9e9ef', gold: '#f3cf6b', green: '#5dff86', glass: '#dfe7ff', neon: '#5dff9a', flat: '#f6f6f8', print: '#efdfc2', forest: '#5dd39e', navy: '#8fa8ff', outline: '#e2c492', holo: '#c8b8ff', obsidian: '#c9b8ff' };
+  var ACC = { chrome: '#e9e9ef', gold: '#f3cf6b', green: '#5dff86', glass: '#dfe7ff', neon: '#5dff9a', flat: '#f6f6f8', print: '#efdfc2', forest: '#5dd39e', navy: '#8fa8ff', outline: '#e2c492', holo: '#c8b8ff', obsidian: '#c9b8ff', aura: '#ffb38a' };
   function vEase(x) { return 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3) }
   function vSeg(t, a, b) { return Math.min(1, Math.max(0, (t - a) / (b - a))) }
   function vLoadLogo(svg, cb) {
@@ -338,9 +338,9 @@
   function pxBg(c){if(bgColor)return bgColor;var s=String((c&&c.tagline)||'')+String(curName(c||{}).ticker||''),h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return PXBGS[h%PXBGS.length]}
   function pxCells(a){var N=18,g=[];for(var y=0;y<N;y++){g.push([]);for(var x=0;x<N;x++){var ch=(y>0&&y<17&&x>0&&x<17)?a.rows[y-1][x-1]:'.';g[y].push(a.palette[ch]||null)}}
     var o=g.map(function(r){return r.slice()});for(var y2=0;y2<N;y2++)for(var x2=0;x2<N;x2++){if(g[y2][x2])continue;var nb=[[0,1],[1,0],[0,-1],[-1,0]].some(function(d){var yy=y2+d[0],xx=x2+d[1];return yy>=0&&yy<N&&xx>=0&&xx<N&&g[yy][xx]});if(nb)o[y2][x2]='#0e0e10'}return o}
-  function pixelSVG(a,c){var g=pxCells(a),bg=pxBg(c),r='';for(var y=0;y<18;y++){var x=0;while(x<18){var col=g[y][x];if(!col){x++;continue}var e=x;while(e<18&&g[y][e]===col)e++;r+='<rect x="'+x+'" y="'+y+'" width="'+(e-x)+'" height="1" fill="'+col+'"/>';x=e}}
-    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><defs><clipPath id="pxc"><rect width="512" height="512" rx="112"/></clipPath></defs><g clip-path="url(#pxc)"><rect width="512" height="512" fill="'+bg+'"/><g transform="translate(40 40) scale(24)" shape-rendering="crispEdges">'+r+'</g></g></svg>'}
-  function pixelPNG(a,c){var cv=document.createElement('canvas');cv.width=cv.height=512;var x=cv.getContext('2d');x.fillStyle=pxBg(c);x.fillRect(0,0,512,512);var g=pxCells(a);for(var y=0;y<18;y++)for(var xx=0;xx<18;xx++)if(g[y][xx]){x.fillStyle=g[y][xx];x.fillRect(40+xx*24,40+y*24,24,24)}return cv.toDataURL('image/png')}
+  function pixelSVG(a,c){var g=pxCells(a),bg=pxBg(c),r='',M=window.outpixLogo.meshOf(bg),ms=M?window.outpixLogo.meshSVG(M,'px'+Math.random().toString(36).slice(2,8)):null;for(var y=0;y<18;y++){var x=0;while(x<18){var col=g[y][x];if(!col){x++;continue}var e=x;while(e<18&&g[y][e]===col)e++;r+='<rect x="'+x+'" y="'+y+'" width="'+(e-x)+'" height="1" fill="'+col+'"/>';x=e}}
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><defs><clipPath id="pxc"><rect width="512" height="512" rx="112"/></clipPath>'+(ms?ms.defs:'')+'</defs><g clip-path="url(#pxc)">'+(ms?ms.art:'<rect width="512" height="512" fill="'+bg+'"/>')+'<g transform="translate(40 40) scale(24)" shape-rendering="crispEdges">'+r+'</g></g></svg>'}
+  function pixelPNG(a,c){var cv=document.createElement('canvas');cv.width=cv.height=512;var x=cv.getContext('2d');if(!window.outpixLogo.meshPaint(x,512,pxBg(c))){x.fillStyle=pxBg(c);x.fillRect(0,0,512,512)}var g=pxCells(a);for(var y=0;y<18;y++)for(var xx=0;xx<18;xx++)if(g[y][xx]){x.fillStyle=g[y][xx];x.fillRect(40+xx*24,40+y*24,24,24)}return cv.toDataURL('image/png')}
   function pixA(c){c=c||kitData;return !!(c&&c.logo_kind==='pixel'&&artOK(c.pixel_art))}
   function isPixA(){return !useMine&&logoPick===0&&pixA()}
   function vecSVG(){return pixA()?pixelSVG(kitData.pixel_art,kitData):logoSVG(lastPaths,lastStyle,bgColor)}
@@ -366,8 +366,9 @@
       [1,2].map(function(k){var a=aiLogos[k];return t(String(k),k===1?'Concept B':'AI render',a&&a.url?'<img src="'+a.url+'" alt="">':'<i class="lspin">'+(a&&a.err?'\u2715':'')+'</i>')}).join('')+'</div>'+
       '<div class="lreroll"><button class="cpy" data-k="reroll"'+((aiLogos[1]&&!aiLogos[1].url&&!aiLogos[1].err)||(aiLogos[2]&&!aiLogos[2].url&&!aiLogos[2].err)?' disabled':'')+'>\u21bb New render</button></div></div>';
   }
-  var BGS=[['','Auto'],['#0b0b0c','Black'],['#f4f4f6','White'],['#0c3b1f','Green'],['#0f2350','Blue'],['#2b1452','Purple'],['#4a2108','Orange']];
-  function bgRow(){return '<div class="chips lst lbg"'+(useMine&&customLogo||showingAi()?' hidden':'')+'><span class="lbgl">Background</span>'+BGS.map(function(b){return '<span class="sw'+(bgColor===b[0]?' on':'')+'" data-bg="'+b[0]+'" title="'+b[1]+'" style="background:'+(b[0]||'linear-gradient(135deg,#2a2a2f,#070708)')+'"></span>'}).join('')+'<label class="sw swc" title="Custom colour"><input type="color" id="bgc" value="'+(bgColor||'#1a1a1f')+'"></label></div>'}
+  var BGS=[['','Auto'],['#0b0b0c','Black'],['#f4f4f6','White'],['#0c3b1f','Green'],['#0f2350','Blue'],['#2b1452','Purple'],['#4a2108','Orange']].concat(Object.keys(window.outpixLogo.MESHES).map(function(k){return ['mesh:'+k,window.outpixLogo.MESHES[k].name]}));
+  function swBg(v){return /^mesh:/.test(v)?window.outpixLogo.meshCSS(v.slice(5)):(v||'linear-gradient(135deg,#2a2a2f,#070708)')}
+  function bgRow(){return '<div class="chips lst lbg"'+(useMine&&customLogo||showingAi()?' hidden':'')+'><span class="lbgl">Background</span>'+BGS.map(function(b){return '<span class="sw'+(bgColor===b[0]?' on':'')+'" data-bg="'+b[0]+'" title="'+b[1]+'" style="background:'+swBg(b[0])+'"></span>'}).join('')+'<label class="sw swc" title="Custom colour"><input type="color" id="bgc" value="'+(/^#/.test(bgColor)?bgColor:'#1a1a1f')+'"></label></div>'}
   function setPaths(){lastPaths=pathsFor(kitData,0);lastSVG=lastPaths.length?vecSVG():''}
   out.addEventListener('click',function(e){var m=e.target.closest('[data-nm]');if(!m)return;var i=+m.dataset.nm;if(i===namePick)return;namePick=i;
     out.querySelectorAll('[data-nm]').forEach(function(x){var on=+x.dataset.nm===i;x.classList.toggle('on',on);var u=x.querySelector('.use');if(u)u.textContent=on?'Using':'Use'});
@@ -398,12 +399,14 @@
     var o=document.createElement('canvas');o.width=o.height=N;var ox=o.getContext('2d');
     cells.forEach(function(p,q){var m=P[as[q]];ox.fillStyle='rgb('+m[0]+','+m[1]+','+m[2]+')';ox.fillRect((q%G)*S,Math.floor(q/G)*S,S+.5,S+.5)});
     return o.toDataURL('image/png')}
-  async function loadAiLogo(c,id,slot){
+  // the finish and colours the studio picked to fit the idea (older launches have none)
+  function lookOf(c){var l=(c&&c.logo_look)||{},K=Object.keys(window.outpixLogo.MESHES);return {mesh:K.indexOf(l.mesh)>=0?l.mesh:K[Math.floor(Math.random()*K.length)],finish:freeStyles().indexOf(l.finish)>=0?l.finish:'',picked:K.indexOf(l.mesh)>=0}}
+  async function loadAiLogo(c,id,slot,reroll){
     if(!slot){loadAiLogo(c,id,1);aiLogos[2]={};return setTimeout(function(){if(currentId===id)loadAiLogo(c,id,2)},2600)}
     var set=function(v){aiLogos[slot]=v;showingAi()};
     set({});var A=window.outpixAuth,prompt=slot===1?(c.logo_image_prompt_b||c.logo_image_prompt):c.logo_image_prompt,kind=slot===1?(c.logo_kind_b||c.logo_kind||'symbol'):(c.logo_kind||'symbol');
     if(!prompt||!A||!A.authenticated){set({err:'Image logos are not available for this launch.'});return refreshThumbs()}
-    try{var token=await A.getToken();var r=await fetch('/api/logo',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({prompt:prompt,kind:kind,letter:String(curName(c).ticker||'').replace(/^\$/,'')})});var d=await r.json().catch(function(){return{}});
+    try{var token=await A.getToken();var r=await fetch('/api/logo',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({prompt:prompt,kind:kind,letter:String(curName(c).ticker||'').replace(/^\$/,''),mesh:reroll?'any':slot===1?lookOf(c).mesh:'',slot:slot})});var d=await r.json().catch(function(){return{}});
       if(currentId!==id)return;if(!r.ok)throw new Error(d.error||'Render failed.');
       var im=new Image();im.crossOrigin='anonymous';im.onload=function(){if(currentId!==id)return;
         if(kind==='pixel'){try{var px=pixelate(im);var pi=new Image();pi.onload=function(){if(currentId!==id)return;set({url:px,img:pi});if(logoPick===0&&!useMine&&c.logo_kind==='pixel'&&!pixA(c)){logoPick=slot;setPaths()}refreshThumbs()};pi.src=px;return}catch(e){}}
@@ -472,7 +475,7 @@
   function cvBlob(cv){return new Promise(function(r){cv.toBlob(r,'image/png')})}
   out.addEventListener('click',async function(e){var b=e.target.closest('[data-k]');if(!b)return;var k=b.dataset.k,tk=kTick().toLowerCase();
     if(k==='ai')return makeStickers(b);
-    if(k==='reroll'){if(!kitData)return;var sl=logoPick===1?1:2;logoPick=sl;b.disabled=true;b.textContent='Rendering\u2026';return loadAiLogo(kitData,currentId,sl)}
+    if(k==='reroll'){if(!kitData)return;var sl=logoPick===1?1:2;logoPick=sl;b.disabled=true;b.textContent='Rendering\u2026';return loadAiLogo(kitData,currentId,sl,true)}
     if(k==='ban')return dl('outpix-'+tk+'-x-banner.png',await cvBlob(out.querySelector('#kban')));
     if(k==='pfp')return dl('outpix-'+tk+'-pfp.png',await cvBlob(out.querySelector('#kpfp')));
     var files=[['x-banner.png',out.querySelector('#kban')],['pfp.png',out.querySelector('#kpfp')]];
@@ -699,7 +702,7 @@
     if(sharedIds[currentId]){var u=location.origin+'/t/'+currentId,tx='Made with @getoutpix';if(/iPhone|iPad|Android/i.test(navigator.userAgent)&&navigator.share)navigator.share({text:tx,url:u}).catch(function(){});else window.open('https://x.com/intent/post?text='+encodeURIComponent(tx)+'&url='+encodeURIComponent(u),'_blank','noopener');return}
     var A=window.outpixAuth;if(!A||!A.authenticated){A&&A.login();return}
     b.disabled=true;b.textContent='Sharing\u2026';
-    try{var token=await A.getToken();var r=await fetch('/api/gallery',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({id:currentId,style:lastStyle,pick:0,name:namePick,image:shareImage()})});var d=await r.json().catch(function(){return{}});
+    try{var token=await A.getToken();var r=await fetch('/api/gallery',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({id:currentId,style:lastStyle,bg:bgColor,pick:0,name:namePick,image:shareImage()})});var d=await r.json().catch(function(){return{}});
       if(!r.ok)throw new Error(d.error||'Could not share right now.');
       sharedIds[currentId]=1;b.disabled=false;b.textContent='Post on X';toast('Added to the gallery');
       if(CHALLENGE){fetch('/api/gallery',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({enter:currentId})}).then(function(r){return r.json().then(function(d){toast(r.ok?'Added to the gallery and entered the weekly challenge':(d.error||'Shared, but could not enter the challenge'))})}).catch(function(){})}renderHist();
@@ -729,7 +732,7 @@
     var names=(c.names||[]).map(function(n,i){return '<div class="nm'+(i===namePick?' on':'')+'" data-nm="'+i+'"><b>'+esc(n.name)+'</b><span class="tk">$'+esc(String(n.ticker||'').replace(/^\$/,''))+'</span><span class="use">'+(i===namePick?'Using':'Use')+'</span><p>'+esc(n.why)+(n.mine?'<span class="mine">your pick</span>':'')+'</p></div>'}).join('');
     var namesTxt=(c.names||[]).map(function(n){return n.name+' ($'+String(n.ticker||'').replace(/^\$/,'')+')'}).join('\n');
     var thread=(c.thread||[]).map(function(t,i){store['t'+i]=t;return '<div class="tw"><i>'+(i+1)+'/'+(c.thread.length)+'</i><span>'+esc(t)+'</span><button class="cpy" data-c="t'+i+'">Copy</button></div>'}).join('');
-    if(id!==currentRenderId){VID.head='';MEMES=null;if(!c._st&&REMIX&&REMIX.style)c._st=REMIX.style;if(!c._st){var ks=freeStyles();c._st=ks[Math.floor(Math.random()*ks.length)]}lastStyle=c._st;currentRenderId=id;logoPick=0;aiLogo=null;aiLogos={1:null,2:null};stickerImgs=null;bgColor='';kitData=c;setTimeout(function(){loadAiLogo(c,id)},0)}
+    if(id!==currentRenderId){VID.head='';MEMES=null;if(!c._st&&REMIX&&REMIX.style){c._st=REMIX.style;c._bg=REMIX.bg||''}if(!c._st){var ks=freeStyles(),lk=lookOf(c);c._st=lk.finish||ks[Math.floor(Math.random()*ks.length)];if(c._st==='aura')c._bg='mesh:'+lk.mesh}lastStyle=c._st;currentRenderId=id;logoPick=0;aiLogo=null;aiLogos={1:null,2:null};stickerImgs=null;bgColor=c._bg||'';kitData=c;setTimeout(function(){loadAiLogo(c,id)},0)}
     kitData=c;lastPaths=pathsFor(c,logoPick===1?1:0);lastSVG=lastPaths.length?vecSVG():'';
     var tk=curName(c).ticker?String(curName(c).ticker).replace(/^\$/,'').toLowerCase():'logo';lastName='outpix-'+tk;
     var logo=lastSVG?'<div class="ob lg"><div class="oh"><span class="lbl">Logo</span><span class="dls">'+(currentId?'<button class="cpy shr" data-share>'+(sharedIds[currentId]?'Post on X':'Share to gallery')+'</button>':'')+'<button class="cpy" data-dl="png">PNG</button><button class="cpy" data-dl="svg">SVG</button></span></div><div class="lgart">'+logoArt()+'</div>'+lopts(c)+'<div class="chips lst lstyles"'+(useMine&&customLogo||showingAi()||isPixA()?' hidden':'')+'>'+Object.keys(LOGO_STYLES).map(function(k){var P=LOGO_STYLES[k].premium;return '<span class="chip'+(k===lastStyle?' on':'')+(P?' prem'+(premOK()?'':' lock'):'')+'" data-st="'+k+'"'+(P?' title="Holder finish \u00b7 hold 2M+ $OUTPIX"':'')+'>'+LOGO_STYLES[k].name+'</span>'}).join('')+'</div>'+bgRow()+'</div>':'';

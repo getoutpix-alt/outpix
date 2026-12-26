@@ -30,7 +30,7 @@
       '</section>' +
       (more.length ? '<section class="tmore"><h3>More from ' + esc(it.byn || 'this creator') + '</h3><div class="tmg">' + more.slice(0, 6).map(function (m) { return '<a href="/t/' + esc(m.id) + '"><span>' + L.art(m) + '</span><b>$' + esc(m.ticker) + '</b></a>' }).join('') + '</div></section>' : '') +
       '<section class="tcta"><b>Launching a token?</b><span>Type one sentence and get the name, logo, copy, video and memes in minutes.</span><a class="btn btn-w btn-sm" href="create">Write your launch</a></section>'
-    var im = new Image(); im.onload = function () { IMG = im; mo() }; im.src = it.img ? '/api/img?id=' + it.id : URL.createObjectURL(new Blob([L.svg(it.logo_paths, it.style)], { type: 'image/svg+xml' }))
+    var im = new Image(); im.onload = function () { IMG = im; mo() }; im.src = it.img ? '/api/img?id=' + it.id : URL.createObjectURL(new Blob([L.svg(it.logo_paths, it.style, it.bg)], { type: 'image/svg+xml' }))
   }
   function mo() { var cv = document.getElementById('tmcv'); if (!cv || !IMG) return; if (stop) stop(); stop = M.preview(cv, IMG, MS) }
   function dl(name, blob) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove() }, 1500) }
@@ -38,7 +38,7 @@
     var s = e.target.closest('[data-ms]'); if (s) { MS = s.dataset.ms; root.querySelectorAll('[data-ms]').forEach(function (x) { x.classList.toggle('on', x === s) }); mo(); return }
     var b = e.target.closest('[data-t]'); if (!b || !ITEM) return; var k = b.dataset.t, tk = String(ITEM.ticker).toLowerCase(), old = b.textContent
     if (k === 'share') return share()
-    if (k === 'svg') return dl('outpix-' + tk + '-logo.svg', new Blob([L.svg(ITEM.logo_paths, ITEM.style)], { type: 'image/svg+xml' }))
+    if (k === 'svg') return dl('outpix-' + tk + '-logo.svg', new Blob([L.svg(ITEM.logo_paths, ITEM.style, ITEM.bg)], { type: 'image/svg+xml' }))
     if (k === 'card') return fetch('/api/og?id=' + ITEM.id).then(function (r) { return r.blob() }).then(function (bl) { dl('outpix-' + tk + '-x-card.png', bl) })
     if (!IMG || b.disabled) return; b.disabled = true
     if (k === 'gif') { b.textContent = 'Making\u2026'; M.gif(IMG, MS).then(function (bl) { dl('outpix-' + tk + '-' + MS + '.gif', bl) }).catch(function () { toast('Could not make the GIF.') }).then(function () { b.disabled = false; b.textContent = old }) }
