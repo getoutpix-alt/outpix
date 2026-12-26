@@ -26,7 +26,7 @@ The AI studio for token launches on Robinhood Chain. Live at [outpix.xyz](https:
 
 ## Environment variables (set in Vercel, never in this repo)
 
-All keys live in the Vercel project settings and are never committed. You need a Privy app ID, keys for the text and image AI services the functions in `api/` call, and an Upstash Redis store. Daily limits and the admin token are optional and have safe defaults. `PONS_API_KEY` is optional: with it, creators can launch without their own Pons key, and the creator fees go to the wallet that owns that key (show it with `PONS_WALLET`).
+All keys live in the Vercel project settings and are never committed. You need a Privy app ID, keys for the text and image AI services the functions in `api/` call, and an Upstash Redis store. Daily limits and the admin token are optional and have safe defaults. `PONS_API_KEY` is optional: with it, creators can launch without their own Pons key, and the creator fees start at the wallet that owns that key. Set `PONS_WALLET` to its public address too, the option stays closed without it. Move each launch's fees to its creator from `/admin`, signed in your own wallet.
 
 ## Develop
 

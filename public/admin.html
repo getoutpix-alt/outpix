@@ -4,15 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>Gallery admin · Outpix</title>
+<title>Admin · Outpix</title>
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="gallery.css">
+<link rel="stylesheet" href="wallet.css">
 <style>
-.adm{padding:48px 0 80px;max-width:760px}
+.adm{padding:48px 20px 80px;max-width:760px}
 .adm h1{text-align:left;margin:0 0 8px}
 .tok{display:flex;gap:10px;margin:24px 0}
 .tok input{flex:1;background:var(--s2);border:1px solid var(--bd2);border-radius:12px;color:var(--tx);padding:12px 14px;font-family:var(--mono);font-size:14px}
@@ -20,16 +21,26 @@
 .row .gart{width:64px;height:64px;border-radius:12px;overflow:hidden}
 .row b{font-family:var(--disp)}.row p{color:var(--tx2);font-size:14px}
 .del{background:#2a1212;border:1px solid #5a2a2a;color:#f2c4c4;border-radius:10px;padding:8px 12px;cursor:pointer;font-weight:600}
-.msg{font-family:var(--mono);font-size:13px;color:var(--mu)}
+h2{font-family:var(--disp);font-size:22px;font-weight:600;margin:44px 0 6px}
+.fee{padding:18px;border:1px solid var(--bd);border-radius:16px;background:var(--s1);margin-top:12px}
+.fee b{font-family:var(--disp);font-size:17px}.fee dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:12px 0 16px;font-size:14px}
+.fee dt{color:var(--tx2)}.fee dd{margin:0;font-family:var(--mono);font-size:13px;overflow-wrap:anywhere}.fee .btn[disabled]{opacity:.45}
+.fee p{font-size:14px;color:var(--tx2);margin:10px 0 0}.fee.ok{border-color:rgba(93,255,154,.3)}.top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.msg{font-family:var(--mono);font-size:13px;color:var(--mu);max-width:none!important}
 </style>
 </head>
 <body>
 <main class="wrap adm">
-  <div class="eb">Admin</div>
-  <h1>Gallery admin</h1>
-  <p class="sub">Paste your OUTPIX_ADMIN_TOKEN to remove entries. It stays in this browser tab only.</p>
+  <div class="top"><div><div class="eb">Admin</div>
+  <h1>Outpix admin</h1></div><div id="wallet"></div></div>
+  <p class="sub">Paste your OUTPIX_ADMIN_TOKEN first. It stays in this browser tab only.</p>
   <div class="tok"><input id="tk" type="password" placeholder="Admin token" autocomplete="off"><button class="btn btn-w" id="save">Use token</button></div>
   <p class="msg" id="msg"></p>
+  <h2>Creator fees to move</h2>
+  <p class="sub">Tokens launched with the Outpix key. Connect the launch wallet above, then sign one move for each token. A move is final.</p>
+  <p class="msg" id="fmsg">Add the admin token to load this list.</p>
+  <div id="fees"></div>
+  <h2>Gallery</h2>
   <div id="list"></div>
 </main>
 <script src="logo-render.js"></script>
@@ -37,7 +48,7 @@
 (function(){
   var L=window.outpixLogo,tk=document.getElementById('tk'),list=document.getElementById('list'),msg=document.getElementById('msg');
   try{tk.value=sessionStorage.getItem('opx_admin')||''}catch(e){}
-  document.getElementById('save').onclick=function(){try{sessionStorage.setItem('opx_admin',tk.value.trim())}catch(e){}msg.textContent='Token set for this tab.'};
+  document.getElementById('save').onclick=function(){try{sessionStorage.setItem('opx_admin',tk.value.trim())}catch(e){}msg.textContent='Token set for this tab.';window.outpixFees&&window.outpixFees()};
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function load(){fetch('/api/gallery',{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
     var it=d.items||[];if(!it.length){list.innerHTML='<p class="msg">The gallery is empty.</p>';return}
@@ -49,5 +60,8 @@
   load();
 })();
 </script>
+<script src="admin-fees.js"></script>
+<script type="module" src="assets/wallet.js"></script>
+<div class="toast" id="toast"></div>
 </body>
 </html>

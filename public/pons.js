@@ -9,13 +9,14 @@
     if(!r.ok){var e=new Error(d.error||'Something went wrong. Try again.');e.token=d.token;e.retry=d.retry;throw e}return d}
 
   function mount(el,ctx){
-    var s=ST[ctx.id]||(ST[ctx.id]={open:false,name:'',sym:'',from:'',pair:'ETH',x:'',web:'',tg:'',mode:'',key:'',agree:false,step:'form',msg:'',body:null,img:'',token:ctx.token||''});
+    var s=ST[ctx.id]||(ST[ctx.id]={open:false,name:'',sym:'',from:'',pair:'ETH',x:'',web:'',tg:'',mode:'',key:'',pay:'',agree:false,step:'form',msg:'',body:null,img:'',token:ctx.token||''});
     if(ctx.token&&!s.token)s.token=ctx.token;
     var src=ctx.name+'|'+ctx.ticker;var fresh=s.from!==src;if(fresh&&(s.step==='form'||s.step==='ready')){s.step='form';s.body=null;s.msg='';s.from=src;s.name=tidy(ctx.name);s.sym=String(ctx.ticker||'').replace(/[^A-Za-z0-9]/g,'').toUpperCase().slice(0,10)}
     var again=!fresh&&s.el===el&&el.firstChild;s.el=el;
     if(s.sig!==ctx.sig){s.sig=ctx.sig;if(s.step==='ready'){s.step='form';s.body=null;s.msg='The logo changed. Check the launch again.'}if(s.step==='form')s.img=''}
     function $(q){return s.el.querySelector(q)}
-    function live(){s.el.className='ob wide plc live';s.el.innerHTML='<div class="plh"><div><b>$'+esc(s.sym)+' is live on Pons</b><span class="plca">'+esc(s.token)+'</span></div><div class="plb"><button class="btn btn-o btn-sm" data-plc="ca">Copy contract</button><a class="btn btn-w btn-sm" href="'+PF+'/'+esc(s.token)+'" target="_blank" rel="noopener">Open on Pons</a></div></div>'}
+    function live(){s.el.className='ob wide plc live';s.el.innerHTML='<div class="plh"><div><b>$'+esc(s.sym)+' is live on Pons</b><span class="plca">'+esc(s.token)+'</span></div><div class="plb"><button class="btn btn-o btn-sm" data-plc="ca">Copy contract</button><a class="btn btn-w btn-sm" href="'+PF+'/'+esc(s.token)+'" target="_blank" rel="noopener">Open on Pons</a></div></div><p class="plfee" hidden></p>';
+      fetch(API+'?id='+encodeURIComponent(ctx.id)).then(function(r){return r.json()}).then(function(d){var p=$('.plfee');if(!p||!d.fees)return;p.hidden=false;p.textContent=d.fees.moved?'Creator fees and controls are now with '+d.fees.to+', confirmed onchain.':'Creator fees will be moved to '+d.fees.to+'. Outpix does this by hand, so it can take a while. This line changes once it is confirmed onchain.'}).catch(function(e){console.error('fee status',e)})}
     function draw(){
       if(s.token)return live();
       s.el.className='ob wide plc';
@@ -27,9 +28,10 @@
         '<label><span class="lbl">Website <span class="opt">optional</span></span><input data-plf="web" maxlength="120" placeholder="yoursite.xyz" value="'+esc(s.web)+'" inputmode="url"></label><label><span class="lbl">Telegram <span class="opt">optional</span></span><input data-plf="tg" maxlength="60" placeholder="t.me/yourgroup" value="'+esc(s.tg)+'"></label></div></div>'+
         '<fieldset class="plm"><legend class="lbl">Who receives the creator fees?</legend><p>Pons takes a 1% fee on every trade and pays 70% of it to the creator wallet.</p>'+
         '<label class="plo"><input type="radio" name="plmode" value="own"'+(s.mode==='own'?' checked':'')+'><span><b>Me, with my own Pons key</b><i>Fees and creator controls belong to the wallet that made the key.</i></span></label>'+
-        '<label class="plo" data-ox hidden><input type="radio" name="plmode" value="outpix"'+(s.mode==='outpix'?' checked':'')+'><span><b>Outpix, no key needed</b><i>The quickest way. Fees and creator controls belong to the Outpix wallet, not to you.</i><i data-oxw></i></span></label></fieldset>'+
+        '<label class="plo" data-ox hidden><input type="radio" name="plmode" value="outpix"'+(s.mode==='outpix'?' checked':'')+'><span><b>Me, launched by Outpix without a key</b><i>Outpix launches it, then moves the creator fees and controls to your wallet by hand. Until then they belong to the Outpix wallet.</i><i data-oxw></i></span></label></fieldset>'+
         '<div class="plk"'+(s.mode==='own'?'':' hidden')+'><label><span class="lbl">Your Pons API key</span><input data-plf="key" type="password" autocomplete="off" spellcheck="false" placeholder="pons_live_…" value="'+esc(s.key)+'"></label><p>Make one on <a href="'+PF+'" target="_blank" rel="noopener">ponsfamily.com</a> after you sign in with your wallet. We pass it to Pons for this launch and never save it. Never paste a private key or seed phrase here.</p></div>'+
-        '<label class="pla"><input type="checkbox" data-plf="agree"'+(s.agree?' checked':'')+'><span>I understand this makes a real token that cannot be undone, and I have the right to use this name and logo.</span></label>'+
+        '<div class="plk plw"'+(s.mode==='outpix'?'':' hidden')+'><label><span class="lbl">Your wallet for the creator fees</span><input data-plf="pay" maxlength="42" autocomplete="off" spellcheck="false" placeholder="0x\u2026" value="'+esc(s.pay)+'"></label><p class="plad"></p><p>Your public address on Robinhood Chain. Check every character, because we cannot take the fees back from a wrong address. Fees already paid out before the move stay with the Outpix wallet.</p></div>'+
+      '<label class="pla"><input type="checkbox" data-plf="agree"'+(s.agree?' checked':'')+'><span>I understand this makes a real token that cannot be undone, and I have the right to use this name and logo.</span></label>'+
         '<div class="plb"><button class="btn btn-w" data-plc="go"></button><span class="plmsg" role="status"></span></div>'+
         '<p class="plnote">There is no opening buy. Pons charges a high tax on buys in the first 3 seconds, so wait a moment before you buy. Pons has no description field in this launch, so post your listing text on X. Outpix is independent and not run by Pons.</p>';
       cfg().then(function(c){var p=$('[data-plf=pair]');if(!p)return;p.innerHTML=c.pairs.map(function(k){return '<option'+(k===s.pair?' selected':'')+'>'+esc(k)+'</option>'}).join('');
@@ -40,16 +42,17 @@
     }
     function paint(){var g=$('[data-plc=go]');if(!g)return;var busy=s.step==='checking'||s.step==='sending'||s.step==='waiting';
       g.disabled=busy;g.textContent=s.step==='checking'?'Checking\u2026':s.step==='sending'?'Sending\u2026':s.step==='waiting'?'Launching\u2026':s.step==='ready'?'Launch $'+s.sym+' now':'Check launch';
-      $('.plmsg').textContent=s.msg;$('.plmsg').classList.toggle('ok',s.step==='ready'||s.step==='waiting');var k=$('.plk');if(k)k.hidden=s.mode!=='own';
+      $('.plmsg').textContent=s.msg;$('.plmsg').classList.toggle('ok',s.step==='ready'||s.step==='waiting');var k=$('.plk'),w=$('.plw');if(k)k.hidden=s.mode!=='own';if(w){w.hidden=s.mode!=='outpix';if(s.mode==='outpix'&&!s.pay&&!s.payEd&&window.outpixWallet){s.pay=window.outpixWallet;$('[data-plf=pay]').value=s.pay}var ad=$('.plad');ad.textContent=/^0x[0-9a-fA-F]{40}$/.test(s.pay.trim())?s.pay.trim():''}
       s.el.querySelectorAll('input,select').forEach(function(i){i.disabled=busy})}
     function reset(){if(s.step==='ready'){s.step='form';s.body=null}s.msg=''}
     async function check(){
       if(!s.mode){s.msg='Choose who receives the creator fees.';return paint()}
       if(s.mode==='own'&&!/^pons_live_/.test(s.key.trim())){s.msg='Paste your Pons API key. It starts with pons_live_';return paint()}
-      if(!s.agree){s.msg='Tick the box to confirm you understand.';return paint()}
+      if(s.mode==='outpix'&&!/^0x[0-9a-fA-F]{40}$/.test(s.pay.trim())){s.msg='Enter your wallet address. It starts with 0x and has 42 characters.';return paint()}
+    if(!s.agree){s.msg='Tick the box to confirm you understand.';return paint()}
       s.step='checking';s.msg='';paint();
       try{s.img=await ctx.image();if(!s.img)throw new Error('Pick a logo first.');var bx=$('.plimg');if(bx)bx.innerHTML='<img src="'+s.img+'" alt="Logo for this launch">';
-        s.body={id:ctx.id,mode:s.mode,key:s.mode==='own'?s.key.trim():undefined,name:s.name,symbol:s.sym,pair:s.pair,image:s.img,socials:{twitter:s.x,website:s.web,telegram:s.tg}};
+        s.body={id:ctx.id,mode:s.mode,key:s.mode==='own'?s.key.trim():undefined,payout:s.mode==='outpix'?s.pay.trim():undefined,name:s.name,symbol:s.sym,pair:s.pair,image:s.img,socials:{twitter:s.x,website:s.web,telegram:s.tg}};
         await post(Object.assign({action:'check'},s.body));s.step='ready';s.msg='Pons accepted the details. Nothing is live yet.'}
       catch(e){if(e.token){s.token=e.token;return draw()}s.step='form';s.msg=e.message}
       paint()}
@@ -70,7 +73,7 @@
       if(p==='open'){s.open=true;draw()}else if(p==='close'){s.open=false;draw()}else if(p==='ca'){navigator.clipboard&&navigator.clipboard.writeText(s.token);b.textContent='Copied'}
       else if(p==='go'){if(s.step==='ready')launch();else if(s.step==='form')check()}};
     s.el.oninput=s.el.onchange=function(e){var i=e.target;if(i.name==='plmode'){s.mode=i.value;reset();return paint()}var f=i.dataset&&i.dataset.plf;if(!f)return;var v=i.type==='checkbox'?i.checked:i.value;if(s[f]===v)return;
-      if(f==='sym'){v=v.toUpperCase().replace(/[^A-Z0-9]/g,'');if(i.value!==v)i.value=v}s[f]=v;reset();paint()};
+      if(f==='sym'){v=v.toUpperCase().replace(/[^A-Z0-9]/g,'');if(i.value!==v)i.value=v}s[f]=v;if(f==='pay')s.payEd=true;reset();paint()};
     if(again&&!s.token){if(s.open){paint();pic()}}else draw();
   }
   window.outpixPons={mount:mount};
