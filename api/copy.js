@@ -117,7 +117,7 @@ const toolFor = (pixel, auto, letter) => {
   if (!letter) p.logo_paths = { ...p.logo_paths, description: NO_LETTER.reduce((s, [a, b]) => s.replace(a, b), p.logo_paths.description) }
   if (pixel) p.logo_image_prompt = { type: 'string', description: 'A short prompt (max 40 words) for an image model. Describe one character portrait for a pixel-art profile picture: who it is (an animal, robot or person tied to the idea), its colours, and one or two accessories from the idea, such as shades, a cap, headphones or a gold chain' }
   else delete p.pixel_art
-  return { ...TOOL, input_schema: { ...TOOL.input_schema, properties: p, required: auto ? [...TOOL.input_schema.required.slice(0, 5), 'logo_kinds', ...TOOL.input_schema.required.slice(5)] : TOOL.input_schema.required } }
+  return { ...TOOL, eager_input_streaming: true, input_schema: { ...TOOL.input_schema, properties: p, required: auto ? [...TOOL.input_schema.required.slice(0, 5), 'logo_kinds', ...TOOL.input_schema.required.slice(5)] : TOOL.input_schema.required } }
 }
 
 // Logo types the creator can pick. With "auto" the writer chooses two that suit the idea.
@@ -227,6 +227,7 @@ export default async function handler(req, res) {
         model: MODEL,
         max_tokens: 8000,
         stream: true,
+        thinking: { type: 'between_tools' }, // start writing right away; the logo is planned in logo_plan
         system: 'You are Outpix, a copywriter for memecoin and token launches on Robinhood Chain, launched via the Pons launchpad. Write sharp, original, confident and bullish English copy for crypto Twitter: high energy, community-first, built to make people want to join. Do not add disclaimers such as "not financial advice", "DYOR", "not an investment" or "for entertainment only". Do not promise profits, returns or price targets; sell the story, the meme and the community instead. Keep hashtags out. Always answer by calling the launch_copy tool exactly once, with no other text.',
         tools: [toolFor(typeA === 'pixel', auto, typeA === 'letter')],
         tool_choice: { type: 'auto' },
