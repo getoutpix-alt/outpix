@@ -47,7 +47,7 @@
     var vo = voOn(); if ((P.music === 'none' && !vo) || hold) return; var k = P.music + (vo ? VO.n + P.scenes.map(function (s) { return s.id + s.dur }).join() : D().toFixed(1)); try { if (mkey !== k) { mkey = k; mbuf = null; mbuf = await X.soundtrack(P, D(), VO) } } catch (e) { mbuf = null }
     if (!playing || !mbuf || !AC || mkey !== k) return; stopSound(); node = AC.createBufferSource(); node.buffer = mbuf; node.connect(AC.destination); node.start(0, Math.min(T, mbuf.duration - .05))
   }
-  function setPlay(on) { playing = on; $('#play').innerHTML = on ? IC.pause : IC.play; $('#play').setAttribute('aria-label', on ? 'Pause' : 'Play'); if (on) { if (T >= D() - .05) T = 0; if (AC && AC.state === 'suspended') AC.resume(); sound() } else { stopSound(); dirty = true } }
+  function setPlay(on) { playing = on; if (on) HE.pause(); $('#play').innerHTML = on ? IC.pause : IC.play; $('#play').setAttribute('aria-label', on ? 'Pause' : 'Play'); if (on) { if (T >= D() - .05) T = 0; if (AC && AC.state === 'suspended') AC.resume(); sound() } else { stopSound(); dirty = true } }
   function unlock() { if (!AC) { var C = window.AudioContext || window.webkitAudioContext; if (C) AC = new C() } if (AC && AC.state === 'suspended') AC.resume() }
   $('#play').addEventListener('click', function () { unlock(); hold = null; setPlay(!playing) })
   cv.addEventListener('click', function () { $('#play').click() })
@@ -157,7 +157,9 @@
     $('#vol').innerHTML = P.scenes.map(function (s, i) { return '<label><span>Scene ' + (i + 1) + '</span><textarea rows="1" maxlength="160" data-s="' + s.id + '" placeholder="No voice in this scene">' + esc(line(s)) + '</textarea></label>' }).join('')
     document.querySelectorAll('#vol textarea').forEach(grow); voState()
   }
-  $('#vov').addEventListener('click', function (e) { var b = e.target.closest('[data-v]'); if (!b) return; P.voice = b.dataset.v; save(); $('#vov').querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b) }); voState() })
+  $('#vov').addEventListener('click', function (e) { var b = e.target.closest('[data-v]'); if (!b) return; P.voice = b.dataset.v; save(); $('#vov').querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b) }); voState(); hear(P.voice) })
+  var SMP = {}, HE = new Audio()
+  function hear(v) { if (playing) setPlay(false); HE.pause(); (SMP[v] = SMP[v] || fetch('/api/voice?sample=' + v).then(function (r) { if (!r.ok) throw 0; return r.json() }).then(function (d) { return 'data:audio/mpeg;base64,' + d.audio })).then(function (u) { if (P.voice !== v || playing) return; HE.src = u; return HE.play() }).catch(function () { delete SMP[v] }) }
   $('#vol').addEventListener('input', function (e) { var s = P.scenes.find(function (q) { return q.id === e.target.dataset.s }); if (!s) return; s.say = e.target.value; grow(e.target); save(); voState() })
   // recordings are kept in this browser, so a refresh does not lose them
   function vdb(mode, fn) { return new Promise(function (ok) { try { var q = indexedDB.open('outpix', 1); q.onupgradeneeded = function () { q.result.createObjectStore('kv') }; q.onerror = function () { ok(null) }; q.onsuccess = function () { try { var r = fn(q.result.transaction('kv', mode).objectStore('kv')); r.onsuccess = function () { ok(r.result) }; r.onerror = function () { ok(null) } } catch (e) { ok(null) } } } catch (e) { ok(null) } }) }
