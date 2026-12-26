@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Video Studio · Outpix</title>
+<meta name="description" content="Make announcement, feature, milestone and countdown videos with your own text, style and music. Free, exported as MP4.">
+<meta name="theme-color" content="#09090A">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Bricolage+Grotesque:wght@600;700&family=Instrument+Serif&family=Unbounded:wght@600;700&family=Anton&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="wallet.css">
+<link rel="stylesheet" href="video.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a href="index.html" class="logo" aria-label="Outpix home"><img src="logo.svg" alt="" width="28" height="28">outpix</a>
+    <div class="tacts"><a href="https://ponsfamily.com/launchpad/0xa595bb280e72c0823075f158621be5db0b1b7ba3" target="_blank" rel="noopener" class="btn btn-o btn-sm tbuy">Buy $OUTPIX</a><div id="wallet"><button class="btn btn-w btn-sm wbtn" disabled>Connect</button></div></div>
+  </div>
+</header>
+
+<main class="wrap vs">
+  <header class="vshead">
+    <div class="eb">Video Studio</div>
+    <h1>Make any video, <span>in your own words.</span></h1>
+    <p class="sub">Pick a template or describe it. Change the text, style, colour and music, then download the MP4.</p>
+  </header>
+
+  <div class="vsgrid">
+    <section class="stage" aria-label="Preview">
+      <div class="scr" id="scr"><canvas id="cv" width="1080" height="1080"></canvas></div>
+      <div class="bar">
+        <button class="pp" id="play" aria-label="Play"></button>
+        <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Position in the video">
+        <span class="tm" id="tm">0:00 / 0:00</span>
+      </div>
+      <div class="bar2">
+        <div class="seg" id="ratio" role="group" aria-label="Format"></div>
+        <button class="btn btn-w btn-sm" id="exp">Download MP4</button>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="Editor">
+      <div class="tabs" id="tabs" role="tablist">
+        <button data-tab="start" class="on">Start</button><button data-tab="scenes">Text</button><button data-tab="style">Style</button><button data-tab="music">Music</button>
+      </div>
+      <div class="tab on" id="t-start">
+        <div class="fl"><label class="lbl" for="bname">Your project</label>
+          <div class="brand"><button class="lg" id="blogo" aria-label="Upload your logo"></button><div class="two"><input id="bname" maxlength="32" placeholder="Name"><input id="btick" maxlength="12" placeholder="Ticker, optional" aria-label="Ticker"></div></div>
+        </div>
+        <div class="fl ai"><label class="lbl" for="aii">Describe it and let AI write the script</label>
+          <textarea id="aii" maxlength="500" rows="3" placeholder="Example: announce that our mobile app is live, with dark mode and wallet login"></textarea>
+          <div class="airow"><span class="hint">3 free scripts a day</span><button class="btn btn-w btn-sm" id="aigo">Write my video</button></div>
+        </div>
+        <div class="fl"><span class="lbl">Or start from a template</span><div class="tpls" id="tpls"></div></div>
+      </div>
+      <div class="tab" id="t-scenes">
+        <p class="tip">Put a word between *stars* to colour it.</p>
+        <div id="scenes"></div>
+        <button class="addsc" id="add">Add a scene</button>
+      </div>
+      <div class="tab" id="t-style">
+        <div class="fl"><span class="lbl">Style</span><div class="ths" id="ths"></div></div>
+        <div class="fl"><span class="lbl">Colour</span><div class="sws" id="sws"></div></div>
+        <div class="fl"><span class="lbl">Font</span><div class="chips" id="fonts"></div></div>
+        <div class="fl"><span class="lbl">Text motion</span><div class="chips" id="motions"></div></div>
+        <div class="fl"><span class="lbl">Text position</span><div class="chips" id="aligns"></div></div>
+      </div>
+      <div class="tab" id="t-music">
+        <div class="fl"><span class="lbl">Music</span><div class="chips" id="musics"></div><p class="tip">Original music made for your video, free to post anywhere.</p></div>
+      </div>
+    </section>
+  </div>
+</main>
+<input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
+<div class="vsx" id="vsx" role="dialog" aria-label="Your video" aria-modal="true"><div class="vsxi">
+  <div id="xrun"><b>Making your video</b><span id="xnote">Keep this tab open.</span><div class="pb"><i id="xpb"></i></div><button class="cpy" id="xstop">Cancel</button></div>
+  <div id="xdone"><video id="xvid" controls playsinline loop></video><div class="xb"><button class="btn btn-w" id="xdl">Save video</button><button class="btn btn-o" id="xsh">Share</button><button class="btn btn-o" id="xcl">Back to editing</button></div></div>
+</div></div>
+
+<nav class="bnav" aria-label="Main">
+  <a href="index.html"><svg viewBox="0 0 24 24"></svg>Explore</a>
+  <a href="create"><svg viewBox="0 0 24 24"></svg>Create</a>
+  <a href="app#studio"><svg viewBox="0 0 24 24"></svg>Studio</a>
+  <a href="app#pay"><svg viewBox="0 0 24 24"></svg>Pay</a>
+  <a href="app#token"><svg viewBox="0 0 24 24"></svg>Token</a>
+</nav>
+
+<div class="toast" id="toast"></div>
+<script src="launch.js"></script>
+<script src="vendor/mp4-muxer.js"></script>
+<script src="video-engine.js"></script>
+<script src="video.js"></script>
+<script type="module" src="assets/wallet.js"></script>
+</body>
+</html>

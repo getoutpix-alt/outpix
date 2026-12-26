@@ -279,6 +279,13 @@
     };
     rec.start(200); vPlay(cv, function () { setTimeout(function () { rec.stop() }, 150) });
   }
+  // hand the logo, name and ticker over to the Video Studio
+  out.addEventListener('click', function (e) {
+    if (!e.target.closest('[data-vs]')) return; var n = curName(VID.data || {}), o = { name: n.name || '', ticker: String(n.ticker || '').replace(/^\$/, ''), line: (VID.data || {}).tagline || '' };
+    try { if (VID.img) { var k = document.createElement('canvas'); k.width = k.height = 640; k.getContext('2d').drawImage(VID.img, 0, 0, 640, 640); o.logo = k.toDataURL('image/png') } } catch (x) {}
+    try { sessionStorage.setItem('opx_vs', JSON.stringify(o)) } catch (x) { delete o.logo; try { sessionStorage.setItem('opx_vs', JSON.stringify(o)) } catch (y) {} }
+    location.href = 'video';
+  });
   function vMount(c) {
     VID.data = c; var cv = out.querySelector('#vcv'); if (!cv) return; vSetRatio(cv, VID.ratio);
     vLoadLogo(lastSVG, function () { (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () { vPlay(cv) }) });
@@ -740,7 +747,7 @@
       block('tag','Tagline','<div class="ot big">'+esc(c.tagline)+'</div>',false,c.tagline)+
       block('bio','X bio · '+String(c.x_bio||'').length+' chars','<div class="ot">'+esc(c.x_bio)+'</div>',false,c.x_bio)+
       block('pons','Pons listing','<div class="ot">'+esc(c.pons_description)+'</div>',!lastSVG,c.pons_description)+
-      (lastSVG?'<div class="ob wide vid"><div class="oh"><span class="lbl">Launch video · 7s · 1080×1080</span><span class="dls"><button class="cpy" data-v="play">Replay</button><button class="cpy" data-v="rec">Download MP4</button></span></div><canvas id="vcv" width="1080" height="1080"></canvas><div class="chips lst">'+Object.keys(RATIOS).map(function(k){return '<span class="chip'+(k===VID.ratio?' on':'')+'" data-r="'+k+'">'+RATIOS[k].name+'</span>'}).join('')+'</div><div class="vopt"><span class="lbl">Video style</span><div class="chips vtpl">'+Object.keys(VTPL).map(function(k){return '<span class="chip'+(k===VID.tpl?' on':'')+'" data-vt="'+k+'">'+VTPL[k][0]+'</span>'}).join('')+'</div><span class="lbl">Your text <span class="opt">optional</span></span><div class="vtxt"><input id="vhead" maxlength="70" placeholder="Headline, e.g. your tagline" value="'+esc(VID.head)+'"><input id="vsub" maxlength="44" placeholder="Bottom line, e.g. Live on Pons" value="'+esc(VID.sub)+'"></div></div><p class="vnote">Plays in real time while it records, keep this tab open.</p></div>':'')+
+      (lastSVG?'<div class="ob wide vid"><div class="oh"><span class="lbl">Launch video · 7s · 1080×1080</span><span class="dls"><button class="cpy" data-v="play">Replay</button><button class="cpy" data-v="rec">Download MP4</button></span></div><canvas id="vcv" width="1080" height="1080"></canvas><div class="chips lst">'+Object.keys(RATIOS).map(function(k){return '<span class="chip'+(k===VID.ratio?' on':'')+'" data-r="'+k+'">'+RATIOS[k].name+'</span>'}).join('')+'</div><div class="vopt"><span class="lbl">Video style</span><div class="chips vtpl">'+Object.keys(VTPL).map(function(k){return '<span class="chip'+(k===VID.tpl?' on':'')+'" data-vt="'+k+'">'+VTPL[k][0]+'</span>'}).join('')+'</div><span class="lbl">Your text <span class="opt">optional</span></span><div class="vtxt"><input id="vhead" maxlength="70" placeholder="Headline, e.g. your tagline" value="'+esc(VID.head)+'"><input id="vsub" maxlength="44" placeholder="Bottom line, e.g. Live on Pons" value="'+esc(VID.sub)+'"></div></div><p class="vnote">Plays in real time while it records, keep this tab open.</p><button class="btn btn-o btn-sm vsgo" data-vs="1">Make more videos with this logo</button></div>':'')+
       (lastSVG?postHTML():'')+
       (lastSVG?kitHTML():'')+
       (lastSVG?memeHTML():'')+

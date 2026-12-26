@@ -12,9 +12,11 @@ The AI studio for token launches on Robinhood Chain. Live at [outpix.xyz](https:
   - `copy.js` — Launch Copy: names, copy and the vector logo, saves history
   - `logo.js`, `mascot.js`, `stickers.js` — image logos, mascots and sticker packs
   - `memes.js` — meme sets
+  - `video.js` — scripts for the Video Studio
   - `history.js` — a user's saved launches
   - `gallery.js` — public gallery, creator profiles, weekly challenge and launch counter
   - `og.js`, `s.js`, `t.js` — share cards, share pages and public token pages
+- `public/video-engine.js` — draws scene-based videos, makes the music and exports MP4 in the browser (uses [mp4-muxer](https://github.com/Vanilagy/mp4-muxer), MIT)
 - `public/launch.js` — the $OUTPIX contract address and Pons link used by every Buy button
 
 ## Environment variables (set in Vercel, never in this repo)

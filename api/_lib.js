@@ -80,7 +80,7 @@ export const RPC = 'https://rpc.mainnet.chain.robinhood.com'
 export const USDG = '0x5fc5360d0400a0fd4f2af552add042d716f1d168'
 export const TREASURY = (process.env.OUTPIX_TREASURY || '0x9C10b907f507cF6738d94E101A7Cd0ce46707fe0').toLowerCase()
 export const TOKEN_CA = (process.env.OUTPIX_TOKEN_CA || '').toLowerCase()
-export const COSTS = { copy: 1, mascot: 2, stk: 6, meme: 1 }
+export const COSTS = { copy: 1, mascot: 2, stk: 6, meme: 1, vid: 1 }
 export const PACKS = [{ usdg: 5, credits: 25 }, { usdg: 20, credits: 120 }, { usdg: 50, credits: 350 }]
 export const RATE = 5 // credits per USDG for amounts that don't match a pack
 // $OUTPIX packs "tokens:credits,...". Priced a little better than USDG; update the env var when the price moves a lot.

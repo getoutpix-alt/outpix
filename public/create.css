@@ -190,3 +190,4 @@
 .crpk-t{border-color:rgba(93,255,154,.35);background:linear-gradient(180deg,rgba(93,255,154,.06),rgba(93,255,154,0)),var(--s1)}
 .chip.lock{opacity:.55;position:relative}.chip.lock::after{content:"2M+";margin-left:6px;font-size:10px;color:#5dff9a;font-family:var(--mono)}
 .chip.prem:not(.lock)::after{content:"";display:inline-block;width:6px;height:6px;margin-left:6px;border-radius:50%;background:#5dff9a;vertical-align:middle}
+.vsgo{margin-top:12px}

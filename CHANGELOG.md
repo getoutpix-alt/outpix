@@ -2,8 +2,11 @@
 
 What shipped on [outpix.xyz](https://www.outpix.xyz), newest first.
 
-## 2026-12-26: Colour logos and clearer facts
+## 2026-12-26: Video Studio, colour logos and clearer facts
 
+- Video Studio: announcement, feature, milestone, countdown, roadmap and update videos with your own text, logo and pictures.
+- Nine video styles, six fonts, five text motions, any colour, and original music made in the browser.
+- Describe a video and AI writes the script scene by scene.
 - Aura logo finish and seven gradient backgrounds: Sunrise, Lagoon, Candy, Citrus, Orchid, Ember, Nebula.
 - Logos are planned before they are drawn, matched to a fitting finish and colours, then centred and scaled automatically.
 - Pixel logos are drawn on a 16x16 grid with a full palette, and appear only when Pixel is picked.

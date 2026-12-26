@@ -5,6 +5,7 @@
   var I = function (p) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>' }
   var app = /\/app(\.html)?$/.test(location.pathname), pre = app ? '' : 'app'
   var items = [
+    ['Video Studio', 'video', I('<rect x="3" y="5" width="18" height="14" rx="3.5"/><path d="M10 9.2v5.6l4.8-2.8z" class="ac"/>'), 'video'],
     ['Pay and credits', pre + '#pay', I('<path d="M4 8.5A2.5 2.5 0 0 1 6.5 6H18a2 2 0 0 1 2 2v1"/><rect x="3.5" y="8.5" width="17" height="11.5" rx="3"/><circle cx="16.3" cy="14.3" r="1.3" class="ac"/>'), 'pay'],
     ['$OUTPIX token', 'launch', I('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v9M14.4 9.6c-.5-.8-1.4-1.2-2.4-1.2-1.4 0-2.4.8-2.4 1.8 0 2.4 4.9 1.3 4.9 3.8 0 1.1-1.1 1.9-2.5 1.9-1.1 0-2-.5-2.5-1.3" class="ac"/>'), 'launch'],
     ['Holder tiers', pre + '#token', I('<path d="M4 18h16"/><rect x="5" y="11" width="3.5" height="7" rx="1"/><rect x="10.25" y="7" width="3.5" height="11" rx="1"/><rect x="15.5" y="3.5" width="3.5" height="14.5" rx="1" class="ac"/>'), 'token'],
@@ -17,7 +18,7 @@
   ]
   var here = function (k) {
     var p = location.pathname, h = location.hash.slice(1)
-    return (k === 'launch' && /\/launch/.test(p)) || (k === 'docs' && /\/docs/.test(p)) || (k === 'recap' && /\/recap/.test(p)) || (app && h === k)
+    return (k === 'video' && /\/video/.test(p)) || (k === 'launch' && /\/launch/.test(p)) || (k === 'docs' && /\/docs/.test(p)) || (k === 'recap' && /\/recap/.test(p)) || (app && h === k)
   }
   var el = document.createElement('div'); el.className = 'msheet'; el.setAttribute('aria-hidden', 'true')
   el.innerHTML = '<div class="msbg"></div><div class="mspan" role="dialog" aria-label="More"><div class="msgrab"></div><div class="mshd"><b>More</b><button aria-label="Close">\u00d7</button></div>' +
