@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-white.svg)](LICENSE)
 
-The onchain AI studio for token launches on Robinhood Chain. Live at [outpix.xyz](https://www.outpix.xyz).
+The AI studio for token launches on Robinhood Chain. Live at [outpix.xyz](https://www.outpix.xyz).
 
 ## What's inside
 

@@ -18,7 +18,7 @@ img{display:block;width:100%;max-width:1000px;height:auto;aspect-ratio:1200/630;
 <img src="${img}" alt="Outpix weekly recap" width="1200" height="630"><div class="b"><a class="w" href="https://x.com/intent/post?text=${encodeURIComponent('Last week on @getoutpix')}&url=${encodeURIComponent(url)}" target="_blank" rel="noopener">Post on X</a><a href="${img}" download="outpix-weekly-recap.png">Download image</a><a href="/gallery">Open the gallery</a></div>
 <p>Updates every Monday at 00:00 UTC with the new challenge winner and top creators.</p></body></html>`
 export default async function handler(req, res) {
-  let title = 'Outpix \u2014 The onchain AI studio for token launches', desc = 'Type a prompt, get a whole launch. Logos, banners, trailers and memes for Robinhood Chain.'
+  let title = 'Outpix \u2014 The AI studio for token launches', desc = 'Type a prompt, get a whole launch. Logos, banners, trailers and memes for Robinhood Chain.'
   let img = SITE + '/og.png', to = '/gallery', url = SITE + '/gallery'
   try {
     if (hasRedis && req.query.id) {
@@ -34,7 +34,7 @@ export default async function handler(req, res) {
       const { items, profs } = await loadItems()
       const c = creatorOf(cid, items, profs)
       if (c) {
-        title = `${c.name} on Outpix`; desc = `${c.count} launch${c.count === 1 ? '' : 'es'} and ${c.likes} like${c.likes === 1 ? '' : 's'} on Outpix, the onchain AI studio for token launches.`
+        title = `${c.name} on Outpix`; desc = `${c.count} launch${c.count === 1 ? '' : 'es'} and ${c.likes} like${c.likes === 1 ? '' : 's'} on Outpix, the AI studio for token launches.`
         img = `${SITE}/api/og?c=${cid}`; to = `/gallery?c=${cid}`; url = `${SITE}/u/${cid}`
       }
     } else if (req.query.recap) {

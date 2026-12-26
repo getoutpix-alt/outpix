@@ -23,6 +23,7 @@
       '<div class="tinfo">' + (it.ch ? '<span class="gtag tch">Weekly challenge entry</span>' : '') +
       '<h1>$' + esc(it.ticker) + '</h1><h2>' + esc(it.name) + '</h2><p class="ttag">' + esc(it.tagline) + '</p>' +
       '<div class="tmeta">' + (it.by ? '<a href="gallery?c=' + esc(it.by) + '">by ' + esc(it.byn || 'creator') + '</a>' : '') + '<span>' + esc(st) + ' style</span><span>' + ago(it.t) + '</span><span class="tlk">' + HEART + (it.likes || 0) + '</span></div>' +
+      '<p class="tsm">Brand concept made on Outpix. It is not a listed token unless its creator launches it.</p>' +
       '<div class="tbtns"><button class="btn btn-w btn-sm" data-t="share">Share on X</button><a class="btn btn-o btn-sm" href="create?remix=' + esc(it.id) + '">Remix this look</a><a class="btn btn-o btn-sm" href="gallery#g-' + esc(it.id) + '">Like in gallery</a></div></div></section>' +
       '<section class="tgrid">' +
       '<div class="tbox"><div class="tbh"><span class="lbl">Logo files</span></div><div class="tdl"><a class="cpy" href="/api/og?logo=' + esc(it.id) + '" download="outpix-' + esc(String(it.ticker).toLowerCase()) + '-logo.png">PNG 1024</a>' + (it.img ? '' : '<button class="cpy" data-t="svg">SVG</button>') + '<button class="cpy" data-t="card">X card</button></div><p class="tsm">Free to use for this token. Made on Outpix.</p></div>' +
