@@ -370,7 +370,7 @@
     return '<div class="lwrap"><div class="lopts">'+(customLogo?t('mine','Your logo','<img src="'+customLogo.url+'" alt="">'):'')+
       t('0','Concept A',pixA(c)?pixelSVG(c.pixel_art,c):logoSVG(pathsFor(c,0),lastStyle,bgColor))+
       [1,2].map(function(k){var a=aiLogos[k];return t(String(k),k===1?'Concept B':'AI render',a&&a.url?'<img src="'+a.url+'" alt="">':'<i class="lspin">'+(a&&a.err?'\u2715':'')+'</i>')}).join('')+'</div>'+
-      '<div class="lreroll"><button class="cpy" data-k="reroll"'+((aiLogos[1]&&!aiLogos[1].url&&!aiLogos[1].err)||(aiLogos[2]&&!aiLogos[2].url&&!aiLogos[2].err)?' disabled':'')+'>\u21bb New render</button></div></div>';
+      '<div class="lreroll"><select class="rkind" aria-label="Type for the next render"><option value="">Same type</option>'+[['symbol','Symbol'],['letter','Letter'],['mascot','Mascot'],['3d','3D'],['emblem','Emblem'],['pixel','Pixel']].map(function(k){return '<option value="'+k[0]+'"'+(REKIND===k[0]?' selected':'')+'>'+k[1]+'</option>'}).join('')+'</select><button class="cpy" data-k="reroll"'+((aiLogos[1]&&!aiLogos[1].url&&!aiLogos[1].err)||(aiLogos[2]&&!aiLogos[2].url&&!aiLogos[2].err)?' disabled':'')+'>\u21bb New render</button></div></div>';
   }
   var BGS=[['','Auto'],['#0b0b0c','Black'],['#f4f4f6','White'],['#0c3b1f','Green'],['#0f2350','Blue'],['#2b1452','Purple'],['#4a2108','Orange']].concat(Object.keys(window.outpixLogo.MESHES).map(function(k){return ['mesh:'+k,window.outpixLogo.MESHES[k].name]}));
   function swBg(v){return /^mesh:/.test(v)?window.outpixLogo.meshCSS(v.slice(5)):(v||'linear-gradient(135deg,#2a2a2f,#070708)')}
@@ -407,10 +407,14 @@
     return o.toDataURL('image/png')}
   // the finish and colours the studio picked to fit the idea (older launches have none)
   function lookOf(c){var l=(c&&c.logo_look)||{},K=Object.keys(window.outpixLogo.MESHES);return {mesh:K.indexOf(l.mesh)>=0?l.mesh:K[Math.floor(Math.random()*K.length)],finish:freeStyles().indexOf(l.finish)>=0?l.finish:'',picked:K.indexOf(l.mesh)>=0}}
+  // the creator can switch type for a new render, so a launch saved as pixel is not stuck with it
+  var REKIND='',REFOR='';
+  out.addEventListener('change',function(e){if(e.target.classList.contains('rkind'))REKIND=e.target.value});
   async function loadAiLogo(c,id,slot,reroll){
+    if(REFOR!==id){REFOR=id;REKIND=''}
     if(!slot){loadAiLogo(c,id,1);aiLogos[2]={};return setTimeout(function(){if(currentId===id)loadAiLogo(c,id,2)},2600)}
     var set=function(v){aiLogos[slot]=v;showingAi()};
-    set({});var A=window.outpixAuth,prompt=slot===1?(c.logo_image_prompt_b||c.logo_image_prompt):c.logo_image_prompt,kind=slot===1?(c.logo_kind_b||c.logo_kind||'symbol'):(c.logo_kind||'symbol');
+    set({});var A=window.outpixAuth,prompt=slot===1?(c.logo_image_prompt_b||c.logo_image_prompt):c.logo_image_prompt,kind=(reroll&&REKIND)||(slot===1?(c.logo_kind_b||c.logo_kind||'symbol'):(c.logo_kind||'symbol'));
     if(!prompt||!A||!A.authenticated){set({err:'Image logos are not available for this launch.'});return refreshThumbs()}
     try{var token=await A.getToken();var r=await fetch('/api/logo',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({prompt:prompt,kind:kind,letter:String(curName(c).ticker||'').replace(/^\$/,''),mesh:reroll?'any':slot===1?lookOf(c).mesh:'',slot:slot})});var d=await r.json().catch(function(){return{}});
       if(currentId!==id)return;if(!r.ok)throw new Error(d.error||'Render failed.');

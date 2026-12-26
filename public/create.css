@@ -191,3 +191,4 @@
 .chip.lock{opacity:.55;position:relative}.chip.lock::after{content:"2M+";margin-left:6px;font-size:10px;color:#5dff9a;font-family:var(--mono)}
 .chip.prem:not(.lock)::after{content:"";display:inline-block;width:6px;height:6px;margin-left:6px;border-radius:50%;background:#5dff9a;vertical-align:middle}
 .vsgo{margin-top:12px}
+.lreroll{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}.rkind{height:34px;max-width:140px;border-radius:9px;border:1px solid var(--bd2);background:var(--s3);color:#fff;font:400 16px var(--sans);padding:0 8px}
