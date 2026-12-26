@@ -7,28 +7,29 @@
     $$('.bnav a[data-p]').forEach(function(a){a.classList.toggle('on',a.dataset.p===p);});
     window.scrollTo(0,0);}
   window.addEventListener('hashchange',show);
-  var spr=$('#spr'),sc=[],i,c;for(i=0;i<64;i++){c=document.createElement('i');spr.appendChild(c);sc.push(c);}
-  function sprite(){sc.forEach(function(c){c.classList.remove('on');});
-    for(var y=0;y<8;y++)for(var x=0;x<4;x++)if(Math.random()<.5)(function(a,b){setTimeout(function(){sc[a].classList.add('on');sc[b].classList.add('on');},Math.random()*300);})(y*8+x,y*8+7-x);
-    $$('#kitViz .fchip').forEach(function(f){f.style.transform='scale(1.08)';setTimeout(function(){f.style.transform='';},300);});}
-  $('#kitViz').addEventListener('click',sprite);sprite();
-  var L=window.outpixLogo,FIN=Object.keys(L.STYLES).filter(function(k){return !L.STYLES[k].premium}),fi=0,BOT=[{d:'M50 6a5 5 0 0 1 3 9v7h17a14 14 0 0 1 14 14v34a14 14 0 0 1-14 14H30a14 14 0 0 1-14-14V36a14 14 0 0 1 14-14h17v-7a5 5 0 0 1 3-9z'},{d:'M35 42a7 7 0 1 1 0 14a7 7 0 0 1 0-14z'},{d:'M65 42a7 7 0 1 1 0 14a7 7 0 0 1 0-14z'},{d:'M38 66h24v6H38z'}];
-  function fin(){$('#logoArt').innerHTML=L.svg(BOT,FIN[fi]).replace('width="512" height="512">','width="100%" height="100%">')}
-  $('#logoViz').addEventListener('click',function(){fi=(fi+1)%FIN.length;fin()});fin();
-  var lines=['gm.','wagmi','we\'re so back','ser, pls','lfg','few understand','up only'],mi=0,face=$('#face'),bub=$('#bubble');
-  $('#memeViz').addEventListener('click',function(){face.classList.remove('bounce');void face.offsetWidth;face.classList.add('bounce');bub.classList.add('swap');
-    setTimeout(function(){mi=(mi+1)%lines.length;bub.textContent=lines[mi];bub.classList.remove('swap');},200);});
-  var shapes=['<circle cx="12" cy="12" r="8" fill="#fff"/>','<rect x="4" y="4" width="16" height="16" fill="#fff"/>','<path d="M12 3l9 9-9 9-9-9z" fill="#fff"/>','<path d="M4 20L12 4l8 16z" fill="#fff"/>','<circle cx="12" cy="12" r="8" fill="none" stroke="#fff" stroke-width="3"/>','<path d="M5 12h14M12 5v14" stroke="#fff" stroke-width="3"/>'];
-  var h='';for(var r=0;r<2;r++)for(i=0;i<8;i++)h+='<div class="fr"><svg width="24" height="24" viewBox="0 0 24 24">'+shapes[i%shapes.length]+'</svg></div>';$('#strip').innerHTML=h;
-  var bars=$('#bars');for(i=0;i<28;i++){var b=document.createElement('i');b.style.animationDelay=(i*.07%1)+'s';bars.appendChild(b);}
-  var filmViz=$('#filmViz'),playing=true,tc=$('#tc'),sec=0;
-  setInterval(function(){if(playing){sec=(sec+1)%8;tc.textContent='0:0'+sec+' / 0:07';}},1000);
-  filmViz.addEventListener('click',function(){playing=!playing;filmViz.classList.toggle('paused',!playing);$('#playKey').textContent=playing?'❚❚':'▶';$('#playKey').classList.toggle('on',playing);});
-  var job=$('#job'),back=$('#back'),rcoin=$('#rcoin'),bal=25,rb=false;
-  $('#refViz').addEventListener('click',function(){if(rb)return;rb=true;job.classList.add('fail');job.firstChild.innerHTML='✕ job failed';
-    setTimeout(function(){rcoin.classList.remove('go');void rcoin.offsetWidth;rcoin.classList.add('go');},300);
-    setTimeout(function(){bal+=0;back.textContent='+2 cr back · balance '+bal.toLocaleString('en-US')+' cr';back.classList.add('on');},1100);
-    setTimeout(function(){job.classList.remove('fail');job.firstChild.innerHTML='<i class="spin"></i>mascot.png';back.classList.remove('on');rb=false;},2800);});
+  // ---------- studio ----------
+  var L=window.outpixLogo,X=window.outpixVideo,OWL=['M18 12L39 23H61L82 12V58A32 32 0 0 1 18 58Z','M36 34a12 12 0 1 0 .01 0Z','M64 34a12 12 0 1 0 .01 0Z','M36 41a5 5 0 1 0 .01 0Z','M64 41a5 5 0 1 0 .01 0Z','M50 58L56 65L50 73L44 65Z'];
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  $('#mklogo').innerHTML=['chrome','navy','aura'].map(function(k){return '<i>'+L.svg(OWL,k)+'</i>'}).join('');
+  (function(){var cv=$('#mkvid');if(!X||!cv)return;var c=cv.getContext('2d',{alpha:false}),still=matchMedia('(prefers-reduced-motion: reduce)').matches,seen=false,t=still?1.6:0,last=0,done=false,
+    mk=function(th,a,b){return{name:'',ticker:'',theme:th,font:'clean',motion:'words',accent:'',align:'center',ratio:'landscape',music:'none',noMark:true,scenes:[{id:th,kind:'text',title:a,body:b||'',kicker:'',dur:3.4}]}},
+    Q=[mk('midnight','Your words, *moving*'),mk('horizon','It is *launch* day'),mk('aura','Now with a *voice*')],q=0;
+    if(document.fonts)document.fonts.ready.then(function(){done=false});
+    new IntersectionObserver(function(e){seen=e[0].isIntersecting}).observe(cv);
+    (function f(n){if(seen&&(!still||!done)){if(last&&!still)t+=Math.min(.1,(n-last)/1000);if(t>=3.4){t=0;q=(q+1)%Q.length}X.draw(c,960,540,Q[q],t,{});done=true}last=n;requestAnimationFrame(f)})(0)})();
+  // the signed-in creator's saved launches, each one opens on the Create page
+  var mine=$('#mine'),got=false;
+  function art(h){var c=h.copy||{},l=h.look||{},k=c.logo_look||{};if(l.img)return L.art({id:h.id,img:1});if(!c.logo_paths||!c.logo_paths.length)return '';var st=l.style||k.finish;if(!L.STYLES[st])st='chrome';return L.svg(c.logo_paths,st,l.bg||(st==='aura'&&k.mesh?'mesh:'+k.mesh:''))}
+  function none(m,b){mine.innerHTML='<div class="mine0"><p>'+m+'</p>'+b+'</div>'}
+  async function load(){var A=window.outpixAuth;if(!A||!A.ready||got)return;
+    if(!A.authenticated)return none('Sign in and every launch you write is saved here.','<button class="btn btn-o btn-sm" data-in>Sign in</button>');
+    got=true;try{var r=await fetch('/api/history',{headers:{authorization:'Bearer '+await A.getToken()}});if(!r.ok)throw 0;var it=((await r.json()).items||[]);
+      if(!it.length)return none('No launches yet. Your first one takes about 20 seconds.','<a class="btn btn-w btn-sm" href="create">Write a launch</a>');
+      $('#allh').hidden=it.length<=8;
+      mine.innerHTML=it.slice(0,8).map(function(h){var c=h.copy||{},n=(c.names&&c.names[0])||{};return '<a class="ml" href="create?open='+encodeURIComponent(h.id)+'"><span class="mla">'+art(h)+'</span><b>'+esc(n.name||'Untitled')+'</b><span class="mls"><span>$'+esc(String(n.ticker||'').replace(/^\$/,''))+'</span>'+(h.live?'<em>Live on Pons</em>':h.shared?'<span>In gallery</span>':'')+'</span></a>'}).join('');
+    }catch(e){got=false;none('Your launches could not be loaded.','<button class="btn btn-o btn-sm" data-re>Try again</button>')}}
+  mine.addEventListener('click',function(e){if(e.target.closest('[data-in]')){var A=window.outpixAuth;if(A&&A.login)A.login()}if(e.target.closest('[data-re]'))load()});
+  document.addEventListener('outpix:auth',load);load();setTimeout(function(){if(!window.outpixAuth||!window.outpixAuth.ready)none('Login did not load. Refresh the page to see your launches.','')},9000);
   var steps=['0','100K','500K','1M','2M','5M','10M'],holdR=$('#holdR');
   function hold(){var v=+holdR.value;$('#holdV').textContent=steps[v];var best=null;$$('.tier').forEach(function(x){if(v>=+x.dataset.min)best=x;});$$('.tier').forEach(function(x){x.classList.toggle('act',x===best);});}
   holdR.addEventListener('input',hold);hold();

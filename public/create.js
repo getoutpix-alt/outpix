@@ -734,9 +734,13 @@
     var A=window.outpixAuth;if(histLoaded||!A||!A.ready||!A.authenticated)return;histLoaded=true;
     try{var token=await A.getToken();var r=await fetch('/api/history',{headers:{authorization:'Bearer '+token}});var d=await r.json();
       (d.items||[]).forEach(function(x){if(x.shared)sharedIds[x.id]=1});
-      var have={};hist.forEach(function(x){have[x.id]=1});hist=hist.concat((d.items||[]).filter(function(x){return !have[x.id]}));renderHist();
+      var have={};hist.forEach(function(x){have[x.id]=1});hist=hist.concat((d.items||[]).filter(function(x){return !have[x.id]}));renderHist();openAsked();
     }catch(e){histLoaded=false}
   }
+  // opened from the Studio page: create?open=<launch id>
+  var askId=(location.search.match(/[?&]open=([a-z0-9]{4,32})/i)||[])[1];
+  function openAsked(){if(!askId)return;var h=hist.filter(function(x){return x.id===askId})[0];askId='';if(!h)return;render(h.copy,h.id);renderHist();out.scrollIntoView({block:'start'})}
+  document.addEventListener('outpix:auth',function(e){if(e.detail&&e.detail.authenticated)quota.textContent='2 free a day, then 1 credit'});
   document.addEventListener('outpix:auth',loadHist);setTimeout(loadHist,1500);
   var currentId='',hist=[],sharedIds={},currentRenderId=null;
   function render(c,id){

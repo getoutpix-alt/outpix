@@ -27,40 +27,22 @@
 <!-- STUDIO -->
 <section class="page" id="studio">
   <div class="wrap">
-    <div class="eb">Studio</div>
-    <h2>Everything a launch needs. <span>Live today.</span></h2>
-    <a class="livecard" href="create"><span class="lv"><i class="wdot"></i>Live now</span><span class="lt"><b>Launch Copy</b><span>Every tool below runs from one page and one sentence.</span></span><span class="btn btn-w btn-sm">Try it</span></a>
-    <div class="grid g3">
-      <div class="card"><div class="viz" id="kitViz">
-          <span class="hint">tap ↻</span>
-          <div class="spr" id="spr"></div>
-          <span class="fchip" style="top:34px;left:22px">logo.png</span>
-          <span class="fchip" style="top:34px;right:22px">banner.png</span>
-          <span class="fchip" style="bottom:30px;left:22px">pfp.png</span>
-          <span class="fchip" style="bottom:30px;right:22px">sticker.webp</span>
-        </div>
-        <div class="txt"><h4>Launch kit</h4><p>One sentence returns a matching logo, X banner, profile picture and sticker set.</p></div></div>
-      <div class="card"><div class="viz" id="logoViz"><span class="hint">tap for a new finish</span><div id="logoArt" style="width:150px;height:150px"></div></div><div class="txt"><h4>Logo studio</h4><p>Three logo concepts per launch, eleven finishes and colourful gradient backgrounds, as PNG or SVG.</p></div></div>
-      <div class="card"><div class="viz" id="memeViz">
-          <span class="hint">tap the mascot</span>
-          <div style="position:relative">
-            <div class="face" id="face"><i class="e l"></i><i class="e r"></i><i class="m"></i></div>
-            <div class="bubble" id="bubble" style="left:84px;top:-34px">gm.</div>
-          </div>
-        </div>
-        <div class="txt"><h4>Memes</h4><p>Six ready-to-post memes per set, built around your mascot or logo.</p></div></div>
-      <div class="card"><div class="viz" id="filmViz">
-          <span class="hint">tap to play / pause</span>
-          <div style="width:100%;display:grid;justify-items:center">
-            <div class="film"><div class="strip" id="strip"></div><div class="playhead"></div></div>
-            <div class="bars" id="bars"></div>
-            <div class="ctrl"><span class="key on" id="playKey">❚❚</span><span id="tc">0:00 / 0:07</span><span>1:1 · 9:16 · 16:9</span></div>
-          </div>
-        </div>
-        <div class="txt"><h4>Launch videos</h4><p>Seven-second launch videos in seven styles, sized for X and Telegram.</p></div></div>
-      <div class="card"><div class="viz" style="cursor:default"><span class="fchip" style="top:34px;left:22px">logo.gif</span><span class="fchip" style="top:34px;right:22px">video.mp4</span><span class="fchip" style="position:static;font-size:14px;padding:12px 18px">launch-pack.zip</span><span class="fchip" style="bottom:30px;left:22px">memes</span><span class="fchip" style="bottom:30px;right:22px">copy.txt</span></div><div class="txt"><h4>Launch pack</h4><p>Everything you made for a token, downloaded in one zip.</p></div></div>
-      <div class="card"><div class="viz" style="cursor:default"><a class="btn btn-o btn-sm" href="gallery">Open the gallery</a></div><div class="txt"><h4>Gallery</h4><p>Share a launch, get a public token page, collect likes and join the weekly challenge.</p></div></div>
+    <h2>What do you want to make?</h2>
+    <div class="stmk">
+      <a class="mk" href="create"><span class="mka" id="mklogo" aria-hidden="true"></span><span class="mkt"><b>New launch</b><span>Name, logo, banner, video, memes and thread from one sentence.</span></span></a>
+      <a class="mk" href="video"><span class="mka"><canvas id="mkvid" width="960" height="540" aria-hidden="true"></canvas></span><span class="mkt"><b>New video</b><span>Your own words in nine styles, with music and AI voice.</span></span></a>
     </div>
+    <div class="sth"><h3>Your launches</h3><a href="create" id="allh" hidden>See all</a></div>
+    <div id="mine" class="mine"><p class="mine0">Loading your launches</p></div>
+    <h3 class="sth">Inside every launch</h3>
+    <dl class="ins">
+      <div><dt>Memes</dt><dd>Six ready to post, built around your logo or mascot.</dd></div>
+      <div><dt>Mascot</dt><dd>A 1024 x 1024 character drawn from your idea.</dd></div>
+      <div><dt>AI stickers</dt><dd>Six stickers of your mascot, sized for Telegram.</dd></div>
+      <div><dt>Animated logo</dt><dd>A looping GIF or MP4 for your profile picture.</dd></div>
+      <div><dt>Launch pack</dt><dd>Everything you made for a token in one zip.</dd></div>
+      <div><dt>Launch on Pons</dt><dd>Take the token live on Robinhood Chain from the same page.</dd></div>
+    </dl>
   </div>
 </section>
 
@@ -94,15 +76,7 @@
       </div>
     </div>
     <div class="grid g2" style="margin-top:16px">
-      <div class="card"><div class="viz" id="refViz">
-          <span class="hint">tap to fail a job</span>
-          <div style="width:100%;display:grid;justify-items:center;position:relative">
-            <div class="job" id="job"><span><i class="spin"></i>mascot.png</span><span>2 cr</span></div>
-            <div class="rcoin" id="rcoin"></div>
-            <div class="back" id="back">balance 25 cr</div>
-          </div>
-        </div>
-        <div class="txt"><h4>Failed generations are free</h4><p>If a generation fails, the credits return to your balance.</p></div></div>
+      <div class="card pad"><div class="lbl">If something fails</div><p style="font-size:17px;line-height:1.55">You are not charged. When a generation fails, the credit or free use goes straight back to your balance.</p></div>
       <div class="card wh pad" style="justify-content:space-between"><div><div class="lbl">How to top up</div><p style="font-size:17px;line-height:1.55">Connect on the Create page, pick a pack in the Credits panel and confirm in your wallet. The payment is checked onchain and the credits are added right after.</p></div><p style="margin-top:22px"><a href="create" class="btn btn-sm" style="background:#0b0b0c;color:#fff">Open Create</a></p></div>
     </div>
   </div>
@@ -176,6 +150,7 @@
 
 <div class="toast" id="toast"></div>
 <script src="logo-render.js"></script>
+<script src="video-engine.js"></script>
 <script src="app.js"></script>
 <script type="module" src="assets/wallet.js"></script>
 </body>

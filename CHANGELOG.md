@@ -6,6 +6,8 @@ What shipped on [outpix.xyz](https://www.outpix.xyz), newest first.
 
 - AI voice in Video Studio, picked in the community vote: six voices read one line per scene, and the music dips under them.
 - Scenes stretch to fit the spoken line, and AI scripts now come with narration you can edit.
+- Tap a voice in Video Studio to hear it before you pick it.
+- The Studio page now opens your saved launches and starts a new launch or video.
 - New homepage: type your idea right there and the launch starts. A sample kit shows the logo, banner, bio and video, drawn live.
 - New header links on desktop, plainer labels and calmer headings on every page.
 - Create page: idea first. Name, ticker, logo type and logo upload moved under More options.
