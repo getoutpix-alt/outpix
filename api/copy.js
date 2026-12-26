@@ -106,14 +106,19 @@ const TOOL = {
 }
 
 // The pixel fields are only shown to the writer when Pixel is picked. Otherwise their wording leaks into the image prompts and normal logos come out as pixel art.
-const toolFor = pixel => {
-  const p = { ...TOOL.input_schema.properties }
+// With Surprise me the writer picks the logo types that suit the idea, before planning the mark.
+const AUTO_KINDS = ['symbol', 'mascot', 'emblem', '3d']
+const KINDS_FIELD = { type: 'object', description: 'Fill this in first: the logo type for concept A and concept B, chosen because it shows this idea best. The two must be different.', properties: { a: { type: 'string', enum: AUTO_KINDS }, b: { type: 'string', enum: AUTO_KINDS } }, required: ['a', 'b'] }
+const NO_LETTER = [[' (a single monogram letter is fine when the logo brief asks for one)', ', no letters and no monograms'], [' (a mascot head, an animal, an object, a monogram)', ' (a mascot head, an animal, an object)']]
+const toolFor = (pixel, auto, letter) => {
+  const p = auto ? { logo_kinds: KINDS_FIELD, ...TOOL.input_schema.properties } : { ...TOOL.input_schema.properties }
+  if (!letter) p.logo_paths = { ...p.logo_paths, description: NO_LETTER.reduce((s, [a, b]) => s.replace(a, b), p.logo_paths.description) }
   if (pixel) p.logo_image_prompt = { type: 'string', description: 'A short prompt (max 40 words) for an image model. Describe one character portrait for a pixel-art profile picture: who it is (an animal, robot or person tied to the idea), its colours, and one or two accessories from the idea, such as shades, a cap, headphones or a gold chain' }
   else delete p.pixel_art
-  return { ...TOOL, input_schema: { ...TOOL.input_schema, properties: p } }
+  return { ...TOOL, input_schema: { ...TOOL.input_schema, properties: p, required: auto ? ['logo_kinds', ...TOOL.input_schema.required] : TOOL.input_schema.required } }
 }
 
-// Logo types the creator can pick. "auto" picks two different ones at random for variety.
+// Logo types the creator can pick. With "auto" the writer chooses two that suit the idea.
 const LOGO_TYPES = {
   symbol: 'one iconic object from the idea drawn as a single bold flat silhouette, with a few clean geometric cut-outs that define it (think of a revolver cylinder drawn as a scalloped disc with round holes): recognisable at a glance, no outline strokes',
   letter: 'a modern split monogram of the first letter of the ticker: the letter built from chunky pieces with even gaps and softly rounded outer corners, the negative space forming a small deliberate shape that hints at the idea, still readable as the letter at very small sizes',
@@ -122,9 +127,8 @@ const LOGO_TYPES = {
   emblem: 'a round badge: a thick circular ring with a simple scene or element from the idea inside it (for example a wave, a horizon, a mountain or a chart line), the inner element flowing to the ring edges',
   '3d': 'a chunky, rounded object with depth: build it from overlapping rounded volumes so it reads as a 3D toy-like form'
 }
-// pixel art only when the creator picks Pixel: Surprise me never turns a normal logo into pixel art
-const AUTO_POOL = ['symbol', 'letter', 'mascot', 'emblem', '3d']
-const pick2 = () => { const a = AUTO_POOL[Math.floor(Math.random() * AUTO_POOL.length)]; let b; do { b = AUTO_POOL[Math.floor(Math.random() * AUTO_POOL.length)] } while (b === a); return [a, b] }
+// Letters and pixel art are only drawn when the creator picks them: an initial says nothing about the idea.
+const AUTO_HOW = 'Pick by the idea: mascot when it has an agent, animal or character, symbol when it is about a thing or an action, emblem when it is about a place, a club or a community, 3d when it is a toy, food or product.'
 // keep a 16x16 pixel grid only if it is well formed
 function cleanPixel(p) {
   if (!p || typeof p !== 'object' || !Array.isArray(p.rows) || !p.palette) return undefined
@@ -171,8 +175,9 @@ export default async function handler(req, res) {
   const myTicker = String(body.ticker || '').replace(/^\$/, '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10)
   const mine = myName || myTicker
   const logoType = LOGO_TYPES[body.logo] ? body.logo : 'auto'
-  const [typeA, typeB] = logoType === 'auto' ? pick2() : [logoType, logoType]
-  const logoBrief = `\nLogo brief: concept A (logo_paths) is ${LOGO_TYPES[typeA]}${typeA === 'letter' ? ', constructed as ' + LETTER_CUTS[Math.floor(Math.random() * LETTER_CUTS.length)] : ''}. The mark must be original: never recreate or closely resemble the logo of an existing company or project. Concept B is drawn by an image model from logo_image_prompt_b as ${LOGO_TYPES[typeB]}${typeA === typeB ? ', but a clearly different idea and composition from concept A' : ''}. Both must show what the TOKEN IDEA is about, the thing it actually does or is (for an AI agent: the agent itself combined with its subject, e.g. a robot head with a scanning eye for a wallet checker), and fit the name. Never introduce an animal, character or object that neither the idea nor the name is literally about, and never pick a metaphor that needs explaining. One main subject only, no scenes, no extra objects. Do NOT use shields, up arrows, trend lines, candlesticks, bar charts, rockets, generic coins with a dollar sign or circuit patterns unless the name itself is literally about that thing. logo_image_prompt describes concept A for an image model in at most 30 words: exactly one main subject from the idea, named plainly, and its shape, no style words about colour or rendering.`
+  const auto = logoType === 'auto'
+  let typeA = logoType, typeB = logoType
+  const logoBrief = `\nLogo brief: concept A (logo_paths) is ${auto ? 'the type you choose in logo_kinds.a' : LOGO_TYPES[typeA]}${typeA === 'letter' ? ', constructed as ' + LETTER_CUTS[Math.floor(Math.random() * LETTER_CUTS.length)] : ''}. The mark must be original: never recreate or closely resemble the logo of an existing company or project. Concept B is drawn by an image model from logo_image_prompt_b as ${auto ? 'the type you choose in logo_kinds.b' : LOGO_TYPES[typeB] + ', but a clearly different idea and composition from concept A'}.${auto ? ' ' + AUTO_HOW + ' The types are: ' + AUTO_KINDS.map(k => k + ' = ' + LOGO_TYPES[k]).join('; ') + '. Do not draw a letter, an initial or a monogram in either concept, and do not let the silhouette read as one.' : ''} Both must show what the TOKEN IDEA is about, the thing it actually does or is (for an AI agent: the agent itself combined with its subject, e.g. a robot head with a scanning eye for a wallet checker), and fit the name. Never introduce an animal, character or object that neither the idea nor the name is literally about, and never pick a metaphor that needs explaining. One main subject only, no scenes, no extra objects. Do NOT use shields, up arrows, trend lines, candlesticks, bar charts, rockets, generic coins with a dollar sign or circuit patterns unless the name itself is literally about that thing. logo_image_prompt describes concept A for an image model in at most 30 words: exactly one main subject from the idea, named plainly, and its shape, no style words about colour or rendering.`
 
   const ip = String(req.headers['x-real-ip'] || (req.headers['x-forwarded-for'] || '').split(',')[0] || 'unknown').trim()
   const lim = await charge('copy', user, ip, { user: Number(process.env.OUTPIX_FREE_COPY) || 2, ip: IP_LIMIT, global: GLOBAL_CAP, cooldown: COOLDOWN })
@@ -187,7 +192,7 @@ export default async function handler(req, res) {
         model: MODEL,
         max_tokens: 8000,
         system: 'You are Outpix, a copywriter for memecoin and token launches on Robinhood Chain, launched via the Pons launchpad. Write sharp, original, confident and bullish English copy for crypto Twitter: high energy, community-first, built to make people want to join. Do not add disclaimers such as "not financial advice", "DYOR", "not an investment" or "for entertainment only". Do not promise profits, returns or price targets; sell the story, the meme and the community instead. Keep hashtags out. Always answer by calling the launch_copy tool exactly once, with no other text.',
-        tools: [toolFor(typeA === 'pixel')],
+        tools: [toolFor(typeA === 'pixel', auto, typeA === 'letter')],
         tool_choice: { type: 'auto' },
         messages: [{ role: 'user', content: `Token idea: ${idea}\nVibe: ${VIBES[vibe]}` + logoBrief + (mine ? `\nThe creator already chose${myName ? ` the name "${myName}"` : ''}${myName && myTicker ? ' and' : ''}${myTicker ? ` the ticker $${myTicker}` : ''}. Put it first in names exactly as given${myName ? '' : ' (invent a fitting name for it)'}${myTicker ? '' : ' (invent a fitting ticker for it)'}, with why = a short line on why it works, then add 2 alternative ideas. Use this name and ticker everywhere else: tagline, bio, listing, thread and logo.` : '') }]
       })
@@ -197,6 +202,12 @@ export default async function handler(req, res) {
     let out = (data.content || []).find(c => c.type === 'tool_use')?.input
     if (!out) { const txt = (data.content || []).filter(c => c.type === 'text').map(c => c.text).join(''); const m = txt.match(/\{[\s\S]*\}/); if (m) { try { out = JSON.parse(m[0]) } catch {} } }
     if (!out) { console.error('copy empty', data.stop_reason); throw new Error('empty') }
+    if (auto) {
+      const k = out.logo_kinds || {}
+      typeA = AUTO_KINDS.includes(k.a) ? k.a : 'symbol'
+      typeB = AUTO_KINDS.includes(k.b) && k.b !== typeA ? k.b : typeA === 'mascot' ? 'symbol' : 'mascot'
+    }
+    delete out.logo_kinds
     out.logo_kind = typeA
     out.pixel_art = typeA === 'pixel' ? cleanPixel(out.pixel_art) : undefined
     if (out.pixel_art) out.logo_paths = [{ d: pixelPath(out.pixel_art) }]

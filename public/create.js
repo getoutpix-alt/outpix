@@ -720,11 +720,14 @@
   });
   // ---------- your launches (history) ----------
   var histEl=$('#hist'),histLoaded=false;
+  // the same look the launch has in its kit or in the gallery
+  function histArt(h){var c=h.copy||{},l=h.look||{};if(l.img)return window.outpixLogo.art({id:h.id,img:1});if(!h.look&&pixA(c))return pixelSVG(c.pixel_art,c);if(!c.logo_paths||!c.logo_paths.length)return '';
+    var k=c.logo_look||{},S=window.outpixLogo.STYLES,st=l.style||c._st||k.finish;if(!st||(Array.isArray(S)?!S.some(function(s){return s===st||s[0]===st||s.id===st}):!S[st]))st='chrome';return logoSVG(c.logo_paths,st,l.bg||c._bg||(st==='aura'&&k.mesh?'mesh:'+k.mesh:''))}
   function ago(t){var s=(Date.now()-t)/1000;if(s<60)return 'just now';if(s<3600)return Math.floor(s/60)+'m ago';if(s<86400)return Math.floor(s/3600)+'h ago';return Math.floor(s/86400)+'d ago'}
   function renderHist(){
     if(!histEl)return;if(!hist.length){histEl.innerHTML='';return}
     histEl.innerHTML='<div class="hhead"><span class="lbl">Your launches</span><span class="hint">Saved to your account \u00b7 last 20</span></div><div class="hlist">'+hist.map(function(h,i){var c=h.copy||{},n=(c.names&&c.names[0])||{};
-      return '<button class="hrow'+(h.id===currentId?' on':'')+'" data-h="'+i+'"><span class="hlogo">'+(c.logo_paths&&c.logo_paths.length?logoSVG(c.logo_paths,'chrome'):'')+'</span><span class="htxt"><b>'+esc(n.name||'Untitled')+' <i>$'+esc(String(n.ticker||'').replace(/^\$/,''))+'</i></b><span>'+esc(c.tagline||h.idea||'')+'</span></span><span class="hmeta">'+(sharedIds[h.id]?'<em>In gallery</em>':'')+ago(h.t)+'</span></button>'}).join('')+'</div>';
+      return '<button class="hrow'+(h.id===currentId?' on':'')+'" data-h="'+i+'"><span class="hlogo">'+histArt(h)+'</span><span class="htxt"><b>'+esc(n.name||'Untitled')+' <i>$'+esc(String(n.ticker||'').replace(/^\$/,''))+'</i></b><span>'+esc(c.tagline||h.idea||'')+'</span></span><span class="hmeta">'+(sharedIds[h.id]?'<em>In gallery</em>':'')+ago(h.t)+'</span></button>'}).join('')+'</div>';
   }
   if(histEl)histEl.addEventListener('click',function(e){var b=e.target.closest('[data-h]');if(!b)return;var h=hist[+b.dataset.h];if(!h)return;render(h.copy,h.id);renderHist();out.scrollIntoView({behavior:'smooth',block:'start'})});
   async function loadHist(){
