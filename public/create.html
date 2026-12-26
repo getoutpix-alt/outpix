@@ -28,24 +28,25 @@
 <section class="cp">
   <div class="wrap">
     <div class="eb">Launch Copy · Live beta</div>
-    <h2>Describe your token. <span>Get the words.</span></h2>
-    <p class="sub">Names, tagline, X bio, launch thread, Pons listing, logo, video, banner and stickers from one idea.</p>
+    <h2>What are you launching?</h2>
+    <p class="sub">One sentence is enough. You can change every part afterwards.</p>
 
-    <div class="card cform">
+    <div class="cgrid"><div class="card cform">
       <div class="remix" id="remix" hidden></div>
       <label class="lbl" for="idea">Your token idea</label>
       <textarea id="idea" maxlength="400" rows="3" placeholder="An AI agent that trades tokenized stocks on Robinhood Chain while you sleep"></textarea>
       <div class="crow"><span class="hint" id="cnt">0 / 400</span></div>
+      <div class="lbl" style="margin-top:18px">Vibe</div>
+      <div class="chips" id="vibes">
+        <span class="chip on" data-v="degen">Degen</span><span class="chip" data-v="clean">Clean</span><span class="chip" data-v="funny">Funny</span><span class="chip" data-v="serious">Serious</span>
+      </div>
+      <details class="copt"><summary>More options <span>Name, logo type, your own logo</span></summary><div>
       <label class="lbl" for="tname">Name &amp; ticker <span class="opt">optional</span></label>
       <div class="nt">
         <input id="tname" maxlength="40" autocomplete="off" placeholder="Name, e.g. Never Sell Bull">
         <div class="ntk"><span>$</span><input id="ttick" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="TICKER"></div>
       </div>
       <p class="nthint">Already have a name or ticker? We'll build everything around it. Leave empty and we'll suggest 3.</p>
-      <div class="lbl" style="margin-top:18px">Vibe</div>
-      <div class="chips" id="vibes">
-        <span class="chip on" data-v="degen">Degen</span><span class="chip" data-v="clean">Clean</span><span class="chip" data-v="funny">Funny</span><span class="chip" data-v="serious">Serious</span>
-      </div>
       <div class="lbl" style="margin-top:18px">Logo type</div>
       <div class="chips" id="ltypes">
         <span class="chip on" data-t="auto">Surprise me</span><span class="chip" data-t="symbol">Symbol</span><span class="chip" data-t="letter">Letter</span><span class="chip" data-t="mascot">Mascot</span><span class="chip" data-t="3d">3D</span><span class="chip" data-t="pixel">Pixel</span><span class="chip" data-t="emblem">Emblem</span>
@@ -56,12 +57,14 @@
         <span class="upt"><b>Already have a logo?</b><span>Drop it here or tap to upload. We'll use it in your video, banner and stickers. PNG, JPG, WebP or SVG, up to 5 MB.</span></span>
       </label>
       <div class="upd" id="upd" hidden><img id="upimg" alt="Your logo"><span class="upn"><b id="upn"></b><span>Stays in your browser, never uploaded.</span></span><button type="button" class="cpy" id="uprm">Remove</button></div>
+      </div></details>
       <div class="cgo">
         <button class="btn btn-w" id="go">Write my launch <span class="arr"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h8M7.5 3.5L11 7l-3.5 3.5"/></svg></span></button>
         <span class="hint" id="quota">Try one without signing in, then 2 free a day</span>
       </div>
       <div class="credits" id="credits"></div>
     </div>
+    <aside class="cside"><div class="csl" id="csl" aria-hidden="true"></div><h3>What you get</h3><ul><li>Three names with tickers, and a tagline</li><li>Logo concepts in 11 finishes</li><li>Launch video and animated logo</li><li>X banner, profile picture and post image</li><li>X bio, launch thread and Pons listing</li><li>Stickers and memes</li></ul><p>It takes about 20 seconds.</p></aside></div>
 
     <div id="out" class="cout"></div>
     <div id="hist" class="hist"></div>

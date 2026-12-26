@@ -2,6 +2,14 @@
 
 What shipped on [outpix.xyz](https://www.outpix.xyz), newest first.
 
+## 2026-12-27: AI voice and a new look
+
+- AI voice in Video Studio, picked in the community vote: six voices read one line per scene, and the music dips under them.
+- Scenes stretch to fit the spoken line, and AI scripts now come with narration you can edit.
+- New homepage: type your idea right there and the launch starts. A sample kit shows the logo, banner, bio and video, drawn live.
+- New header links on desktop, plainer labels and calmer headings on every page.
+- Create page: idea first. Name, ticker, logo type and logo upload moved under More options.
+
 ## 2026-12-26: Video Studio, holder perks, burn tracker and colour logos
 
 - Launch on Pons: take a result live on Robinhood Chain from the Create page. Pons pays the gas and the launch fee. Creator fees go to your wallet.

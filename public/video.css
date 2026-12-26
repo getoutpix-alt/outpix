@@ -75,3 +75,19 @@
 
 .th em{font-style:normal;font-size:11px;font-weight:600;color:#f1c765;margin-left:7px}.pro .th em{display:none}
 .pron{margin-top:14px;padding:16px;border-radius:16px;border:1px solid rgba(241,199,101,.35);background:rgba(241,199,101,.06)}.pron b{font-size:15px}.pron p{font-size:14px;line-height:1.5;color:var(--tx2);margin:6px 0 14px}
+
+/* AI voice */
+.vot{margin:-2px 0 14px!important}
+.vov{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.vov button{text-align:left;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.02);min-width:0}
+.vov button:hover{border-color:rgba(255,255,255,.24)}
+.vov b{display:block;font-weight:600;font-size:15px}.vov span{display:block;font-size:13px;color:var(--tx2)}
+.vov [aria-pressed=true]{background:#fff;color:#000;border-color:#fff}.vov [aria-pressed=true] span{color:#55555c}
+.vol{margin-top:16px;border-top:1px solid rgba(255,255,255,.08)}
+.vol label{display:grid;grid-template-columns:72px minmax(0,1fr);align-items:start;border-bottom:1px solid rgba(255,255,255,.08)}
+.vol span{font-size:13.5px;color:var(--tx2);padding-top:13px}
+.vol textarea{width:100%;background:none;border:0;border-radius:0;outline:0;color:#fff;font:400 15.5px/1.45 var(--sans);padding:11px 0;resize:none;overflow:hidden;min-height:0}
+.vol label:focus-within span{color:#fff}
+.airow .hint.bad{color:#ffb4a8}
+.vok{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;font-size:14px;color:#d4d4da}.vok[hidden]{display:none}.vok .cpy{flex:none}
+@media(max-width:640px){.vov{grid-template-columns:1fr 1fr}}

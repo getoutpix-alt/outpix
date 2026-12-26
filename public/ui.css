@@ -1,0 +1,62 @@
+/* Shared interface layer, loaded last on every page: navigation, headings, labels, focus. */
+:root{--bg:#060607;--mu:#85858f}
+html{background:var(--bg)}
+body::before{background:radial-gradient(60vw 46vh at 50% -12%,rgba(255,255,255,.085),transparent 70%)}
+h1,h2,h1 span,h2 span{background:none;color:#fff}
+.cta-box h2 span{color:#000}
+h2{text-wrap:balance}
+/* plain labels: sentence case, body face */
+.lbl,.lk,.hint,.ft-cols h5,.msl,.gedl,.gedit label,.crk,.gmeta,.livecard .lv,.lpill,.tback,.tr.th,.rs .rk,.tag,.tier .n,.ft-status,.gchk{font-family:var(--sans);text-transform:none;letter-spacing:0}
+.lbl,.lk{font-size:14px;font-weight:500;color:#c9c9d1}
+.hint{font-size:13.5px}
+.ft-cols h5,.msl{font-size:14px}
+.gmeta{font-size:12.5px}
+.eb{display:none}
+.chip{font-family:var(--sans);font-size:14px;font-weight:500;padding:8px 14px;min-height:36px}
+.cpy{font-family:var(--sans);font-size:13px;border-radius:9px;padding:7px 12px}
+.pill,.tagc{font-family:var(--sans)}
+.card:hover{transform:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.btn-w,.btn-w:hover,.chip.on,.bnav a.on{box-shadow:none}
+.btn-w:hover{background:#dcdce2}
+:where(a,button,input,textarea,select,summary,[tabindex]):focus-visible{outline:2px solid #fff;outline-offset:3px}
+textarea:focus-visible,input:focus-visible{outline:none}
+.gpage h1,.cp h2{max-width:none}
+
+/* desktop: links in the header, no floating bar */
+.tnav{display:none}
+@media(min-width:960px){
+  .bnav{display:none}
+  body{padding-bottom:0}.ft{padding-bottom:24px!important}
+  .top-in{gap:36px}
+  .tnav{display:flex;align-items:center;gap:4px;margin-right:auto}
+  .tnav a{padding:9px 13px;border-radius:11px;font-size:14.5px;font-weight:500;color:#b2b2ba;transition:color .15s,background .15s}
+  .tnav a:hover{color:#fff;background:rgba(255,255,255,.06)}
+  .tnav a.on{color:#fff}
+  .msbg{background:rgba(0,0,0,.35);backdrop-filter:none;-webkit-backdrop-filter:none}
+  .mspan{top:72px;bottom:auto;border:1px solid #2a2a30;border-radius:24px;transform:translate(-50%,-10px);opacity:0;transition:transform .22s,opacity .18s;padding:18px}
+  .msheet.on .mspan{transform:translate(-50%,0);opacity:1}
+  .msgrab{display:none}
+}
+.ft-word{font-size:clamp(80px,15vw,210px);margin:40px 0 6px}
+@media(max-width:820px){.ft-word{display:none}.ft-bot{margin-top:36px}}
+
+@media(max-width:640px){.copt summary{flex-wrap:wrap}.copt summary span{order:3;flex-basis:100%;margin-top:-8px;font-size:14px}}
+.lpage section{padding-top:0;padding-bottom:0}.lpage .lcard{padding:26px}.lpage>section+section{margin-top:18px}.lpage .lhero{padding:64px 0 30px}
+/* create: idea first, everything else on request */
+.cgrid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:56px;align-items:start}
+.cform{margin-top:32px;max-width:none}
+.copt{margin-top:20px;border-top:1px solid var(--bd);border-bottom:1px solid var(--bd)}
+.copt summary{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 2px;cursor:pointer;font-size:15px;font-weight:500;list-style:none}
+.copt summary::-webkit-details-marker{display:none}
+.copt summary::after{content:"";width:9px;height:9px;border:solid #9a9aa4;border-width:0 1.8px 1.8px 0;transform:rotate(45deg) translate(-3px,-3px);flex:none;transition:transform .2s}
+.copt[open] summary::after{transform:rotate(225deg) translate(-3px,-3px)}
+.copt summary span{color:var(--mu);font-weight:400}
+.copt>div{padding:4px 0 22px}
+.cside{margin-top:32px;padding-top:4px}
+.csl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:24px}
+.csl svg{display:block;width:100%;height:auto}
+.cside h3{font:600 20px var(--disp);letter-spacing:-.03em}
+.cside ul{list-style:none;margin-top:14px}
+.cside li{padding:11px 0;border-top:1px solid var(--bd);font-size:15px;color:#d2d2d9}
+.cside p{font-size:13.5px;color:var(--mu);margin-top:14px}
+@media(max-width:1000px){.cgrid{grid-template-columns:1fr}.cside{display:none}}

@@ -1,6 +1,6 @@
 // "More" sheet behind the gear in the bottom nav: everything that does not fit in five tabs.
 (function () {
-  var nav = document.querySelector('.bnav'), btn = nav && nav.querySelector('[data-more]')
+  var nav = document.querySelector('.bnav'), btn = nav && nav.querySelector('[data-more]'), top = document.querySelector('.tnav [data-more]')
   if (!btn) return
   var I = function (p) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>' }
   var app = /\/app(\.html)?$/.test(location.pathname), pre = app ? '' : 'app'
@@ -28,7 +28,7 @@
   document.body.appendChild(el)
   function open() { el.classList.add('on'); el.setAttribute('aria-hidden', 'false'); document.body.classList.add('msopen') }
   function close() { el.classList.remove('on'); el.setAttribute('aria-hidden', 'true'); document.body.classList.remove('msopen') }
-  btn.addEventListener('click', function (e) { e.preventDefault(); el.classList.contains('on') ? close() : open() })
+  ;[btn, top].forEach(function (b) { if (b) b.addEventListener('click', function (e) { e.preventDefault(); el.classList.contains('on') ? close() : open() }) })
   el.querySelector('.msbg').addEventListener('click', close)
   el.querySelector('.mshd button').addEventListener('click', close)
   el.querySelectorAll('.msg a').forEach(function (a) { a.addEventListener('click', function () { setTimeout(close, 60) }) })
@@ -38,6 +38,9 @@
   pan.addEventListener('touchstart', function (e) { y0 = e.touches[0].clientY }, { passive: true })
   pan.addEventListener('touchmove', function (e) { if (y0 == null) return; var d = e.touches[0].clientY - y0; if (d > 0) pan.style.transform = 'translate(-50%,' + d + 'px)' }, { passive: true })
   pan.addEventListener('touchend', function (e) { var d = (e.changedTouches[0].clientY - (y0 || 0)); pan.style.transform = ''; y0 = null; if (d > 80) close() })
+  // header links on the app page: Studio and Pricing are tabs
+  function tops() { document.querySelectorAll('.tnav a[data-h]').forEach(function (a) { a.classList.toggle('on', app && (location.hash.slice(1) || 'studio') === a.dataset.h) }) }
+  window.addEventListener('hashchange', tops); tops()
   // on the app page, light up More when a tab inside it is open
   function mark() { if (!app) return; var h = location.hash.slice(1); btn.classList.toggle('on', ['pay', 'token', 'roadmap'].indexOf(h) > -1) }
   window.addEventListener('hashchange', mark); mark()

@@ -26,9 +26,10 @@ const TOOL = {
             kicker: { type: 'string', description: 'Optional tiny label above, max 24 characters.' },
             title: { type: 'string', description: 'Max 60 characters. Wrap one key word in *asterisks* to colour it.' },
             body: { type: 'string', description: 'Max 110 characters. For list: one point per line, max 40 characters each.' },
+            voice: { type: 'string', description: 'What a narrator says during this scene: one natural spoken sentence that adds to the screen text instead of repeating it. Max 100 characters. No symbols, no asterisks.' },
             seconds: { type: 'number', description: '2 to 5' }
           },
-          required: ['kind', 'title', 'body', 'seconds']
+          required: ['kind', 'title', 'body', 'voice', 'seconds']
         }
       }
     },
@@ -55,7 +56,7 @@ export default async function handler(req, res) {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-api-key': KEY, 'anthropic-version': '2023-06-01' },
       body: JSON.stringify({
-        model: MODEL, max_tokens: 1500,
+        model: MODEL, max_tokens: 2200,
         system: 'You are a motion designer and copywriter for product and token launch videos posted on X. Write a tight script with a strong first scene, one idea per scene, and a clear ending. Short plain words, confident, no hype clichés, no emoji, no hashtags. Write in the language of the request. Use only facts, numbers, dates and links that are in the request: never invent statistics, partners, audits, dates, prices or websites. Use a stat scene only if the request contains a number. No price predictions or promises of profit. No real people. Pick a look that suits the subject. Always answer with the video tool.',
         tools: [TOOL], tool_choice: { type: 'auto' },
         messages: [{ role: 'user', content: `Project: ${name || 'not named'}${ticker ? ` ($${ticker})` : ''}\nVideo request: ${idea}` }]
@@ -65,7 +66,7 @@ export default async function handler(req, res) {
     if (!r.ok) { console.error('text ai', r.status, data?.error?.message); throw new Error('upstream') }
     const out = (data.content || []).find(c => c.type === 'tool_use')?.input
     const scenes = (Array.isArray(out?.scenes) ? out.scenes : []).filter(s => s && s.title).slice(0, 7).map(s => ({
-      kind: pick(s.kind, KINDS), kicker: clean(s.kicker, 30), title: clean(s.title, 90), body: clean(s.body, 260),
+      kind: pick(s.kind, KINDS), kicker: clean(s.kicker, 30), title: clean(s.title, 90), body: clean(s.body, 260), say: clean(s.voice, 160).replace(/\*/g, ''),
       dur: Math.min(6, Math.max(2, Math.round((Number(s.seconds) || 3) * 2) / 2))
     }))
     if (scenes.length < 2) throw new Error('empty')

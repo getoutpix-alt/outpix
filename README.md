@@ -15,6 +15,7 @@ The AI studio for token launches on Robinhood Chain. Live at [outpix.xyz](https:
   - `logo.js`, `mascot.js`, `stickers.js` — image logos, mascots and sticker packs
   - `memes.js` — meme sets
   - `video.js` — scripts for the Video Studio
+  - `voice.js` — AI voice for the Video Studio, one clip per scene
   - `burns.js` — every $OUTPIX burn, read from the chain
   - `page.js` — holder extras on token pages
   - `launch.js` — launches a saved result on Pons through the [Pons Launch API](https://docs.ponsfamily.com/launch-api/overview.md)

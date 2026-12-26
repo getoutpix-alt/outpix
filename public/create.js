@@ -838,4 +838,10 @@
     }catch(e){fail(e.message)}
     busy=false;go.disabled=false;go.innerHTML=label;
   });
+  // sample finishes beside the form
+  var csl=document.getElementById('csl');if(csl)csl.innerHTML=['navy','aura','chrome','gold'].map(function(k){return logoSVG(['M18 12L39 23H61L82 12V58A32 32 0 0 1 18 58Z','M36 34a12 12 0 1 0 .01 0Z','M64 34a12 12 0 1 0 .01 0Z','M36 41a5 5 0 1 0 .01 0Z','M64 41a5 5 0 1 0 .01 0Z','M50 58L56 65L50 73L44 65Z'],k)}).join('');
+  // sent here by the homepage prompt: start as soon as login has loaded, or after six seconds without it
+  (function(){var go1;try{go1=sessionStorage.getItem('opx_go');sessionStorage.removeItem('opx_go')}catch(e){}if(!go1||idea.value.trim().length<3)return;
+    go.disabled=true;go.firstChild.textContent='Starting\u2026 ';
+    (function w(){var A=window.outpixAuth;if((A&&A.ready)||performance.now()>6200){go.disabled=false;go.innerHTML=label;go.click();return}setTimeout(w,150)})()})();
 })();

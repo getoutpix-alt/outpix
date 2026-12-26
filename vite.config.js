@@ -21,6 +21,9 @@ const stdNav = (s, f) => s.replace(/<nav class="bnav"[^>]*>[\s\S]*?<\/nav>/, () 
   const items = [['Explore', 'index.html'], ['Create', 'create'], ['Gallery', 'gallery'], ['Studio', app ? '#studio" data-p="studio' : 'app#studio'], ['More', '#more" data-more="1']]
   return '<nav class="bnav" aria-label="Main">\n' + items.map(([l, h]) => `  <a href="${h}"${on === l ? ' class="on"' : ''}><svg></svg>${l}</a>`).join('\n') + '\n</nav>'
 })
+// Header links for wide screens. Phones use the bottom bar.
+const TOP = [['Create', 'create', 'create.html'], ['Video Studio', 'video', 'video.html'], ['Gallery', 'gallery', 'gallery.html token.html'], ['$OUTPIX', 'launch', 'launch.html burns.html'], ['Pricing', 'app#pay', '', 'pay'], ['Docs', 'docs', 'docs.html changelog.html'], ['More', '#more', '']]
+const topNav = (s, f) => s.replace(/(<header class="top">[\s\S]*?class="logo"[\s\S]*?<\/a>)/, m => m + '\n    <nav class="tnav" aria-label="Site">' + TOP.map(([l, h, on, tab]) => `<a href="${f === 'app.html' && tab ? '#' + tab : h}"${on.split(' ').includes(f) ? ' class="on"' : ''}${tab ? ` data-h="${tab}"${f === 'app.html' ? ` data-p="${tab}"` : ''}` : ''}${l === 'More' ? ' data-more="1"' : ''}>${l}</a>`).join('') + '</nav>')
 const navIcons = s => s.replace(/(<nav class="bnav"[^>]*>)([\s\S]*?)(<\/nav>)/, (m, a, body, c) =>
   a + body.replace(/<a ([^>]*)>\s*<svg[\s\S]*?<\/svg>\s*([A-Za-z]+)\s*<\/a>/g, (mm, attrs, label) =>
     `<a ${attrs} aria-label="${label}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONS[label] || ''}</svg><span>${label}</span></a>`) + c)
@@ -89,14 +92,14 @@ const brand = () => ({
       let s = fs.readFileSync(p, 'utf8')
       if (s.includes('href="fx.css"')) continue
       s = s.replace(/<img src="logo\.svg"/g, '<img src="logo-3d.webp"')
-      s = navIcons(stdNav(s, f))
+      s = topNav(navIcons(stdNav(s, f)), f)
       s = seo(s, f)
       s = s.replace(/<link rel="icon"[^>]*>/, '<link rel="icon" href="/favicon.ico" sizes="48x48">\n<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">\n<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">')
       s = s.split('X and Telegram live').join('X community live')
       // launch wiring: contract field and buy buttons switch on from launch.js
       if (/<footer>[\s\S]*?<\/footer>/.test(s)) s = s.replace(/<footer>[\s\S]*?<\/footer>/, FOOTER)
       else s = s.replace('<nav class="bnav"', FOOTER + '\n\n<nav class="bnav"')
-      s = s.replace('</head>', '<link rel="stylesheet" href="fx.css">\n</head>')
+      s = s.replace('</head>', '<link rel="stylesheet" href="fx.css">\n<link rel="stylesheet" href="ui.css">\n</head>')
       if (!s.includes('src="launch.js"')) s = s.replace('<div class="toast"', '<script src="launch.js"></script>\n<div class="toast"')
       if (s.includes('class="bnav"') && !s.includes('src="more.js"')) s = s.replace('</body>', '<script src="more.js"></script>\n</body>')
       if (s.includes('assets/wallet.js') && !s.includes('src="notify.js"')) s = s.replace('</body>', '<script src="notify.js"></script>\n</body>')

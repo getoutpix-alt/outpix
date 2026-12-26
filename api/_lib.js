@@ -83,14 +83,14 @@ export const RPC = 'https://rpc.mainnet.chain.robinhood.com'
 export const USDG = '0x5fc5360d0400a0fd4f2af552add042d716f1d168'
 export const TREASURY = (process.env.OUTPIX_TREASURY || '0x9C10b907f507cF6738d94E101A7Cd0ce46707fe0').toLowerCase()
 export const TOKEN_CA = (process.env.OUTPIX_TOKEN_CA || '').toLowerCase()
-export const COSTS = { copy: 1, mascot: 2, stk: 6, meme: 1, vid: 1 }
+export const COSTS = { copy: 1, mascot: 2, stk: 6, meme: 1, vid: 1, voice: 1 }
 export const PACKS = [{ usdg: 5, credits: 25 }, { usdg: 20, credits: 120 }, { usdg: 50, credits: 350 }]
 export const RATE = 5 // credits per USDG for amounts that don't match a pack
 // $OUTPIX packs "tokens:credits,...". Priced a little better than USDG; update the env var when the price moves a lot.
 export const TOKEN_PACKS = String(process.env.OUTPIX_TOKEN_PACKS || '1000000:30,4000000:150,10000000:420').split(',').map(x => x.split(':').map(Number)).filter(p => p[0] > 0 && p[1] > 0).map(([tokens, credits]) => ({ tokens, credits }))
 export const TOKEN_RATE = Number(process.env.OUTPIX_TOKEN_RATE) || 30 // credits per 1M $OUTPIX for amounts that don't match a pack
-// Video Studio limits by holder level: free scripts a day and longest video in seconds
-export const VIDEO_PERKS = { none: { scripts: 3, seconds: 60 }, holder: { scripts: 8, seconds: 90 }, premium: { scripts: 15, seconds: 120 } }
+// Video Studio limits by holder level: free scripts and AI voices a day, and longest video in seconds
+export const VIDEO_PERKS = { none: { scripts: 3, voices: 2, seconds: 60 }, holder: { scripts: 8, voices: 5, seconds: 90 }, premium: { scripts: 15, voices: 10, seconds: 120 } }
 const perksFor = (daily, bal) => { const premium = bal >= PREMIUM_MIN, noMark = daily > 0; return { noMark, premium, page: noMark || premium, video: VIDEO_PERKS[premium ? 'premium' : noMark ? 'holder' : 'none'] } }
 export const PREMIUM_MIN = Number(process.env.OUTPIX_PREMIUM_MIN) || 2000000 // holder-only finishes unlock here
 // "min_tokens:daily_credits,..." e.g. 500000:5 means holding 500K $OUTPIX gives 10 credits every day

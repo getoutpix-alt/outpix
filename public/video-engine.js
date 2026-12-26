@@ -241,6 +241,17 @@
     return await new Promise(function (res, rej) { a.oncomplete = function (ev) { res(ev.renderedBuffer) }; var p = a.startRendering(); if (p && p.then) p.then(res, rej) })
   }
 
+  // Music plus AI voice. V.clips maps a scene id to its spoken line, so a line always starts with its scene. Music dips under the voice.
+  async function soundtrack(p, D, V) {
+    var m = p.music !== 'none' ? await music(p.music, D).catch(function () { return null }) : null, at = 0, L = []
+    p.scenes.forEach(function (s) { var b = V && V.clips && V.clips[s.id]; if (b) L.push({ b: b, t: at + .2, end: at + s.dur + .15 }); at += s.dur })
+    if (!L.length) return m
+    var OA = window.OfflineAudioContext || window.webkitOfflineAudioContext, a = new OA(2, Math.ceil(D * 48000), 48000), cp = a.createDynamicsCompressor(); cp.connect(a.destination)
+    if (m) { var ms = a.createBufferSource(), mg = a.createGain(), g = mg.gain, lo = .26, up = L[0].t >= .5; ms.buffer = m; ms.connect(mg); mg.connect(cp); g.setValueAtTime(up ? 1 : lo, 0); L.forEach(function (x, i) { var e = Math.min(x.t + x.b.duration, x.end, D), n = L[i + 1]; if (up) { g.setValueAtTime(1, Math.max(0, x.t - .35)); g.linearRampToValueAtTime(lo, x.t); up = false } if (!n || n.t - e > .9) { g.setValueAtTime(lo, e); g.linearRampToValueAtTime(1, Math.min(D, e + .45)); up = true } }); ms.start() }
+    L.forEach(function (x) { if (x.t >= D) return; var s = a.createBufferSource(), v = a.createGain(), e = Math.min(x.end, D); s.buffer = x.b; s.connect(v); v.connect(cp); v.gain.setValueAtTime(1.15, 0); if (x.t + x.b.duration > e) { v.gain.setValueAtTime(1.15, Math.max(x.t, e - .12)); v.gain.linearRampToValueAtTime(0, e) } s.start(x.t); s.stop(e) })
+    return await new Promise(function (res, rej) { a.oncomplete = function (ev) { res(ev.renderedBuffer) }; var q = a.startRendering(); if (q && q.then) q.then(res, rej) })
+  }
+
   // ---------- export ----------
   async function pickVideo(W, H) {
     if (!window.VideoEncoder || !window.VideoFrame) return null
@@ -251,7 +262,7 @@
   var REC = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'], tick = function () { return new Promise(function (r) { setTimeout(r, 0) }) }
   async function render(p, A, on, stop) { // on(progress), stop() returns true to cancel
     var R = RATIOS[p.ratio] || RATIOS.square, W = R[1], H = R[2], D = total(p), N = Math.round(D * 30), cv = document.createElement('canvas'); cv.width = W; cv.height = H; var c = cv.getContext('2d', { alpha: false })
-    var buf = p.music !== 'none' ? await music(p.music, D).catch(function () { return null }) : null, V = await pickVideo(W, H), U = buf ? await pickAudio() : null
+    var buf = await soundtrack(p, D, A.voice), V = await pickVideo(W, H), U = buf ? await pickAudio() : null
     var rt = REC.find(function (x) { return window.MediaRecorder && MediaRecorder.isTypeSupported(x) }), canRec = !!(rt && cv.captureStream)
     if (V && (U || !buf || !canRec || rt.indexOf('mp4') < 0)) {
       var M = window.Mp4Muxer, tg = new M.ArrayBufferTarget(), opt = { target: tg, video: { codec: 'avc', width: W, height: H, frameRate: 30 }, fastStart: 'in-memory', firstTimestampBehavior: 'offset' }; if (U) opt.audio = { codec: 'aac', sampleRate: 48000, numberOfChannels: 2 }
@@ -274,5 +285,5 @@
       r.start(250); src && src.start(); var t0 = performance.now(); (function f() { var t = (performance.now() - t0) / 1000; if (stop && stop()) { cancel = true; return r.stop() } draw(c, W, H, p, Math.min(t, D - .001), A); on && on(Math.min(1, t / D), true); if (t < D) requestAnimationFrame(f); else setTimeout(function () { r.stop() }, 120) })()
     })
   }
-  window.outpixVideo = { draw: draw, total: total, at: at, render: render, music: music, THEMES: THEMES, FONTS: FONTS, MOTIONS: MOTIONS, RATIOS: RATIOS, KINDS: KINDS, MUSIC: MUSIC, clear: function () { cache = {} } }
+  window.outpixVideo = { draw: draw, total: total, at: at, render: render, music: music, soundtrack: soundtrack, THEMES: THEMES, FONTS: FONTS, MOTIONS: MOTIONS, RATIOS: RATIOS, KINDS: KINDS, MUSIC: MUSIC, clear: function () { cache = {} } }
 })()

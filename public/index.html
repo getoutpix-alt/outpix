@@ -13,209 +13,107 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="explore.css">
-<style>
-.hero{padding:72px 0 90px;text-align:center;position:relative;overflow:hidden;border-bottom:1px solid var(--bd)}
-.hero::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:22px 22px;mask-image:radial-gradient(ellipse 70% 60% at 50% 40%,#000,transparent);-webkit-mask-image:radial-gradient(ellipse 70% 60% at 50% 40%,#000,transparent);pointer-events:none}
-.lead{font-size:19px;color:var(--tx2);max-width:560px;margin:0 auto 30px}
-.stage{display:grid;grid-template-columns:1fr 70px auto 70px 1fr;align-items:center;margin-top:64px;text-align:left;position:relative}
-.panel{background:var(--s1);border:1px solid var(--bd);border-radius:22px;padding:20px}
-.field{background:#000;border:1px solid var(--bd2);border-radius:12px;padding:12px 14px;font-size:14px;min-height:66px;color:var(--tx);font-family:var(--mono)}
-.caret{display:inline-block;width:7px;height:15px;background:var(--w);vertical-align:-2px;animation:blink 1s steps(2) infinite}
-.wire{height:2px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.5) 0 6px,transparent 6px 12px);background-size:24px 2px;animation:flow 1s linear infinite;opacity:.5}
-@keyframes flow{to{background-position:24px 0}}
-.frame{padding:16px;border-radius:26px;background:linear-gradient(180deg,#232327,#141416);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 0 6px #0C0C0E,0 0 0 7px #26262A,0 30px 60px rgba(0,0,0,.7)}
-.px{display:grid;grid-template-columns:repeat(12,22px);gap:3px;background:#000;padding:10px;border-radius:14px;cursor:crosshair;touch-action:none}
-.px i{width:22px;height:22px;border-radius:4px;background:#141416;transition:background .25s;display:block}
-.px i:hover{background:#2A2A2F}
-.px i.on{background:var(--w)}
-.px i.pop{animation:pop .35s ease}
-.frame-foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-family:var(--mono);font-size:11px;color:var(--mu)}
-.frame-foot button{font-family:var(--mono);font-size:11px;color:var(--tx2);padding:4px 8px;border:1px solid var(--bd2);border-radius:8px}
-.frame-foot button:hover{color:var(--w);border-color:var(--w)}
-.files{list-style:none;display:grid;gap:8px}
-.files li{display:flex;align-items:center;gap:12px;background:#000;border:1px solid var(--bd);border-radius:12px;padding:10px 12px;opacity:.35;transform:translateX(-6px);transition:all .4s}
-.files li.in{opacity:1;transform:none}
-.files .th{width:30px;height:30px;border-radius:8px;background:var(--s3);display:grid;place-items:center;flex:none}
-.files .nm{flex:1;font-family:var(--mono);font-size:12.5px}
-.files .ok{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--mu);display:grid;place-items:center;font-size:10px;color:transparent;transition:all .3s}
-.files li.in .ok{background:var(--w);border-color:var(--w);color:#000}
-.cost{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;color:var(--mu);margin-top:12px}
-.cost b{color:var(--w);font-weight:500}
-.gen{width:100%;justify-content:space-between}
-@media (max-width:1060px){.stage{grid-template-columns:1fr;gap:20px;max-width:440px;margin-left:auto;margin-right:auto}.wire{display:none}.frame{justify-self:center}}
-@media (max-width:640px){.hero{padding:48px 0 64px}.px{grid-template-columns:repeat(12,19px);gap:2px;padding:8px}.px i{width:19px;height:19px}}
-</style>
+<link rel="stylesheet" href="home.css">
 </head>
 <body>
 
 <header class="top">
   <div class="wrap top-in">
     <a href="index.html" class="logo" aria-label="Outpix home"><img src="logo.svg" alt="" width="28" height="28">outpix</a>
-    <a href="app.html#studio" class="btn btn-w btn-sm">Open app <span class="arr"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h8M7.5 3.5L11 7l-3.5 3.5"/></svg></span></a>
+    <a href="create" class="btn btn-w btn-sm">Open app</a>
   </div>
 </header>
 
+<main>
 <section class="hero">
-  <div class="wrap">
-    <h1>Type a prompt.<br><span>Get a whole launch.</span></h1>
-    <p class="lead">Outpix is the AI studio for token launches. Logos, banners, launch videos, memes and the whole launch thread from one sentence, with 2 free launches every day.</p>
-    <div class="cta-row">
-      <a href="create" class="btn btn-w">Try Launch Copy <span class="arr"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h8M7.5 3.5L11 7l-3.5 3.5"/></svg></span></a>
-      <a href="app.html#studio" class="btn btn-o">Open app</a>
+  <div class="wrap hgrid">
+    <div class="hl">
+      <h1>Type a prompt. Get a whole launch.</h1>
+      <p class="lead">Describe your token in one sentence. Outpix makes the name, logo, banner, launch video, memes and thread, ready to post.</p>
+      <form class="ask" id="ask">
+        <label class="vh" for="hidea">Your token idea</label>
+        <textarea id="hidea" maxlength="400" rows="3" placeholder="Describe your token idea"></textarea>
+        <div class="askb"><span class="askn">Your first one is free, no sign in</span><button class="btn btn-w" type="submit">Write my launch</button></div>
+      </form>
+      <div class="tries"><span>Try an example</span><div id="tries"></div></div>
     </div>
-    <div class="ostats" id="ostats" hidden>
-      <div class="ost"><b data-k="creators">0</b><span>creators</span></div>
-      <div class="ost"><b data-k="launches">0</b><span>launch kits</span></div>
-      <div class="ost"><b data-k="logos">0</b><span>logos</span></div>
-      <div class="ost"><b data-k="mascots">0</b><span>mascots</span></div>
-      <div class="ost"><b data-k="stickers">0</b><span>stickers</span></div>
-      <div class="olive"><i></i>live · updates every minute</div>
-    </div>
-
-    <div class="stage">
-      <div class="panel">
-        <div class="lbl">Prompt</div>
-        <div class="field"><span id="typed"></span><span class="caret"></span></div>
-        <div class="chips" id="styles"><span class="chip on">Agent</span><span class="chip">Chart</span><span class="chip">Bull</span><span class="chip">Random</span></div>
-        <button class="btn btn-w gen" id="genBtn">Generate kit <span class="arr"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h8M7.5 3.5L11 7l-3.5 3.5"/></svg></span></button>
+    <figure class="kit" id="kit" aria-label="Sample launch kit">
+      <div class="kcard">
+        <div class="kban" id="kban"><div><b></b><span></span></div><i class="kmark"></i></div>
+        <div class="kid"><i class="kpfp" id="kpfp"></i><div class="kfin" id="kfin" role="group" aria-label="Logo finish"></div></div>
+        <div class="kname"><b id="kname"></b><span id="ktick"></span></div>
+        <p class="kbio" id="kbio"></p>
+        <div class="kpost"><p id="kpost"></p><canvas id="kvid" width="960" height="540" aria-label="Sample launch video"></canvas></div>
       </div>
-      <div class="wire"></div>
-      <div class="frame">
-        <div class="px" id="px"></div>
-        <div class="frame-foot"><span>tap pixels to draw</span><button id="clr">clear</button></div>
-      </div>
-      <div class="wire"></div>
-      <div class="panel">
-        <div class="lbl">Output</div>
-        <ul class="files" id="files">
-          <li><span class="th"><svg width="14" height="14" viewBox="0 0 14 14"><rect x="2" y="2" width="10" height="10" rx="2" fill="#fff"/></svg></span><span class="nm">logo.png</span><span class="ok">✓</span></li>
-          <li><span class="th"><svg width="14" height="14" viewBox="0 0 14 14"><rect x="1" y="4" width="12" height="6" rx="1" fill="none" stroke="#fff" stroke-width="1.4"/></svg></span><span class="nm">x-banner.png</span><span class="ok">✓</span></li>
-          <li><span class="th"><svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5" fill="none" stroke="#fff" stroke-width="1.4"/></svg></span><span class="nm">pfp.png</span><span class="ok">✓</span></li>
-          <li><span class="th"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 1l6 6-6 6-6-6z" fill="#fff"/></svg></span><span class="nm">stickers.zip</span><span class="ok">✓</span></li>
-          <li><span class="th"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M4 2l8 5-8 5z" fill="#fff"/></svg></span><span class="nm">launch-video.mp4</span><span class="ok">✓</span></li>
-        </ul>
-        <div class="cost"><span id="stat">ready</span><span>cost <b id="cost">0</b> credits</span></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="expack">
-  <div class="wrap">
-    <div class="eb rv">Launch Copy · live now</div>
-    <h2 class="rv">One sentence in. <span>A whole launch out.</span></h2>
-    <div class="exgrid rv">
-      <div class="exin">
-        <div class="lbl">You type</div>
-        <div class="exprompt">an AI agent that trades tokenized stocks on Robinhood Chain while you sleep</div>
-        <div class="lbl" style="margin-top:22px">Vibe</div>
-        <div class="chips"><span class="chip on">Degen</span><span class="chip">Clean</span><span class="chip">Funny</span><span class="chip">Serious</span></div>
-        <a href="create" class="btn btn-w" style="margin-top:26px">Try it free <span class="arr"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h8M7.5 3.5L11 7l-3.5 3.5"/></svg></span></a>
-        <p class="exnote">2 free launches a day · sample output, not a real token</p>
-      </div>
-      <div class="exout">
-        <div class="exlogo-wrap"><div class="exlogo" id="exlogo"></div><div class="chips exstyles" id="exstyles"></div></div>
-        <div class="excopy">
-          <div class="exname"><b>Bull Agent</b><span class="tk">$BULLAI</span></div>
-          <div class="extag">Trades while you sleep.</div>
-          <div class="exrow"><span class="lbl">X bio</span><p>An AI agent watching tokenized stocks on Robinhood Chain 24/7. No sleep, no panic, just signals.</p></div>
-          <div class="exrow"><span class="lbl">Thread · 1/5</span><p>Markets close. Agents don't. Meet $BULLAI, the always-on stock agent of Robinhood Chain.</p></div>
-          <div class="exfiles"><span>Logo · 11 styles</span><span>7s launch video</span><span>Pons listing</span><span>Mascot</span></div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="tokfeat">
-  <div class="wrap">
-    <div class="tkf rv">
-      <a class="tkf-art" href="launch" aria-label="$OUTPIX token page"><img src="favicon-512.png" alt="$OUTPIX" width="512" height="512" loading="lazy"></a>
-      <div class="tkf-tx">
-        <div class="tkf-live"><i></i>Live on Pons</div>
-        <h2>$OUTPIX</h2>
-        <p>The token behind Outpix. Hold it for free daily studio credits: 500K for 5 a day, 2M for 15, 10M for 50.</p>
-        <p class="tkf-on">Onchain: the token, payments, burns and launches. Offchain: the studio tools, which run on regular web servers.</p>
-        <div class="tkf-ca"><span>CA</span><code data-ca>0xa595bb280e72c0823075f158621be5db0b1b7ba3</code></div>
-        <div class="tkf-b"><a href="launch" class="btn btn-w" data-buy>Buy on Pons <span class="arr"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h8M7.5 3.5L11 7l-3.5 3.5"/></svg></span></a><a href="launch" class="btn btn-o">Token page</a></div>
-      </div>
-    </div>
+      <figcaption>Sample kit, not a real token. Tap a finish to restyle it.</figcaption>
+    </figure>
   </div>
 </section>
 
 <section class="fresh" id="fresh" hidden>
-  <div class="wrap">
-    <div class="eb">Brand concepts by creators, not listed tokens unless marked live</div>
-    <h2>Made with Outpix.</h2>
-    <div class="gstrip" id="gstrip"></div>
-    <a href="gallery" class="btn btn-o" style="margin-top:28px">See the gallery</a>
-  </div>
+  <div class="wrap shead"><div><h2>Made with Outpix</h2><p class="sub" id="made">Brand concepts by creators. Cards marked Live on Pons are real tokens.</p></div><a href="gallery" class="btn btn-o">See the gallery</a></div>
+  <div class="gstrip" id="gstrip"></div>
 </section>
 
-<section>
+<section class="vs">
   <div class="wrap">
-    <div class="eb rv">Why Outpix</div>
-    <h2 class="rv">Your token launches in minutes. <span>Your brand shouldn't take days.</span></h2>
-    <div class="grid g2">
-      <div class="card pad rv">
-        <div class="lbl" style="margin-bottom:14px">The old way</div>
-        <ul class="cmp old">
-          <li><span>Logo from a freelancer</span><span>$150 · 3 days</span></li>
-          <li><span>X banner + PFP</span><span>$80 · 2 days</span></li>
-          <li><span>Launch trailer</span><span>$200 · 5 days</span></li>
-          <li><span>Sticker pack</span><span>$60 · 2 days</span></li>
-          <li><span>Three AI subscriptions</span><span>$60 / month</span></li>
-        </ul>
-        <div class="tot"><span>Total</span><b style="color:var(--mu);text-decoration:line-through">$550</b></div>
-      </div>
-      <div class="card wh pad rv">
-        <div class="lbl" style="margin-bottom:14px">With Outpix</div>
-        <ul class="cmp">
-          <li><span>Full launch: copy, logos, banner, PFP, video</span><span>2 free a day, then 1 credit</span></li>
-          <li><span>Set of 6 memes</span><span>2 free a day, then 1 credit</span></li>
-          <li><span>AI mascot</span><span>1 free a day, then 2 credits</span></li>
-          <li><span>AI sticker pack</span><span>1 free a day, then 6 credits</span></li>
-          <li><span>Subscriptions</span><span>none</span></li>
-        </ul>
-        <div class="tot"><span>To start</span><b>$0</b></div>
+    <div class="shead"><div><h2>Write the line. Watch it move.</h2><p class="sub">Video Studio turns your words into launch videos in 1080p, with music and AI voice, for X and Telegram.</p></div><a href="video" class="btn btn-o">Open Video Studio</a></div>
+    <div class="vsbox">
+      <canvas id="vsc" width="1280" height="720" aria-label="Video preview"></canvas>
+      <div class="vsbar">
+        <label class="vh" for="vst">Your headline</label><input id="vst" maxlength="60" value="Your token deserves a real launch" autocomplete="off">
+        <div class="chips" id="vsk" role="group" aria-label="Video style"></div>
       </div>
     </div>
   </div>
 </section>
 
-<section style="padding-top:0">
-  <div class="wrap">
-    <div class="eb rv">Inside the app</div>
-    <h2 class="rv">Pick where to start.</h2>
-    <div class="card split g2 rv" style="margin-top:48px;display:grid">
-      <a class="go" href="app.html#studio"><span class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7-4.7-1.8 4.7-1.8z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/></svg></span><span><h4>Studio</h4><p>Launch kit, memes, launch videos</p></span><span class="ga">→</span></a>
-      <a class="go" href="app.html#pay"><span class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/></svg></span><span><h4>Pay</h4><p>Credits and packs</p></span><span class="ga">→</span></a>
-      <a class="go" href="app.html#token"><span class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/></svg></span><span><h4>$OUTPIX</h4><p>Holder tiers, burn, tokenomics</p></span><span class="ga">→</span></a>
-      <a class="go" href="app.html#roadmap"><span class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg></span><span><h4>Roadmap</h4><p>Build, launch, grow, expand</p></span><span class="ga">→</span></a>
+<section class="after">
+  <div class="wrap agrid">
+    <div class="apage">
+      <h2>Every launch gets its own page</h2>
+      <p class="sub">Share a launch and it has a public link with a preview card. Holders can add a banner, story, links and a video.</p>
+      <div class="pg" id="pg" aria-hidden="true"><div class="pgb"></div><div class="pgr"><i></i><div><b></b><span></span></div><u>Share</u></div><p></p></div>
+    </div>
+    <div class="apons">
+      <h2>Then take it live on Pons</h2>
+      <ol>
+        <li><b>Pick the name and logo</b><span>Your kit fills in the listing for you.</span></li>
+        <li><b>Choose where creator fees go</b><span>Use your own Pons key, or let Outpix launch it and pass the fees to your wallet.</span></li>
+        <li><b>Check, then launch</b><span>You see every detail before anything goes onchain. Pons pays the gas.</span></li>
+      </ol>
+      <a href="create" class="btn btn-o">Start a launch</a>
     </div>
   </div>
 </section>
 
-<section style="padding-top:0">
-  <div class="wrap">
-    <div class="cta-box rv">
-      <h2>Stop paying for days. <span>Pay for outputs.</span></h2>
-      <p>Your next launch is one sentence away, and the first two each day are free.</p>
-      <div class="cta-row">
-        <a href="app.html#studio" class="btn btn-w">Open app <span class="arr"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h8M7.5 3.5L11 7l-3.5 3.5"/></svg></span></a>
-        <a href="https://x.com/getoutpix" target="_blank" rel="noopener" class="btn btn-o">Follow on X</a>
-      </div>
+<section class="tok">
+  <div class="wrap tgrid">
+    <a class="tart" href="launch" aria-label="$OUTPIX token page"><img src="favicon-512.png" alt="" width="512" height="512" loading="lazy"></a>
+    <div>
+      <h2>Hold $OUTPIX, create every day</h2>
+      <p class="sub">Holding gives you studio credits that refresh daily. A full launch costs 1 credit.</p>
+      <dl class="tiers"><div><dt>500K+</dt><dd>5 credits a day</dd></div><div><dt>2M+</dt><dd>15 credits a day</dd></div><div><dt>10M+</dt><dd>50 credits a day</dd></div></dl>
+      <p class="tmore"><a href="burns"><b data-burn="pct">1.17%</b> of supply burned</a><span>Onchain: the token, payments, burns and launches. The studio tools run on regular servers.</span></p>
+      <code class="tca" data-ca>0xa595bb280e72c0823075f158621be5db0b1b7ba3</code>
+      <div class="cta-row"><a href="launch" class="btn btn-w" data-buy>Buy on Pons</a><a href="launch" class="btn btn-o">Token page</a></div>
     </div>
   </div>
 </section>
 
-<footer>
-  <div class="wrap">
-    <div class="foot"><span>© 2026 Outpix · Robinhood Chain</span><nav><a href="https://x.com/getoutpix" target="_blank" rel="noopener">X</a><a href="https://github.com/getoutpix-alt/outpix" target="_blank" rel="noopener">GitHub</a><a href="docs">Docs</a></nav></div>
-    <p class="legal">$OUTPIX is a utility token for accessing Outpix. Token prices move with the market, and features and timelines may evolve as Outpix grows.</p>
+<section class="price">
+  <div class="wrap pgrid">
+    <div><h2>Start free, pay per output</h2><p class="sub">No subscription. Paid credits never expire.</p><a href="app#pay" class="btn btn-o">See credit packs</a></div>
+    <table><thead><tr><th>Output</th><th>Free daily</th><th>After that</th></tr></thead><tbody>
+      <tr><td>Full launch: copy, logos, banner, PFP, video</td><td>2</td><td>1 credit</td></tr>
+      <tr><td>Set of 6 memes</td><td>2</td><td>1 credit</td></tr>
+      <tr><td>AI mascot</td><td>1</td><td>2 credits</td></tr>
+      <tr><td>AI sticker pack</td><td>1</td><td>6 credits</td></tr>
+      <tr><td>AI voice for a video</td><td>2</td><td>1 credit</td></tr>
+    </tbody></table>
   </div>
-</footer>
+</section>
+</main>
 
 <nav class="bnav" aria-label="Main">
   <a href="index.html" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>Explore</a>
@@ -226,45 +124,8 @@
 </nav>
 
 <div class="toast" id="toast"></div>
-
-<script>
-(function(){
-  var $=function(s){return document.querySelector(s)},$$=function(s){return document.querySelectorAll(s)};
-  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.1});
-  $$('.rv').forEach(function(el){io.observe(el);});
-  var t=$('#toast'),tm;
-  var P=[
-   [".....##.....",".....##.....","..########..",".#........#.",".#.##..##.#.",".#.##..##.#.",".#........#.",".#..####..#.",".#........#.","..########..","...#....#...","..##....##.."],
-   ["............","..........#.",".........###","......#..###",".....###.###",".....###..#.","..#..###....",".###..#.....",".###........",".###........","..#.........","############"],
-   ["#..........#","##........##",".##......##.","..########..",".##########.",".#..####..#.",".#..####..#.",".##########.","..########..","..##.##.##..","...######...","............"]
-  ];
-  var prompts=['ai trading agent mascot, bold, black and white','green candles going up, minimal, monochrome','chrome bull for a stock token, flat, ink style','surprise me: a brand new mascot'];
-  function randPat(){var g=[];for(var y=0;y<12;y++){var r='';for(var x=0;x<6;x++)r+=(y>0&&y<11&&Math.random()<.5)?'#':'.';g.push(r+r.split('').reverse().join(''));}return g;}
-  var px=$('#px'),cells=[];
-  for(var i=0;i<144;i++){var c=document.createElement('i');px.appendChild(c);cells.push(c);}
-  var drawing=false,paint=true;
-  px.addEventListener('pointerdown',function(e){e.preventDefault();stopAuto();drawing=true;var el=e.target;if(el.parentNode===px){paint=!el.classList.contains('on');el.classList.toggle('on',paint);el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');}});
-  px.addEventListener('pointermove',function(e){if(!drawing)return;var el=document.elementFromPoint(e.clientX,e.clientY);if(el&&el.parentNode===px)el.classList.toggle('on',paint);});
-  window.addEventListener('pointerup',function(){drawing=false;});
-  $('#clr').addEventListener('click',function(){stopAuto();cells.forEach(function(c){c.classList.remove('on');});});
-  var timers=[],cur=0,typed=$('#typed'),files=$$('#files li'),cost=$('#cost'),stat=$('#stat');
-  function gen(s){timers.forEach(clearTimeout);timers=[];cur=s;$$('#styles .chip').forEach(function(c,k){c.classList.toggle('on',k===s);});
-    var pat=s===3?randPat():P[s],txt=prompts[s],k=0;typed.textContent='';cost.textContent='0';stat.textContent='typing…';
-    files.forEach(function(f){f.classList.remove('in');});cells.forEach(function(c){c.classList.remove('on','pop');});
-    (function ty(){typed.textContent=txt.slice(0,++k);if(k<txt.length)timers.push(setTimeout(ty,28));else go();})();
-    function go(){stat.textContent='generating…';var order=[];pat.forEach(function(r,y){r.split('').forEach(function(ch,x){if(ch==='#')order.push(y*12+x);});});
-      order.sort(function(){return Math.random()-.5;});
-      order.forEach(function(idx,n){timers.push(setTimeout(function(){cells[idx].classList.add('on','pop');},n*14));});
-      var base=order.length*14;
-      files.forEach(function(f,n){timers.push(setTimeout(function(){f.classList.add('in');cost.textContent=1;if(n===4)stat.textContent='kit ready ✓';},base+200+n*260));});}
-  }
-  $$('#styles .chip').forEach(function(c,k){c.addEventListener('click',function(){stopAuto();gen(k);});});
-  $('#genBtn').addEventListener('click',function(){stopAuto();gen(cur);});
-  var auto=setInterval(function(){gen((cur+1)%4);},8000);function stopAuto(){clearInterval(auto);}
-  gen(0);
-})();
-</script>
 <script src="logo-render.js"></script>
-<script src="explore.js"></script>
+<script src="video-engine.js"></script>
+<script src="home.js"></script>
 </body>
 </html>

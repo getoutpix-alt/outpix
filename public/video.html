@@ -27,7 +27,7 @@
   <header class="vshead">
     <div class="eb">Video Studio</div>
     <h1>Make any video, <span>in your own words.</span></h1>
-    <p class="sub">Pick a template or describe it. Change the text, style, colour and music, then download the MP4.</p>
+    <p class="sub">Pick a template or describe it. Change the text, style, music and voice, then download the MP4.</p>
   </header>
 
   <div class="vsgrid">
@@ -46,7 +46,7 @@
 
     <section class="panel" aria-label="Editor">
       <div class="tabs" id="tabs" role="tablist">
-        <button data-tab="start" class="on">Start</button><button data-tab="scenes">Text</button><button data-tab="style">Style</button><button data-tab="music">Music</button>
+        <button data-tab="start" class="on">Start</button><button data-tab="scenes">Text</button><button data-tab="style">Style</button><button data-tab="music">Sound</button>
       </div>
       <div class="tab on" id="t-start">
         <div class="fl"><label class="lbl" for="bname">Your project</label>
@@ -65,13 +65,20 @@
       </div>
       <div class="tab" id="t-style">
         <div class="fl"><span class="lbl">Style</span><div class="ths" id="ths"></div>
-          <div class="pron" id="pron" hidden><b>Gold, Liquid and Iris are for holders.</b><p>Hold 2M $OUTPIX to export with them, make videos up to 2 minutes and get 15 AI scripts a day. Try them in the preview for free.</p><a class="btn btn-w btn-sm" data-buy href="https://ponsfamily.com/launchpad/0xa595bb280e72c0823075f158621be5db0b1b7ba3" target="_blank" rel="noopener">Buy $OUTPIX</a></div></div>
+          <div class="pron" id="pron" hidden><b>Gold, Liquid and Iris are for holders.</b><p>Hold 2M $OUTPIX to export with them, make videos up to 2 minutes and get 15 AI scripts and 10 AI voices a day. Try them in the preview for free.</p><a class="btn btn-w btn-sm" data-buy href="https://ponsfamily.com/launchpad/0xa595bb280e72c0823075f158621be5db0b1b7ba3" target="_blank" rel="noopener">Buy $OUTPIX</a></div></div>
         <div class="fl"><span class="lbl">Colour</span><div class="sws" id="sws"></div></div>
         <div class="fl"><span class="lbl">Font</span><div class="chips" id="fonts"></div></div>
         <div class="fl"><span class="lbl">Text motion</span><div class="chips" id="motions"></div></div>
         <div class="fl"><span class="lbl">Text position</span><div class="chips" id="aligns"></div></div>
       </div>
       <div class="tab" id="t-music">
+        <div class="fl vo"><span class="lbl">AI voice</span>
+          <p class="tip vot">Pick a voice and it reads one line per scene. Scenes get longer when a line needs it.</p>
+          <div class="vov" id="vov" role="group" aria-label="Voice"></div>
+          <div class="vol" id="vol"></div>
+          <div class="airow"><span class="hint" id="voh"></span><button class="btn btn-w btn-sm" id="vogo">Make the voice</button></div>
+          <div class="vok" id="vok" hidden><span id="vokt"></span><button class="cpy" id="vorm">Remove voice</button></div>
+        </div>
         <div class="fl"><span class="lbl">Music</span><div class="chips" id="musics"></div><p class="tip">Original music made for your video, free to post anywhere.</p></div>
       </div>
     </section>
