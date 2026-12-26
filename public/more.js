@@ -8,6 +8,7 @@
     ['Video Studio', 'video', I('<rect x="3" y="5" width="18" height="14" rx="3.5"/><path d="M10 9.2v5.6l4.8-2.8z" class="ac"/>'), 'video'],
     ['Pay and credits', pre + '#pay', I('<path d="M4 8.5A2.5 2.5 0 0 1 6.5 6H18a2 2 0 0 1 2 2v1"/><rect x="3.5" y="8.5" width="17" height="11.5" rx="3"/><circle cx="16.3" cy="14.3" r="1.3" class="ac"/>'), 'pay'],
     ['$OUTPIX token', 'launch', I('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v9M14.4 9.6c-.5-.8-1.4-1.2-2.4-1.2-1.4 0-2.4.8-2.4 1.8 0 2.4 4.9 1.3 4.9 3.8 0 1.1-1.1 1.9-2.5 1.9-1.1 0-2-.5-2.5-1.3" class="ac"/>'), 'launch'],
+    ['Burns', 'burns', I('<path d="M12 3c.6 3.4 5.5 5.3 5.5 10.6A5.6 5.6 0 0 1 12 19.5a5.6 5.6 0 0 1-5.5-5.9c0-2.6 1.4-4 2.4-5.3.4 1.4 1.1 2.1 1.9 2.5C10.6 8 10.800 5.500 12 3z"/><path d="M8 21.500h8" class="ac"/>'), 'burns'],
     ['Holder tiers', pre + '#token', I('<path d="M4 18h16"/><rect x="5" y="11" width="3.5" height="7" rx="1"/><rect x="10.25" y="7" width="3.5" height="11" rx="1"/><rect x="15.5" y="3.5" width="3.5" height="14.5" rx="1" class="ac"/>'), 'token'],
     ['My profile', 'gallery?me=1', I('<circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c1.3-3.7 4.2-5.5 7.5-5.5s6.2 1.8 7.5 5.5" class="ac"/>'), 'me'],
     ['Top creators', 'gallery?tab=creators', I('<path d="M8 21h8M12 17v4M7 3.5h10v4a5 5 0 0 1-10 0z"/><path d="M7 5.5H4.5v1a3 3 0 0 0 3 3M17 5.5h2.5v1a3 3 0 0 1-3 3" class="ac"/>'), 'board'],
@@ -18,7 +19,7 @@
   ]
   var here = function (k) {
     var p = location.pathname, h = location.hash.slice(1)
-    return (k === 'video' && /\/video/.test(p)) || (k === 'launch' && /\/launch/.test(p)) || (k === 'docs' && /\/docs/.test(p)) || (k === 'recap' && /\/recap/.test(p)) || (app && h === k)
+    return (k === 'burns' && /\/burns/.test(p)) || (k === 'video' && /\/video/.test(p)) || (k === 'launch' && /\/launch/.test(p)) || (k === 'docs' && /\/docs/.test(p)) || (k === 'recap' && /\/recap/.test(p)) || (app && h === k)
   }
   var el = document.createElement('div'); el.className = 'msheet'; el.setAttribute('aria-hidden', 'true')
   el.innerHTML = '<div class="msbg"></div><div class="mspan" role="dialog" aria-label="More"><div class="msgrab"></div><div class="mshd"><b>More</b><button aria-label="Close">\u00d7</button></div>' +

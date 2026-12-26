@@ -5,7 +5,7 @@
   var toastEl = $('#toast'), tt; function toast(m) { toastEl.textContent = m; toastEl.classList.add('on'); clearTimeout(tt); tt = setTimeout(function () { toastEl.classList.remove('on') }, 2800) }
   var uid = function () { return 's' + Math.random().toString(36).slice(2, 8) }, svg = function (p) { return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>' }
   var IC = { play: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l11-6.8a.8.8 0 0 0 0-1.4l-11-6.8A.8.8 0 0 0 8 5.2z"/></svg>', pause: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg>', up: svg('<path d="M12 19V5M6 11l6-6 6 6"/>'), down: svg('<path d="M12 5v14M6 13l6 6 6-6"/>'), copy: svg('<rect x="8.5" y="8.5" width="12" height="12" rx="3"/><path d="M15.5 5.5a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/>'), del: svg('<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.8 12.5h9.4L17.5 7"/>') }
-  var MAX = 10, MAXT = 60
+  var LIM = { scripts: 3, seconds: 60 }, PRO = false, MAX = 10, MAXT = 60
   var FIELDS = { // [label for title, placeholder, label for body, placeholder, body rows]
     text: ['Main text', 'Your big line', 'Smaller text, optional', 'One supporting line', 2], logo: ['Name', 'Project name', 'Line under it, optional', 'What it is, in a few words', 1], stat: ['Number', '1,000 or 25%', 'What it means', 'members this week', 1],
     list: ['Title', 'What is new', 'Points, one per line', 'First point\nSecond point', 4], image: ['Title, optional', 'What we see', 'Smaller text, optional', 'One supporting line', 1], count: ['Text above', 'Launching in', 'Count from', '3', 1], end: ['Closing line', 'See you there', 'Button text, optional', 'yoursite.xyz', 1]
@@ -33,7 +33,7 @@
   if (!P.scenes.length) useTpl('announce')
   var svT; function save() { clearTimeout(svT); svT = setTimeout(function () { try { localStorage.setItem(KEY, JSON.stringify(P)) } catch (e) { try { var q = Object.assign({}, P, { logo: '' }); localStorage.setItem(KEY, JSON.stringify(q)) } catch (x) {} } }, 400) }
   function loadImg(u, cb) { var i = new Image(); i.onload = function () { cb(i) }; i.onerror = function () { cb(null) }; i.src = u }
-  function perk() { P.noMark = !!(window.outpixPerks && window.outpixPerks.noMark); dirty = true }
+  function perk() { var k = window.outpixPerks || {}; P.noMark = !!k.noMark; PRO = !!k.premium; LIM = k.video || LIM; MAXT = LIM.seconds; MAX = Math.round(MAXT / 6); $('#aih').textContent = LIM.scripts + ' free scripts a day'; $('.panel').classList.toggle('pro', PRO); $('#add').hidden = P.scenes.length >= MAX; dirty = true }
 
   // ---------- player ----------
   var AC = null, node = null, mbuf = null, mkey = '', D = function () { return X.total(P) }
@@ -71,7 +71,7 @@
     chips('#motions', X.MOTIONS, function () { return P.motion }, function (k) { P.motion = k; show(X.at(P, T).i, true) })
     chips('#aligns', { center: 'Centre', left: 'Left' }, function () { return P.align || 'center' }, function (k) { P.align = k; dirty = true })
     chips('#musics', X.MUSIC, function () { return P.music }, function (k) { P.music = k; replay() })
-    $('#ths').innerHTML = Object.keys(X.THEMES).map(function (k) { return '<button class="th' + (k === P.theme ? ' on' : '') + '" data-th="' + k + '"><canvas width="240" height="150"></canvas><span>' + X.THEMES[k].name + '</span></button>' }).join('')
+    $('#ths').innerHTML = Object.keys(X.THEMES).map(function (k) { return '<button class="th' + (k === P.theme ? ' on' : '') + '" data-th="' + k + '"><canvas width="240" height="150"></canvas><span>' + X.THEMES[k].name + (X.THEMES[k].pro ? '<em>Holder</em>' : '') + '</span></button>' }).join('')
     sws(); logoUI(); list(); tplThumbs(); if ($('#t-style').classList.contains('on')) thumbs()
   }
   function mini(el, o, t) { var c = el.getContext('2d', { alpha: false }); X.draw(c, el.width, el.height, Object.assign({ name: P.name, ticker: P.ticker, ratio: 'landscape', align: 'center', noMark: true, motion: 'rise', music: 'none' }, o), t, { still: 1, logo: A.logo }) }
@@ -81,7 +81,7 @@
   $('#sws').addEventListener('click', function (e) { var b = e.target.closest('[data-c]'); if (!b) return; P.accent = b.dataset.c; sws(); thumbs(); dirty = true; save() })
   $('#sws').addEventListener('input', function (e) { if (e.target.id !== 'own') return; P.accent = e.target.value; dirty = true; save(); e.target.parentNode.style.setProperty('--c', P.accent) })
   $('#sws').addEventListener('change', function (e) { if (e.target.id === 'own') { sws(); thumbs() } })
-  $('#ths').addEventListener('click', function (e) { var b = e.target.closest('[data-th]'); if (!b) return; P.theme = b.dataset.th; document.querySelectorAll('.th').forEach(function (x) { x.classList.toggle('on', x === b) }); sws(); dirty = true; if (!playing) show(X.at(P, T).i); save() })
+  $('#ths').addEventListener('click', function (e) { var b = e.target.closest('[data-th]'); if (!b) return; P.theme = b.dataset.th; $('#pron').hidden = !X.THEMES[P.theme].pro || PRO; document.querySelectorAll('.th').forEach(function (x) { x.classList.toggle('on', x === b) }); sws(); dirty = true; if (!playing) show(X.at(P, T).i); save() })
   $('#ratio').addEventListener('click', function (e) { var b = e.target.closest('[data-r]'); if (!b) return; P.ratio = b.dataset.r; document.querySelectorAll('#ratio button').forEach(function (x) { x.classList.toggle('on', x === b) }); size(); save() })
   $('#tpls').addEventListener('click', function (e) { var b = e.target.closest('[data-tpl]'); if (!b) return; if (P.edited && !confirm('Replace your current text with this template?')) return; unlock(); useTpl(b.dataset.tpl); P.edited = false; ui(); save(); replay() })
   var bT; function brand() { var on = P.name, ot = P.ticker ? '$' + P.ticker.replace(/^\$/, '') : P.name; P.name = $('#bname').value.trim(); P.ticker = $('#btick').value.trim().replace(/^\$/, ''); if (!P.edited && P.tpl) { var k = [P.theme, P.font, P.motion, P.music, P.accent]; useTpl(P.tpl); P.theme = k[0]; P.font = k[1]; P.motion = k[2]; P.music = k[3]; P.accent = k[4]; list() } dirty = true; save(); clearTimeout(bT); bT = setTimeout(tplThumbs, 350) }
@@ -120,13 +120,13 @@
   $('#scenes').addEventListener('click', function (e) {
     var b = e.target.closest('[data-a]'); if (!b) return; var i = idx(e), s = P.scenes[i], a = b.dataset.a, q = P.scenes
     if (a === 'see') { unlock(); return show(i, true) } if (a === 'pic') { want = s.id; $('#file').value = ''; return $('#file').click() }
-    if (a === 'less') s.dur = Math.max(1.5, s.dur - .5); if (a === 'more') { if (D() + .5 > MAXT) return toast('Videos can be up to 60 seconds.'); s.dur = Math.min(10, s.dur + .5) }
+    if (a === 'less') s.dur = Math.max(1.5, s.dur - .5); if (a === 'more') { if (D() + .5 > MAXT) return toast('Videos can be up to ' + MAXT + ' seconds.' + (MAXT < 120 ? ' $OUTPIX holders get more.' : '')); s.dur = Math.min(10, s.dur + .5) }
     if (a === 'less' || a === 'more') { b.parentNode.querySelector('span').textContent = s.dur + 's'; changed(); show(i); return }
     if (a === 'up') { q.splice(i, 1); q.splice(--i, 0, s) } if (a === 'down') { q.splice(i, 1); q.splice(++i, 0, s) }
     if (a === 'dup') { if (q.length >= MAX || D() + s.dur > MAXT) return toast('That is the maximum length.'); var n = Object.assign({}, s, { id: uid() }); if (A.pics[s.id]) A.pics[n.id] = A.pics[s.id]; q.splice(++i, 0, n) } if (a === 'del') { q.splice(i, 1); i = Math.min(i, q.length - 1) }
     changed(); list(); show(i)
   })
-  $('#add').addEventListener('click', function () { if (D() + 3 > MAXT) return toast('Videos can be up to 60 seconds.'); var i = P.scenes.length, e = P.scenes[i - 1]; if (e && e.kind === 'end') i--; P.scenes.splice(i, 0, mk('text', 'Your *text* here', '', '', 3)); changed(); list(); show(i); var el = document.querySelectorAll('.sc')[i]; if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }) })
+  $('#add').addEventListener('click', function () { if (D() + 3 > MAXT) return toast('Videos can be up to ' + MAXT + ' seconds.' + (MAXT < 120 ? ' $OUTPIX holders get more.' : '')); var i = P.scenes.length, e = P.scenes[i - 1]; if (e && e.kind === 'end') i--; P.scenes.splice(i, 0, mk('text', 'Your *text* here', '', '', 3)); changed(); list(); show(i); var el = document.querySelectorAll('.sc')[i]; if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }) })
 
   // ---------- script by AI ----------
   var busy = false; $('#aigo').addEventListener('click', async function () {
@@ -147,6 +147,7 @@
   var stopX = false, file = null, lock = null, url = ''
   $('#exp').addEventListener('click', async function () {
     if (P.scenes.some(function (s) { return s.kind === 'image' && !A.pics[s.id] })) { tab('scenes'); return toast('Add a picture to your Picture scene, or delete it.') }
+    if (X.THEMES[P.theme].pro && !PRO) { tab('style'); thumbs(); $('#pron').hidden = false; $('#pron').scrollIntoView({ behavior: 'smooth', block: 'center' }); return toast(X.THEMES[P.theme].name + ' is a holder style. Preview is free.') }
     unlock(); setPlay(false); stopX = false; $('#vsx').className = 'vsx on run'; $('#xpb').style.width = '0%'; $('#xnote').textContent = 'Keep this tab open.'; document.body.classList.add('msopen')
     try { if (navigator.wakeLock) lock = await navigator.wakeLock.request('screen') } catch (e) {}
     try {

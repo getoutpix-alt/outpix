@@ -1,4 +1,4 @@
-import { userFrom, charge, clientIp, track } from './_lib.js'
+import { userFrom, charge, clientIp, track, holder, hasRedis } from './_lib.js'
 
 // POST {idea, name, ticker, type}: writes a scene-by-scene script for the Video Studio. The video itself is rendered in the browser.
 const KEY = process.env.ANTHROPIC_API_KEY
@@ -47,7 +47,8 @@ export default async function handler(req, res) {
   let body; try { body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {}) } catch { return res.status(400).json({ error: 'Bad request.' }) }
   const idea = clean(body.idea, 500), name = clean(body.name, 40), ticker = clean(body.ticker, 12).replace(/^\$/, '').toUpperCase()
   if (idea.length < 5) return res.status(400).json({ error: 'Describe the video first.' })
-  const lim = await charge('vid', user, clientIp(req), { user: Number(process.env.OUTPIX_FREE_SCRIPTS) || 3, ip: 12, global: 400, cooldown: 8 })
+  let mine = 3; try { if (hasRedis) mine = (await holder(user)).perks.video.scripts } catch (e) { console.error('video perks', e.message) }
+  const lim = await charge('vid', user, clientIp(req), { user: mine, ip: 30, global: 400, cooldown: 8 })
   if (!lim.ok) return res.status(lim.status).json({ error: lim.error, code: lim.code })
   try {
     const r = await fetch('https://api.anthropic.com/v1/messages', {

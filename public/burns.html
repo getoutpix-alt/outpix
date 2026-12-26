@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>$OUTPIX burns · Outpix</title>
+<meta name="description" content="Every $OUTPIX burn, read live from Robinhood Chain: total burned, share of supply and each transaction.">
+<meta name="theme-color" content="#09090A">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="wallet.css">
+<link rel="stylesheet" href="burns.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a href="index.html" class="logo" aria-label="Outpix home"><img src="logo.svg" alt="" width="28" height="28">outpix</a>
+    <div class="tacts"><a href="https://ponsfamily.com/launchpad/0xa595bb280e72c0823075f158621be5db0b1b7ba3" target="_blank" rel="noopener" class="btn btn-o btn-sm tbuy">Buy $OUTPIX</a><div id="wallet"><button class="btn btn-w btn-sm wbtn" disabled>Connect</button></div></div>
+  </div>
+</header>
+
+<main class="wrap burns">
+  <div class="eb">$OUTPIX burns</div>
+  <h1><span id="btot">11,700,664</span></h1>
+  <p class="sub">$OUTPIX sent to the dead address, where nobody can move it. That is <b id="bpct">1.17%</b> of the 1B supply, in <b id="bcnt">3</b> burns.</p>
+  <div class="bbar" role="img" aria-label="Share of supply burned"><i id="bfill" style="width:1.17%"></i></div>
+  <div class="bscale"><span>0</span><span>1B supply</span></div>
+
+  <section class="blist" aria-label="Every burn">
+    <h2>Every burn</h2>
+    <div id="brows"><a class="br" href="https://robinhoodchain.blockscout.com/tx/0xd64263d908d1fde087529ca58a43540e72ed21d21c2712747c1e8db7435865ab" target="_blank" rel="noopener"><span class="bn">#3</span><span class="ba">1,566,674</span><span class="bd">Dec 26, 2026, 05:42 UTC</span><span class="bt">0xd64263…65ab</span></a><a class="br" href="https://robinhoodchain.blockscout.com/tx/0xa6c3cee52e832b03187427f3ab04f2f2f38534a167b4b4f9e782e50e0c39b133" target="_blank" rel="noopener"><span class="bn">#2</span><span class="ba">1,332,386</span><span class="bd">Dec 25, 2026, 16:32 UTC</span><span class="bt">0xa6c3ce…b133</span></a><a class="br" href="https://robinhoodchain.blockscout.com/tx/0xa588f9c3d3f24672bed9928386dcf48ca9bc195b54a00c43e02c419525fe6396" target="_blank" rel="noopener"><span class="bn">#1</span><span class="ba">8,801,603</span><span class="bd">Dec 25, 2026, 15:04 UTC</span><span class="bt">0xa588f9…6396</span></a></div>
+    <p class="bnote" id="bnote">Read from Robinhood Chain.</p>
+  </section>
+
+  <section class="bchk">
+    <h2>Check it yourself</h2>
+    <p>Open the dead address on the explorer and look at its $OUTPIX balance. It should match the total on this page.</p>
+    <div class="bbtn"><a class="btn btn-w btn-sm" href="https://robinhoodchain.blockscout.com/address/0x000000000000000000000000000000000000dEaD?tab=tokens" target="_blank" rel="noopener">Open the dead address</a><a class="btn btn-o btn-sm" href="https://robinhoodchain.blockscout.com/token/0xa595bb280e72c0823075f158621be5db0b1b7ba3" target="_blank" rel="noopener">Open the token</a></div>
+  </section>
+</main>
+
+<nav class="bnav" aria-label="Main">
+  <a href="index.html"><svg viewBox="0 0 24 24"></svg>Explore</a>
+  <a href="create"><svg viewBox="0 0 24 24"></svg>Create</a>
+  <a href="app#studio"><svg viewBox="0 0 24 24"></svg>Studio</a>
+  <a href="app#pay"><svg viewBox="0 0 24 24"></svg>Pay</a>
+  <a href="app#token"><svg viewBox="0 0 24 24"></svg>Token</a>
+</nav>
+
+<div class="toast" id="toast"></div>
+<script src="launch.js"></script>
+<script src="burns.js"></script>
+<script type="module" src="assets/wallet.js"></script>
+</body>
+</html>

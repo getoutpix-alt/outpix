@@ -1,5 +1,5 @@
 import crypto from 'node:crypto'
-import { charge } from './_lib.js'
+import { charge, noPixel } from './_lib.js'
 import { fitLogo } from './_path.js'
 
 const APP_ID = process.env.VITE_PRIVY_APP_ID
@@ -95,7 +95,7 @@ const TOOL = {
       pons_description: { type: 'string', description: '2-3 sentences for the launchpad listing' },
       mascot_prompt: { type: 'string', description: 'Detailed image prompt for the mascot/logo' },
       logo_image_prompt_b: { type: 'string', description: 'A second short prompt (max 30 words) for an image model: concept B, a clearly different idea and composition from concept A for the same token, exactly one main subject named plainly, no colour or rendering words' },
-      logo_image_prompt: { type: 'string', description: 'A short prompt (max 40 words) describing one bold logo symbol for this token, for an image model. When concept A is a pixel logo, describe instead one character portrait for a pixel-art profile picture: who it is (an animal, robot or person tied to the idea), its colours, and one or two accessories from the idea, such as shades, a cap, headphones or a gold chain' },
+      logo_image_prompt: { type: 'string', description: 'A short prompt (max 40 words) describing one bold logo symbol for this token, for an image model.' },
       pixel_art: { type: 'object', description: 'Only when the logo brief says concept A is pixel art: a 16x16 pixel-art avatar. Leave it out otherwise.', properties: { palette: { type: 'object', description: 'Map of single lowercase letters to #rrggbb colours, 3 to 7 entries. Use a base colour, one darker shade and one lighter highlight for the main body, plus accessory colours. Never use near-black: the black outline is added automatically.', additionalProperties: { type: 'string' } }, rows: { type: 'array', minItems: 16, maxItems: 16, description: 'Exactly 16 strings of exactly 16 characters, top to bottom. "." is empty background, every other character is a palette letter.', items: { type: 'string' } } }, required: ['palette', 'rows'] },
       logo_plan: { type: 'string', description: 'Fill this in before drawing, max 70 words. Name three different visual ideas for the mark that each come straight from the token idea, pick the one a stranger would link to the idea fastest and that has the most distinctive silhouette, then say how it is built: which basic shapes, on what grid, the gap width (3 to 5 units), the corner radius, and the one smart detail in the negative space.' },
       logo_look: { type: 'object', description: 'The finish and colours that fit the mood of this token.', properties: { finish: { type: 'string', enum: ['aura', 'chrome', 'gold', 'green', 'glass', 'neon', 'flat', 'print', 'forest', 'navy', 'outline'], description: 'aura is a solid black or white mark on a colourful soft gradient: the best pick for modern, friendly, AI, social and consumer ideas, and a good default. Use the others when the idea calls for it: gold for wealth, neon for night or cyber, print for retro, chrome for machines.' }, mesh: { type: 'string', enum: ['sunrise', 'lagoon', 'candy', 'citrus', 'orchid', 'ember', 'nebula'], description: 'Gradient colours: sunrise = blue, peach, pink, lavender; lagoon = aqua, lemon, mint; candy = pink, yellow, violet; citrus = lemon, orange, lime; orchid = violet, blush, ice blue; ember = dark plum, orange, magenta; nebula = dark indigo, purple, cyan' } }, required: ['finish', 'mesh'] },
@@ -105,10 +105,18 @@ const TOOL = {
   }
 }
 
+// The pixel fields are only shown to the writer when Pixel is picked. Otherwise their wording leaks into the image prompts and normal logos come out as pixel art.
+const toolFor = pixel => {
+  const p = { ...TOOL.input_schema.properties }
+  if (pixel) p.logo_image_prompt = { type: 'string', description: 'A short prompt (max 40 words) for an image model. Describe one character portrait for a pixel-art profile picture: who it is (an animal, robot or person tied to the idea), its colours, and one or two accessories from the idea, such as shades, a cap, headphones or a gold chain' }
+  else delete p.pixel_art
+  return { ...TOOL, input_schema: { ...TOOL.input_schema, properties: p } }
+}
+
 // Logo types the creator can pick. "auto" picks two different ones at random for variety.
 const LOGO_TYPES = {
   symbol: 'one iconic object from the idea drawn as a single bold flat silhouette, with a few clean geometric cut-outs that define it (think of a revolver cylinder drawn as a scalloped disc with round holes): recognisable at a glance, no outline strokes',
-  letter: 'a modern split monogram of the first letter of the ticker: the letter built from chunky pieces with even gaps and softly rounded outer corners, the negative space forming a small deliberate shape that hints at the idea, still readable as the letter at 32 pixels',
+  letter: 'a modern split monogram of the first letter of the ticker: the letter built from chunky pieces with even gaps and softly rounded outer corners, the negative space forming a small deliberate shape that hints at the idea, still readable as the letter at very small sizes',
   mascot: 'a negative-space head of a character or animal from the idea: one bold head silhouette (ears or horns included) where the eyes, nose, mouth and fur markings are carved out as cut-outs, symmetric, confident and calm, not cartoonish',
   pixel: 'a retro pixel-art avatar of a character from the idea (an animal, robot or person), drawn in pixel_art as a 16x16 grid like a classic NFT profile picture: head and shoulders, facing slightly to the side, the body touching the bottom edge, one empty cell of margin on the top, left and right, big readable shapes, shading with one darker shade on the side away from the light and a highlight on top, eyes two cells wide, and one or two accessories from the idea (shades, cap, headphones, gold chain, visor) in their own colours. Draw no outline, it is added automatically. For logo_paths give just a simple filled silhouette of the same head',
   emblem: 'a round badge: a thick circular ring with a simple scene or element from the idea inside it (for example a wave, a horizon, a mountain or a chart line), the inner element flowing to the ring edges',
@@ -179,7 +187,7 @@ export default async function handler(req, res) {
         model: MODEL,
         max_tokens: 8000,
         system: 'You are Outpix, a copywriter for memecoin and token launches on Robinhood Chain, launched via the Pons launchpad. Write sharp, original, confident and bullish English copy for crypto Twitter: high energy, community-first, built to make people want to join. Do not add disclaimers such as "not financial advice", "DYOR", "not an investment" or "for entertainment only". Do not promise profits, returns or price targets; sell the story, the meme and the community instead. Keep hashtags out. Always answer by calling the launch_copy tool exactly once, with no other text.',
-        tools: [TOOL],
+        tools: [toolFor(typeA === 'pixel')],
         tool_choice: { type: 'auto' },
         messages: [{ role: 'user', content: `Token idea: ${idea}\nVibe: ${VIBES[vibe]}` + logoBrief + (mine ? `\nThe creator already chose${myName ? ` the name "${myName}"` : ''}${myName && myTicker ? ' and' : ''}${myTicker ? ` the ticker $${myTicker}` : ''}. Put it first in names exactly as given${myName ? '' : ' (invent a fitting name for it)'}${myTicker ? '' : ' (invent a fitting ticker for it)'}, with why = a short line on why it works, then add 2 alternative ideas. Use this name and ticker everywhere else: tagline, bio, listing, thread and logo.` : '') }]
       })
@@ -193,6 +201,7 @@ export default async function handler(req, res) {
     out.pixel_art = typeA === 'pixel' ? cleanPixel(out.pixel_art) : undefined
     if (out.pixel_art) out.logo_paths = [{ d: pixelPath(out.pixel_art) }]
     out.logo_kind_b = typeB
+    if (typeA !== 'pixel') for (const k of ['logo_image_prompt', 'logo_image_prompt_b', 'mascot_prompt']) if (out[k]) out[k] = noPixel(out[k])
     out.logo_alt_paths = []
     if (mine) {
       const names = Array.isArray(out.names) ? out.names : []

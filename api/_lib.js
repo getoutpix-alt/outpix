@@ -66,6 +66,9 @@ export async function takeLimit(kind, user, ip, lim) {
   return { ok: true, left: lim.user - nu, refund }
 }
 
+// Takes pixel-art wording out of an image prompt. Used for every logo type except Pixel, so a normal logo never comes back as pixel art.
+export const noPixel = s => String(s || '').replace(/\b(?:\d+\s?-?\s?bit|\d+\s?[x\u00d7]\s?\d+(?=\s*(?:px|pixel|grid))|pixel(?:ated|ised|ized|led|s)?(?:[\s-](?:art|style|grid|look|work))?|voxels?|sprites?|nft|pfp|profile[\s-]pictures?(?:\s+of)?|8bit|16bit|blocky|low[\s-]res(?:olution)?)\b/gi, ' ').replace(/\s+([,.])/g, '$1').replace(/([,.])(?:\s*[,.])+/g, '$1').replace(/\s{2,}/g, ' ').trim()
+
 // Image service helper: runs a model synchronously and returns the JSON result.
 export async function fal(model, input) {
   const r = await fetch(`https://fal.run/${model}`, { method: 'POST', headers: { authorization: `Key ${process.env.FAL_KEY}`, 'content-type': 'application/json' }, body: JSON.stringify(input) })
@@ -86,6 +89,9 @@ export const RATE = 5 // credits per USDG for amounts that don't match a pack
 // $OUTPIX packs "tokens:credits,...". Priced a little better than USDG; update the env var when the price moves a lot.
 export const TOKEN_PACKS = String(process.env.OUTPIX_TOKEN_PACKS || '1000000:30,4000000:150,10000000:420').split(',').map(x => x.split(':').map(Number)).filter(p => p[0] > 0 && p[1] > 0).map(([tokens, credits]) => ({ tokens, credits }))
 export const TOKEN_RATE = Number(process.env.OUTPIX_TOKEN_RATE) || 30 // credits per 1M $OUTPIX for amounts that don't match a pack
+// Video Studio limits by holder level: free scripts a day and longest video in seconds
+export const VIDEO_PERKS = { none: { scripts: 3, seconds: 60 }, holder: { scripts: 8, seconds: 90 }, premium: { scripts: 15, seconds: 120 } }
+const perksFor = (daily, bal) => { const premium = bal >= PREMIUM_MIN, noMark = daily > 0; return { noMark, premium, page: noMark || premium, video: VIDEO_PERKS[premium ? 'premium' : noMark ? 'holder' : 'none'] } }
 export const PREMIUM_MIN = Number(process.env.OUTPIX_PREMIUM_MIN) || 2000000 // holder-only finishes unlock here
 // "min_tokens:daily_credits,..." e.g. 500000:5 means holding 500K $OUTPIX gives 10 credits every day
 export const TIERS = String(process.env.OUTPIX_HOLD_TIERS || '500000:5,2000000:15,10000000:50').split(',').map(x => x.split(':').map(Number)).filter(t => t[0] > 0 && t[1] > 0).sort((a, b) => a[0] - b[0])
@@ -109,7 +115,7 @@ export async function walletOf(user) { if (!hasRedis) return null; const [w] = a
 // Holder info for a user: token balance (whole tokens) and daily credits from the tiers. Cached 10 minutes.
 export async function holder(user, wallet) {
   wallet = wallet || await walletOf(user)
-  if (!TOKEN_CA || !wallet) return { enabled: !!TOKEN_CA, balance: 0, daily: 0, perks: { noMark: false, premium: false } }
+  if (!TOKEN_CA || !wallet) return { enabled: !!TOKEN_CA, balance: 0, daily: 0, perks: perksFor(0, 0) }
   const ck = `opx:bal:${wallet}`
   let [bal] = await redis([['GET', ck]])
   if (bal == null) {
@@ -122,7 +128,7 @@ export async function holder(user, wallet) {
   }
   bal = Number(bal) || 0
   let daily = 0; for (const [min, cr] of TIERS) if (bal >= min) daily = cr
-  return { enabled: true, balance: bal, daily, perks: { noMark: daily > 0, premium: bal >= PREMIUM_MIN } }
+  return { enabled: true, balance: bal, daily, perks: perksFor(daily, bal) }
 }
 
 // Lua: take `cost` from a paid balance only if it is enough.

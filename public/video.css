@@ -72,3 +72,6 @@
   .tpls,.ths{grid-template-columns:repeat(2,1fr)}
 }
 @media(max-height:560px) and (max-width:980px){.stage{position:static}}
+
+.th em{font-style:normal;font-size:11px;font-weight:600;color:#f1c765;margin-left:7px}.pro .th em{display:none}
+.pron{margin-top:14px;padding:16px;border-radius:16px;border:1px solid rgba(241,199,101,.35);background:rgba(241,199,101,.06)}.pron b{font-size:15px}.pron p{font-size:14px;line-height:1.5;color:var(--tx2);margin:6px 0 14px}

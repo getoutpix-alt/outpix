@@ -15,7 +15,7 @@ const ICONS = {
   More: '<path d="M10.3 3.6a1.8 1.8 0 0 1 3.4 0l.3.9a1.8 1.8 0 0 0 2.5 1l.8-.4a1.8 1.8 0 0 1 2.4 2.4l-.4.8a1.8 1.8 0 0 0 1 2.5l.9.3a1.8 1.8 0 0 1 0 3.4l-.9.3a1.8 1.8 0 0 0-1 2.5l.4.8a1.8 1.8 0 0 1-2.4 2.4l-.8-.4a1.8 1.8 0 0 0-2.5 1l-.3.9a1.8 1.8 0 0 1-3.4 0l-.3-.9a1.8 1.8 0 0 0-2.5-1l-.8.4a1.8 1.8 0 0 1-2.4-2.4l.4-.8a1.8 1.8 0 0 0-1-2.5l-.9-.3a1.8 1.8 0 0 1 0-3.4l.9-.3a1.8 1.8 0 0 0 1-2.5l-.4-.8a1.8 1.8 0 0 1 2.4-2.4l.8.4a1.8 1.8 0 0 0 2.5-1z"/><circle cx="12" cy="12" r="3" class="ac"/>'
 }
 // One bottom nav for every page: Explore, Create, Gallery, Studio, More (sheet with everything else).
-const NAV_ON = { 'index.html': 'Explore', 'create.html': 'Create', 'gallery.html': 'Gallery', 'token.html': 'Gallery', 'docs.html': 'More', 'changelog.html': 'More', 'video.html': 'More', 'launch.html': 'More' }
+const NAV_ON = { 'index.html': 'Explore', 'create.html': 'Create', 'gallery.html': 'Gallery', 'token.html': 'Gallery', 'docs.html': 'More', 'changelog.html': 'More', 'video.html': 'More', 'burns.html': 'More', 'launch.html': 'More' }
 const stdNav = (s, f) => s.replace(/<nav class="bnav"[^>]*>[\s\S]*?<\/nav>/, () => {
   const on = NAV_ON[f], app = f === 'app.html'
   const items = [['Explore', 'index.html'], ['Create', 'create'], ['Gallery', 'gallery'], ['Studio', app ? '#studio" data-p="studio' : 'app#studio'], ['More', '#more" data-more="1']]
@@ -36,11 +36,12 @@ const FOOTER = `<footer class="ft">
           <a class="ft-ic" href="https://x.com/getoutpix" target="_blank" rel="noopener" aria-label="Outpix on X"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M17.8 3h3.1l-6.8 7.8 8 10.2h-6.3l-4.9-6.4L5.3 21H2.2l7.3-8.3L1.8 3h6.4l4.4 5.9zm-1.1 16.2h1.7L7.4 4.7H5.6z"/></svg></a>
           <a class="ft-ic" href="https://github.com/getoutpix-alt/outpix" target="_blank" rel="noopener" aria-label="Outpix on GitHub"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 2.9.8.1-.7.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg></a>
         </div>
+        <a class="ft-hey" href="https://heyresearch.xyz/project/outpix?utm_source=badge&amp;utm_medium=html" target="_blank" rel="noopener"><img src="https://heyresearch.xyz/api/badge/outpix?style=pill&amp;theme=dark" alt="Outpix on HEY Research Lab" width="432" height="36" loading="lazy"></a>
       </div>
       <div class="ft-cols">
         <div><h5>Create</h5><a href="create">Launch Copy</a><a href="video">Video Studio</a><a href="create?challenge=1">Weekly challenge</a><a href="app#studio">Studio</a><a href="app#pay">Pricing</a></div>
         <div><h5>Discover</h5><a href="gallery">Gallery</a><a href="gallery?tab=creators">Top creators</a><a href="recap">Weekly recap</a></div>
-        <div><h5>$OUTPIX</h5><a href="launch">Token</a><a href="app#token">Holder tiers</a><a href="https://ponsfamily.com/launchpad/0xa595bb280e72c0823075f158621be5db0b1b7ba3" target="_blank" rel="noopener" data-buy>Buy on Pons</a></div>
+        <div><h5>$OUTPIX</h5><a href="launch">Token</a><a href="app#token">Holder tiers</a><a href="burns">Burns</a><a href="https://ponsfamily.com/launchpad/0xa595bb280e72c0823075f158621be5db0b1b7ba3" target="_blank" rel="noopener" data-buy>Buy on Pons</a></div>
         <div><h5>Resources</h5><a href="docs">Docs</a><a href="changelog">Changelog</a><a href="docs#roadmap">Roadmap</a><a href="docs#brand">Brand kit</a><a href="https://github.com/getoutpix-alt/outpix" target="_blank" rel="noopener">GitHub</a></div>
       </div>
     </div>

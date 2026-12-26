@@ -1,0 +1,17 @@
+.burns{padding-top:52px;padding-bottom:70px;max-width:980px}
+.burns .eb{margin:0}
+.burns h1{font-size:clamp(46px,12vw,136px);line-height:1;letter-spacing:-.05em;margin:22px 0 16px;max-width:none;font-variant-numeric:tabular-nums}
+.burns h1 span{background:linear-gradient(180deg,#fff 15%,#ffb27a 120%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.burns .sub{max-width:56ch}.burns .sub b{color:#fff;font-weight:600}
+.bbar{height:14px;border-radius:99px;background:rgba(255,255,255,.08);margin-top:38px;overflow:hidden}.bbar i{display:block;height:100%;min-width:14px;border-radius:99px;background:linear-gradient(90deg,#ff7a3d,#ffc08f);transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.bscale{display:flex;justify-content:space-between;margin-top:9px;font-size:13.5px;color:var(--tx2)}
+.burns section{padding:0;margin-top:64px}
+.burns h2{font-size:clamp(26px,3.4vw,34px);margin:0 0 18px;letter-spacing:-.03em;max-width:none}
+#brows{border-top:1px solid var(--bd2)}
+.br{display:grid;grid-template-columns:64px minmax(0,1.2fr) minmax(0,1.3fr) auto;gap:18px;align-items:baseline;padding:20px 4px;border-bottom:1px solid var(--bd2);color:#fff;text-decoration:none;transition:background .2s}
+.br:hover{background:rgba(255,255,255,.03)}.br:hover .bt{color:#fff;text-decoration:underline}
+.br:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.bn{font-size:15px;color:#ffb27a;font-weight:600}.ba{font-family:var(--disp);font-size:25px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.bd{font-size:15px;color:var(--tx2)}.bt{font-family:var(--mono);font-size:13.5px;color:var(--tx2)}
+.bnote{font-size:14px;color:var(--tx2);margin:16px 0 0}
+.bchk p{color:var(--tx2);font-size:16.5px;line-height:1.6;max-width:56ch;margin:0 0 18px}.bbtn{display:flex;flex-wrap:wrap;gap:10px}
+@media(max-width:640px){.burns{padding-top:32px}.br{grid-template-columns:44px 1fr auto;gap:4px 10px}.ba{font-size:22px}.bd{grid-column:2;grid-row:2;font-size:14px}.bt{font-size:12.5px}}

@@ -1,5 +1,7 @@
 # Outpix
 
+[![Outpix on HEY Research Lab](https://heyresearch.xyz/api/badge/outpix)](https://heyresearch.xyz/project/outpix?utm_source=badge&utm_medium=readme)
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-white.svg)](LICENSE)
 
 The AI studio for token launches on Robinhood Chain. Live at [outpix.xyz](https://www.outpix.xyz).
@@ -13,6 +15,8 @@ The AI studio for token launches on Robinhood Chain. Live at [outpix.xyz](https:
   - `logo.js`, `mascot.js`, `stickers.js` — image logos, mascots and sticker packs
   - `memes.js` — meme sets
   - `video.js` — scripts for the Video Studio
+  - `burns.js` — every $OUTPIX burn, read from the chain
+  - `page.js` — holder extras on token pages
   - `history.js` — a user's saved launches
   - `gallery.js` — public gallery, creator profiles, weekly challenge and launch counter
   - `og.js`, `s.js`, `t.js` — share cards, share pages and public token pages

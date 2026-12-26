@@ -30,3 +30,6 @@ window.OUTPIX_LAUNCH = {
   });
   document.querySelectorAll('[data-explorer]').forEach(function (a) { a.href = 'https://robinhoodchain.blockscout.com/token/' + L.ca });
 })();
+
+// live burn numbers wherever a page asks for them
+;(function () { var e = document.querySelectorAll('[data-burn]'); if (!e.length) return; fetch('/api/burns').then(function (r) { if (!r.ok) throw 0; return r.json() }).then(function (d) { e.forEach(function (x) { var k = x.dataset.burn; x.textContent = k === 'pct' ? d.pct.toFixed(2) + '%' : k === 'm' ? (d.total / 1e6).toFixed(1) + 'M' : Math.floor(d.total).toLocaleString('en-US') }) }).catch(function () {}) })()

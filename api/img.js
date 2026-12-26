@@ -5,7 +5,7 @@ export default async function handler(req, res) {
   const id = String(req.query.id || '').replace(/[^a-z0-9]/gi, '').slice(0, 16)
   if (!id || !hasRedis) return res.status(404).end()
   try {
-    const [d] = await redis([['GET', `opx:img:${id}`]])
+    const [d] = await redis([['GET', `opx:${req.query.banner ? 'banner' : 'img'}:${id}`]])
     const m = typeof d === 'string' && d.match(/^data:(image\/(?:png|jpeg));base64,(.+)$/)
     if (!m) return res.status(404).end()
     res.setHeader('Content-Type', m[1])

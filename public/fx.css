@@ -124,3 +124,5 @@ section{padding:112px 0}
 .msrow{display:flex;gap:8px}
 .msrow a{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.1);color:#ececf0;font-size:14px;font-weight:500}
 body.msopen{overflow:hidden}
+
+.ft-hey{display:block;margin-top:18px;max-width:340px}.ft-hey img{display:block;width:100%;height:auto}
