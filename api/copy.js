@@ -101,21 +101,23 @@ const TOOL = {
       logo_look: { type: 'object', description: 'The finish and colours that fit the mood of this token.', properties: { finish: { type: 'string', enum: ['aura', 'chrome', 'gold', 'green', 'glass', 'neon', 'flat', 'print', 'forest', 'navy', 'outline'], description: 'aura is a solid black or white mark on a colourful soft gradient: the best pick for modern, friendly, AI, social and consumer ideas, and a good default. Use the others when the idea calls for it: gold for wealth, neon for night or cyber, print for retro, chrome for machines.' }, mesh: { type: 'string', enum: ['sunrise', 'lagoon', 'candy', 'citrus', 'orchid', 'ember', 'nebula'], description: 'Gradient colours: sunrise = blue, peach, pink, lavender; lagoon = aqua, lemon, mint; candy = pink, yellow, violet; citrus = lemon, orange, lime; orchid = violet, blush, ice blue; ember = dark plum, orange, magenta; nebula = dark indigo, purple, cyan' } }, required: ['finish', 'mesh'] },
       logo_paths: { type: 'array', minItems: 1, maxItems: 6, description: 'The token logo as a bold, simple, instantly recognizable filled silhouette of the mascot or symbol, drawn as SVG path data in a 100x100 space (coordinates 0-100). Only filled closed shapes: no strokes and no text (a single monogram letter is fine when the logo brief asks for one). Details such as eyes, mouth or markings are drawn as shapes on top of the body: they are rendered as cut-outs (all paths are combined with fill-rule evenodd), so never draw a detail outside the body. Centered, filling about 75% of the space. Design it like a professional app icon or crypto token logo: one bold, iconic symbol that matches the token (a mascot head, an animal, an object, a monogram), built with smooth curves (C, Q and A commands), not just rectangles. Keep it simple and balanced, symmetric when it suits the subject, with at most three cut-outs (for example eyes, a mouth or a highlight) that are large enough to read at small sizes. Avoid generic diamonds, plain rotated squares, thin lines and random blobs. It is shown as one solid colour, so silhouette and cut-outs carry the design. Follow logo_plan exactly. Craft rules: repeat the same gap width and the same corner radius everywhere, use only angles of 0, 45, 60 and 90 degrees for straight edges, soften outer corners with small Q curves, keep every part at least 6 units thick, let separate pieces never overlap, and make mirrored halves use exactly mirrored coordinates.', items: { type: 'object', properties: { d: { type: 'string', description: 'SVG path d attribute' } }, required: ['d'] } }
     },
-    required: ['logo_plan', 'logo_look', 'logo_paths', 'logo_image_prompt', 'logo_image_prompt_b', 'names', 'tagline', 'x_bio', 'thread', 'pons_description', 'mascot_prompt']
+    required: ['names', 'tagline', 'x_bio', 'thread', 'pons_description', 'logo_plan', 'logo_look', 'logo_paths', 'logo_image_prompt', 'logo_image_prompt_b', 'mascot_prompt']
   }
 }
 
 // The pixel fields are only shown to the writer when Pixel is picked. Otherwise their wording leaks into the image prompts and normal logos come out as pixel art.
 // With Surprise me the writer picks the logo types that suit the idea, before planning the mark.
 const AUTO_KINDS = ['symbol', 'mascot', 'emblem', '3d']
-const KINDS_FIELD = { type: 'object', description: 'Fill this in first: the logo type for concept A and concept B, chosen because it shows this idea best. The two must be different.', properties: { a: { type: 'string', enum: AUTO_KINDS }, b: { type: 'string', enum: AUTO_KINDS } }, required: ['a', 'b'] }
+const KINDS_FIELD = { type: 'object', description: 'Fill this in after the words and before planning the logo: the logo type for concept A and concept B, chosen because it shows this idea best. The two must be different.', properties: { a: { type: 'string', enum: AUTO_KINDS }, b: { type: 'string', enum: AUTO_KINDS } }, required: ['a', 'b'] }
 const NO_LETTER = [[' (a single monogram letter is fine when the logo brief asks for one)', ', no letters and no monograms'], [' (a mascot head, an animal, an object, a monogram)', ' (a mascot head, an animal, an object)']]
 const toolFor = (pixel, auto, letter) => {
-  const p = auto ? { logo_kinds: KINDS_FIELD, ...TOOL.input_schema.properties } : { ...TOOL.input_schema.properties }
+  // the words come first, so people see their names seconds after they press the button; the logo is planned from them
+  const { names, tagline, x_bio, thread, pons_description, logo_plan, logo_look, logo_paths, ...rest } = TOOL.input_schema.properties, art = { logo_plan, logo_look, logo_paths, ...rest }
+  const p = { names, tagline, x_bio, thread, pons_description, ...(auto ? { logo_kinds: KINDS_FIELD } : {}), ...art }
   if (!letter) p.logo_paths = { ...p.logo_paths, description: NO_LETTER.reduce((s, [a, b]) => s.replace(a, b), p.logo_paths.description) }
   if (pixel) p.logo_image_prompt = { type: 'string', description: 'A short prompt (max 40 words) for an image model. Describe one character portrait for a pixel-art profile picture: who it is (an animal, robot or person tied to the idea), its colours, and one or two accessories from the idea, such as shades, a cap, headphones or a gold chain' }
   else delete p.pixel_art
-  return { ...TOOL, input_schema: { ...TOOL.input_schema, properties: p, required: auto ? ['logo_kinds', ...TOOL.input_schema.required] : TOOL.input_schema.required } }
+  return { ...TOOL, input_schema: { ...TOOL.input_schema, properties: p, required: auto ? [...TOOL.input_schema.required.slice(0, 5), 'logo_kinds', ...TOOL.input_schema.required.slice(5)] : TOOL.input_schema.required } }
 }
 
 // Logo types the creator can pick. With "auto" the writer chooses two that suit the idea.
@@ -157,6 +159,37 @@ const LETTER_CUTS = [
 ]
 const VIBES = { degen: 'degen, playful, meme-heavy, lots of energy', clean: 'clean, confident, premium, minimal', funny: 'funny, self-aware, absurd humor', serious: 'serious, utility-focused, trustworthy' }
 
+// Reads the finished parts out of a half-written answer, so the page can show them while the rest is still being written.
+export function partial(raw) {
+  const S = '"(?:[^"\\\\]|\\\\.)*"', out = {}, js = v => { try { return JSON.parse(v) } catch { return undefined } }
+  const at = k => { const m = new RegExp(`"${k}"\\s*:\\s*`).exec(raw); return m ? m.index + m[0].length : -1 }
+  const list = (k, item) => { let i = at(k); if (i < 0 || raw[i] !== '[') return; i++; const re = new RegExp(`\\s*,?\\s*(${item})`, 'y'), got = []; for (;;) { re.lastIndex = i; const m = re.exec(raw); if (!m) break; const v = js(m[1]); if (v === undefined) break; got.push(v); i = re.lastIndex } return got }
+  const names = list('names', `\\{(?:[^{}"]|${S})*\\}`), thread = list('thread', S)
+  if (names && names.length) out.names = names
+  if (thread && thread.length) out.thread = thread
+  for (const k of ['tagline', 'x_bio', 'pons_description']) { const i = at(k); if (i < 0) continue; const m = new RegExp(S, 'y'); m.lastIndex = i; const r = m.exec(raw), v = r && js(r[0]); if (v) out[k] = v }
+  out.step = at('logo_paths') >= 0 ? 'draw' : at('logo_kinds') >= 0 || at('logo_plan') >= 0 ? 'plan' : 'words'
+  return out
+}
+// Reads the text service's event stream. Calls onText with the whole answer so far.
+async function readStream(body, onText) {
+  const dec = new TextDecoder(); let buf = '', raw = '', text = '', stop = '', err = ''
+  for await (const chunk of body) {
+    buf += dec.decode(chunk, { stream: true })
+    let i; while ((i = buf.indexOf('\n')) >= 0) {
+      const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1)
+      if (!line.startsWith('data:')) continue
+      let e; try { e = JSON.parse(line.slice(5)) } catch { continue }
+      if (e.type === 'content_block_delta') { if (e.delta.type === 'input_json_delta') { raw += e.delta.partial_json; onText(raw) } else if (e.delta.type === 'text_delta') text += e.delta.text }
+      else if (e.type === 'message_delta') stop = (e.delta || {}).stop_reason || stop
+      else if (e.type === 'error') err = (e.error || {}).type || 'error'
+    }
+  }
+  if (err) { console.error('text ai stream', err); throw new Error('upstream') }
+  let out = null; try { out = raw ? JSON.parse(raw) : null } catch {}
+  return { out, text, stop }
+}
+
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store')
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
@@ -182,7 +215,9 @@ export default async function handler(req, res) {
   const ip = String(req.headers['x-real-ip'] || (req.headers['x-forwarded-for'] || '').split(',')[0] || 'unknown').trim()
   const lim = await charge('copy', user, ip, { user: Number(process.env.OUTPIX_FREE_COPY) || 2, ip: IP_LIMIT, global: GLOBAL_CAP, cooldown: COOLDOWN })
   if (!lim.ok) return res.status(lim.status).json({ error: lim.error, code: lim.code })
-  const left = lim.left
+  const left = lim.left, live = body.stream === true
+  const line = o => { if (!live || res.writableEnded || res.destroyed) return; if (!res.headersSent) { res.statusCode = 200; res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8'); res.setHeader('X-Accel-Buffering', 'no') } res.write(JSON.stringify(o) + '\n') }
+  line({ p: { step: 'words' } })
 
   try {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
@@ -191,17 +226,25 @@ export default async function handler(req, res) {
       body: JSON.stringify({
         model: MODEL,
         max_tokens: 8000,
+        stream: true,
         system: 'You are Outpix, a copywriter for memecoin and token launches on Robinhood Chain, launched via the Pons launchpad. Write sharp, original, confident and bullish English copy for crypto Twitter: high energy, community-first, built to make people want to join. Do not add disclaimers such as "not financial advice", "DYOR", "not an investment" or "for entertainment only". Do not promise profits, returns or price targets; sell the story, the meme and the community instead. Keep hashtags out. Always answer by calling the launch_copy tool exactly once, with no other text.',
         tools: [toolFor(typeA === 'pixel', auto, typeA === 'letter')],
         tool_choice: { type: 'auto' },
         messages: [{ role: 'user', content: `Token idea: ${idea}\nVibe: ${VIBES[vibe]}` + logoBrief + (mine ? `\nThe creator already chose${myName ? ` the name "${myName}"` : ''}${myName && myTicker ? ' and' : ''}${myTicker ? ` the ticker $${myTicker}` : ''}. Put it first in names exactly as given${myName ? '' : ' (invent a fitting name for it)'}${myTicker ? '' : ' (invent a fitting ticker for it)'}, with why = a short line on why it works, then add 2 alternative ideas. Use this name and ticker everywhere else: tagline, bio, listing, thread and logo.` : '') }]
       })
     })
-    const data = await r.json()
-    if (!r.ok) { console.error('text ai', r.status, data?.error?.type, data?.error?.message); throw new Error('upstream') }
-    let out = (data.content || []).find(c => c.type === 'tool_use')?.input
-    if (!out) { const txt = (data.content || []).filter(c => c.type === 'text').map(c => c.text).join(''); const m = txt.match(/\{[\s\S]*\}/); if (m) { try { out = JSON.parse(m[0]) } catch {} } }
-    if (!out) { console.error('copy empty', data.stop_reason); throw new Error('empty') }
+    if (!r.ok) { const data = await r.json().catch(() => ({})); console.error('text ai', r.status, data?.error?.type, data?.error?.message); throw new Error('upstream') }
+    let seen = '', due = 0
+    const got = await readStream(r.body, raw => {
+      if (!live || Date.now() < due) return
+      due = Date.now() + 250
+      const p = partial(raw)
+      if (mine && p.names) { const f = p.names[0]; p.names = [{ name: myName || f.name || myTicker, ticker: myTicker || f.ticker, why: f.why, mine: true }, ...p.names.slice(1, 3)] }
+      const s = JSON.stringify(p); if (s !== seen) { seen = s; line({ p }) }
+    })
+    let out = got.out
+    if (!out) { const txt = got.text; const m = txt.match(/\{[\s\S]*\}/); if (m) { try { out = JSON.parse(m[0]) } catch {} } }
+    if (!out) { console.error('copy empty', got.stop); throw new Error('empty') }
     if (auto) {
       const k = out.logo_kinds || {}
       typeA = AUTO_KINDS.includes(k.a) ? k.a : 'symbol'
@@ -235,9 +278,11 @@ export default async function handler(req, res) {
           ['SET', `opx:item:${id}`, JSON.stringify({ user, copy: out }), 'EX', 2592000], ['INCR', 'opx:stats:launches'], ['SADD', 'opx:stats:users', user]])
       } catch (e) { console.error('history save', e.message) }
     }
+    if (live) { line({ copy: out, left, id }); return res.end() }
     return res.status(200).json({ copy: out, left, id })
   } catch (e) {
-    await lim.refund()
+    console.error('copy', e.message); await lim.refund()
+    if (res.headersSent) { line({ error: 'Generation failed. No use was counted, try again.' }); return res.end() }
     return res.status(502).json({ error: 'Generation failed. No use was counted, try again.' })
   }
 }

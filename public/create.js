@@ -778,7 +778,27 @@
   document.addEventListener('outpix:live',function(e){hist.forEach(function(x){if(x.id===e.detail.id)x.live=e.detail.token});renderHist()});
   function loading(){
     var sk='<div class="sk" style="width:70%"></div><div class="sk"></div><div class="sk" style="width:55%"></div>';
-    out.innerHTML='<div class="ob lg"><div class="oh"><span class="lbl">Logo</span></div><div class="lgart sk2"></div></div>'+['Name ideas','Tagline','X bio','Pons listing'].map(function(l){return '<div class="ob"><div class="oh"><span class="lbl">'+l+'</span></div>'+sk+'</div>'}).join('')+'<div class="ob wide"><div class="oh"><span class="lbl">Launch thread</span></div>'+sk+sk+'</div>';
+    out.innerHTML='<div class="ob wide gst" role="status"><b id="gstep">Writing your names</b><span id="gsec">0s</span></div><div class="ob lg"><div class="oh"><span class="lbl">Logo</span></div><div class="lgart sk2"></div></div>'+[['Name ideas','names'],['Tagline','tagline'],['X bio','x_bio'],['Pons listing','pons_description']].map(function(l){return '<div class="ob"><div class="oh"><span class="lbl">'+l[0]+'</span></div><div data-pt="'+l[1]+'">'+sk+'</div></div>'}).join('')+'<div class="ob wide"><div class="oh"><span class="lbl">Launch thread</span></div><div data-pt="thread">'+sk+sk+'</div></div>';
+    var t0=Date.now();clearInterval(loading.t);loading.t=setInterval(function(){var s=document.getElementById('gsec');if(!s)return clearInterval(loading.t);s.textContent=Math.round((Date.now()-t0)/1000)+'s'},500);
+  }
+  // shows each part as soon as it is written
+  function showPart(p){
+    var st=document.getElementById('gstep');if(!st)return;
+    st.textContent=p.step==='draw'?'Drawing your logo':p.step==='plan'?'Planning your logo':p.thread?'Writing your thread':p.names?'Writing your tagline and bio':'Writing your names';
+    var set=function(k,h){var el=out.querySelector('[data-pt="'+k+'"]');if(el&&el._h!==h){el._h=h;el.innerHTML=h}};
+    if(p.names)set('names',p.names.map(function(n){return '<div class="nm"><b>'+esc(n.name)+'</b><span class="tk">$'+esc(String(n.ticker||'').replace(/^\$/,''))+'</span><p>'+esc(n.why)+'</p></div>'}).join(''));
+    if(p.tagline)set('tagline','<div class="ot big">'+esc(p.tagline)+'</div>');
+    ['x_bio','pons_description'].forEach(function(k){if(p[k])set(k,'<div class="ot">'+esc(p[k])+'</div>')});
+    if(p.thread)set('thread',p.thread.map(function(t,i){return '<div class="tw"><i>'+(i+1)+'</i><span>'+esc(t)+'</span></div>'}).join(''));
+  }
+  // the answer arrives line by line: parts first, then the finished launch
+  async function readParts(r){
+    if(!/ndjson/.test(r.headers.get('content-type')||''))return r.json().catch(function(){return{}});
+    var last={},take=function(l){if(!l.trim())return;var o;try{o=JSON.parse(l)}catch(e){return}if(o.p)showPart(o.p);else last=o};
+    if(!r.body||!r.body.getReader){(await r.text()).split('\n').forEach(take);return last}
+    var rd=r.body.getReader(),dec=new TextDecoder(),buf='';
+    for(;;){var c=await rd.read();if(c.done)break;buf+=dec.decode(c.value,{stream:true});var a=buf.split('\n');buf=a.pop();a.forEach(take)}
+    take(buf);return last;
   }
   function fail(m){out.innerHTML='<div class="err">'+esc(m)+'</div>'}
 
@@ -794,9 +814,9 @@
     out.scrollIntoView({behavior:'smooth',block:'start'});
     try{
       var token=await A.getToken();
-      var r=await fetch('/api/copy',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({idea:text,vibe:vibe,logo:ltype,name:(document.getElementById('tname')||{}).value||'',ticker:(document.getElementById('ttick')||{}).value||''})});
-      var d=await r.json().catch(function(){return{}});
-      if(!r.ok){if(d.code==='no_credits'&&window.outpixCredits)window.outpixCredits.show();throw new Error(d.error||'Something went wrong. Try again.')}
+      var r=await fetch('/api/copy',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({stream:true,idea:text,vibe:vibe,logo:ltype,name:(document.getElementById('tname')||{}).value||'',ticker:(document.getElementById('ttick')||{}).value||''})});
+      var d=await readParts(r);
+      if(!r.ok||!d.copy){if(d.code==='no_credits'&&window.outpixCredits)window.outpixCredits.show();throw new Error(d.error||(r.ok?'The connection dropped. If your launch was finished, it is in Your launches after a refresh.':'Something went wrong. Try again.'))}
       render(d.copy,d.id);if(window.outpixCredits)window.outpixCredits.refresh();
       if(d.id){hist.unshift({id:d.id,t:Date.now(),idea:text,vibe:vibe,copy:d.copy});renderHist()}
     }catch(e){fail(e.message)}
