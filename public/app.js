@@ -36,3 +36,9 @@
   rt.forEach(function(b,k){b.addEventListener('click',function(){rt.forEach(function(x,j){x.classList.toggle('on',j===k);rps[j].classList.toggle('on',j===k);});$('#rfill').style.width=((k+1)*25)+'%';});});
   show();
 })();
+
+// "Check any wallet's tier": reads the balance onchain through /api/credits?wallet=
+;(function(){var f=document.getElementById('tchk');if(!f)return;var m=document.getElementById('tchkm');
+f.addEventListener('submit',async function(e){e.preventDefault();var w=document.getElementById('tchkw').value.trim();if(!/^0x[0-9a-fA-F]{40}$/.test(w)){m.textContent='Enter a wallet address. It starts with 0x and has 42 characters.';return}
+m.textContent='Reading the balance\u2026';try{var r=await fetch('/api/credits?wallet='+w),d=await r.json();if(!r.ok)throw new Error(d.error);
+m.textContent='Holds '+Number(d.balance).toLocaleString('en-US')+' $OUTPIX. '+(d.creditsPerDay?'That unlocks '+d.creditsPerDay+' credits a day'+(d.noWatermark?', exports without a watermark':'')+(d.premiumStyles?' and the premium styles':'')+'.':'The first tier starts at 500,000 $OUTPIX.')}catch(x){m.textContent=x.message||'Could not check this wallet. Try again.'}})})();

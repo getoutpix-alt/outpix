@@ -27,6 +27,11 @@ async function status(user) {
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store')
   if (!hasRedis) return res.status(500).json({ error: 'Credits are not configured yet.' })
+  // public: the holder tier of any wallet, from its $OUTPIX balance on Robinhood Chain, so anyone can check that tiers are real
+  if (req.method === 'GET' && req.query.wallet) {
+    const a = String(req.query.wallet); if (!isAddress(a)) return res.status(400).json({ error: 'That is not a wallet address.' })
+    try { const h = await holder('', a.toLowerCase()); res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60'); return res.status(200).json({ wallet: a.toLowerCase(), token: TOKEN_CA, balance: h.balance, creditsPerDay: h.daily, noWatermark: !!h.perks.noMark, premiumStyles: !!h.perks.premium }) } catch (e) { console.error('tier check', e.message); return res.status(502).json({ error: 'The chain could not be read. Try again in a minute.' }) }
+  }
   const user = await userFrom(req)
   if (!user) return res.status(401).json({ error: 'Please connect first.' })
   try {
