@@ -108,7 +108,7 @@ const TOOL = {
 // Logo types the creator can pick. "auto" picks two different ones at random for variety.
 const LOGO_TYPES = {
   symbol: 'one iconic object from the idea drawn as a single bold flat silhouette, with a few clean geometric cut-outs that define it (think of a revolver cylinder drawn as a scalloped disc with round holes): recognisable at a glance, no outline strokes',
-  letter: 'a modern split monogram of the first letter of the ticker: the letter built from 3 to 5 chunky separate pieces divided by thin even gaps, with angled 45 degree cuts where pieces meet and softly rounded outer corners, the gaps forming a small deliberate shape that hints at the idea, still readable as the letter at 32 pixels',
+  letter: 'a modern split monogram of the first letter of the ticker: the letter built from chunky pieces with even gaps and softly rounded outer corners, the negative space forming a small deliberate shape that hints at the idea, still readable as the letter at 32 pixels',
   mascot: 'a negative-space head of a character or animal from the idea: one bold head silhouette (ears or horns included) where the eyes, nose, mouth and fur markings are carved out as cut-outs, symmetric, confident and calm, not cartoonish',
   pixel: 'a retro pixel-art avatar of a character from the idea (an animal, robot or person), drawn in pixel_art as a 16x16 grid like a classic NFT profile picture: head and shoulders, facing slightly to the side, the body touching the bottom edge, one empty cell of margin on the top, left and right, big readable shapes, shading with one darker shade on the side away from the light and a highlight on top, eyes two cells wide, and one or two accessories from the idea (shades, cap, headphones, gold chain, visor) in their own colours. Draw no outline, it is added automatically. For logo_paths give just a simple filled silhouette of the same head',
   emblem: 'a round badge: a thick circular ring with a simple scene or element from the idea inside it (for example a wave, a horizon, a mountain or a chart line), the inner element flowing to the ring edges',
@@ -134,6 +134,15 @@ function pixelPath(p) {
   p.rows.forEach((r, y) => { let x = 0; while (x < 16) { if (r[x] === '.') { x++; continue } let e = x; while (e < 16 && r[e] !== '.') e++; d += `M${f((x + 1) * u)} ${f((y + 1) * u)}h${f((e - x) * u)}v${f(u)}h${f(-(e - x) * u)}z`; x = e } })
   return d
 }
+// a different construction every time, so two tokens with the same first letter never get the same mark
+const LETTER_CUTS = [
+  'one continuous thick ribbon that folds over itself, with a thin gap where it crosses',
+  'two or three large quarter-circles and rounded bars that only touch the letter shape by implication',
+  'a solid rounded letter with one object from the idea carved out of it as negative space',
+  'parallel thick stripes, all cut at the same slant, that together read as the letter',
+  'a stem and a bowl or arm treated as two separate objects from the idea',
+  'stacked rounded blocks of different lengths, like a stencil'
+]
 const VIBES = { degen: 'degen, playful, meme-heavy, lots of energy', clean: 'clean, confident, premium, minimal', funny: 'funny, self-aware, absurd humor', serious: 'serious, utility-focused, trustworthy' }
 
 export default async function handler(req, res) {
@@ -155,7 +164,7 @@ export default async function handler(req, res) {
   const mine = myName || myTicker
   const logoType = LOGO_TYPES[body.logo] ? body.logo : 'auto'
   const [typeA, typeB] = logoType === 'auto' ? pick2() : [logoType, logoType]
-  const logoBrief = `\nLogo brief: concept A (logo_paths) is ${LOGO_TYPES[typeA]}. Concept B is drawn by an image model from logo_image_prompt_b as ${LOGO_TYPES[typeB]}${typeA === typeB ? ', but a clearly different idea and composition from concept A' : ''}. Both must show what the TOKEN IDEA is about, the thing it actually does or is (for an AI agent: the agent itself combined with its subject, e.g. a robot head with a scanning eye for a wallet checker), and fit the name. Never introduce an animal, character or object that neither the idea nor the name is literally about, and never pick a metaphor that needs explaining. One main subject only, no scenes, no extra objects. Do NOT use shields, up arrows, trend lines, candlesticks, bar charts, rockets, generic coins with a dollar sign or circuit patterns unless the name itself is literally about that thing. logo_image_prompt describes concept A for an image model in at most 30 words: exactly one main subject from the idea, named plainly, and its shape, no style words about colour or rendering.`
+  const logoBrief = `\nLogo brief: concept A (logo_paths) is ${LOGO_TYPES[typeA]}${typeA === 'letter' ? ', constructed as ' + LETTER_CUTS[Math.floor(Math.random() * LETTER_CUTS.length)] : ''}. The mark must be original: never recreate or closely resemble the logo of an existing company or project. Concept B is drawn by an image model from logo_image_prompt_b as ${LOGO_TYPES[typeB]}${typeA === typeB ? ', but a clearly different idea and composition from concept A' : ''}. Both must show what the TOKEN IDEA is about, the thing it actually does or is (for an AI agent: the agent itself combined with its subject, e.g. a robot head with a scanning eye for a wallet checker), and fit the name. Never introduce an animal, character or object that neither the idea nor the name is literally about, and never pick a metaphor that needs explaining. One main subject only, no scenes, no extra objects. Do NOT use shields, up arrows, trend lines, candlesticks, bar charts, rockets, generic coins with a dollar sign or circuit patterns unless the name itself is literally about that thing. logo_image_prompt describes concept A for an image model in at most 30 words: exactly one main subject from the idea, named plainly, and its shape, no style words about colour or rendering.`
 
   const ip = String(req.headers['x-real-ip'] || (req.headers['x-forwarded-for'] || '').split(',')[0] || 'unknown').trim()
   const lim = await charge('copy', user, ip, { user: Number(process.env.OUTPIX_FREE_COPY) || 2, ip: IP_LIMIT, global: GLOBAL_CAP, cooldown: COOLDOWN })
