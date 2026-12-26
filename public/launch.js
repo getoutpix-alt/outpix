@@ -9,13 +9,11 @@ window.OUTPIX_LAUNCH = {
 (function () {
   var L = window.OUTPIX_LAUNCH || {};
   if (!/^0x[0-9a-fA-F]{40}$/.test(L.ca || '')) {
-    // not launched yet: the header "Buy $OUTPIX" button opens the launch page
-    document.querySelectorAll('.tbuy').forEach(function (a) { a.classList.remove('soon'); a.href = 'launch' });
     return
   }
   var url = /^https:\/\//.test(L.pons || '') ? L.pons : 'https://robinhoodchain.blockscout.com/token/' + L.ca;
   document.documentElement.classList.add('launched');
-  document.querySelectorAll('.tbuy,[data-buy]').forEach(function (a) {
+  document.querySelectorAll('[data-buy]').forEach(function (a) {
     a.classList.remove('soon'); a.href = url; a.target = '_blank'; a.rel = 'noopener';
   });
   document.querySelectorAll('[data-ca]').forEach(function (el) {
