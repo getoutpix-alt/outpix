@@ -17,6 +17,7 @@ The AI studio for token launches on Robinhood Chain. Live at [outpix.xyz](https:
   - `video.js` — scripts for the Video Studio
   - `burns.js` — every $OUTPIX burn, read from the chain
   - `page.js` — holder extras on token pages
+  - `launch.js` — launches a saved result on Pons through the [Pons Launch API](https://docs.ponsfamily.com/launch-api/overview.md)
   - `history.js` — a user's saved launches
   - `gallery.js` — public gallery, creator profiles, weekly challenge and launch counter
   - `og.js`, `s.js`, `t.js` — share cards, share pages and public token pages
@@ -25,7 +26,7 @@ The AI studio for token launches on Robinhood Chain. Live at [outpix.xyz](https:
 
 ## Environment variables (set in Vercel, never in this repo)
 
-All keys live in the Vercel project settings and are never committed. You need a Privy app ID, keys for the text and image AI services the functions in `api/` call, and an Upstash Redis store. Daily limits and the admin token are optional and have safe defaults.
+All keys live in the Vercel project settings and are never committed. You need a Privy app ID, keys for the text and image AI services the functions in `api/` call, and an Upstash Redis store. Daily limits and the admin token are optional and have safe defaults. `PONS_API_KEY` is optional: with it, creators can launch without their own Pons key, and the creator fees go to the wallet that owns that key (show it with `PONS_WALLET`).
 
 ## Develop
 

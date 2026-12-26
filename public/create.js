@@ -385,7 +385,7 @@
     setPaths();redrawAll()});
   out.addEventListener('click',function(e){var b=e.target.closest('[data-bg]');if(!b)return;bgColor=b.dataset.bg;out.querySelectorAll('[data-bg]').forEach(function(x){x.classList.toggle('on',x===b)});setPaths();refreshThumbs();redrawAll()});
   out.addEventListener('input',function(e){if(e.target.id!=='bgc')return;bgColor=e.target.value;out.querySelectorAll('[data-bg]').forEach(function(x){x.classList.remove('on')});setPaths();refreshThumbs();redrawAll()});
-  function refreshThumbs(){var w=out.querySelector('.lwrap');if(w&&kitData)w.outerHTML=lopts(kitData);redrawAll()}
+  function refreshThumbs(){var w=out.querySelector('.lwrap');if(w&&kitData)w.outerHTML=lopts(kitData);redrawAll();ponsMount()}
   // turns the AI render into true pixel art: snap to a 32x32 grid (most common colour per cell), cut the palette to 16 colours
   function pixelate(img,G,K){G=G||32;K=K||14;var N=1024,c=document.createElement('canvas');c.width=c.height=N;var x=c.getContext('2d',{willReadFrequently:true});var n=Math.min(img.width,img.height);x.drawImage(img,(img.width-n)/2,(img.height-n)/2,n,n,0,0,N,N);
     var D=x.getImageData(0,0,N,N).data,S=N/G,cells=[];
@@ -727,7 +727,7 @@
   function renderHist(){
     if(!histEl)return;if(!hist.length){histEl.innerHTML='';return}
     histEl.innerHTML='<div class="hhead"><span class="lbl">Your launches</span><span class="hint">Saved to your account \u00b7 last 20</span></div><div class="hlist">'+hist.map(function(h,i){var c=h.copy||{},n=(c.names&&c.names[0])||{};
-      return '<button class="hrow'+(h.id===currentId?' on':'')+'" data-h="'+i+'"><span class="hlogo">'+histArt(h)+'</span><span class="htxt"><b>'+esc(n.name||'Untitled')+' <i>$'+esc(String(n.ticker||'').replace(/^\$/,''))+'</i></b><span>'+esc(c.tagline||h.idea||'')+'</span></span><span class="hmeta">'+(sharedIds[h.id]?'<em>In gallery</em>':'')+ago(h.t)+'</span></button>'}).join('')+'</div>';
+      return '<button class="hrow'+(h.id===currentId?' on':'')+'" data-h="'+i+'"><span class="hlogo">'+histArt(h)+'</span><span class="htxt"><b>'+esc(n.name||'Untitled')+' <i>$'+esc(String(n.ticker||'').replace(/^\$/,''))+'</i></b><span>'+esc(c.tagline||h.idea||'')+'</span></span><span class="hmeta">'+(h.live?'<em>Live on Pons</em>':sharedIds[h.id]?'<em>In gallery</em>':'')+ago(h.t)+'</span></button>'}).join('')+'</div>';
   }
   if(histEl)histEl.addEventListener('click',function(e){var b=e.target.closest('[data-h]');if(!b)return;var h=hist[+b.dataset.h];if(!h)return;render(h.copy,h.id);renderHist();out.scrollIntoView({behavior:'smooth',block:'start'})});
   async function loadHist(){
@@ -749,7 +749,7 @@
     kitData=c;lastPaths=pathsFor(c,logoPick===1?1:0);lastSVG=lastPaths.length?vecSVG():'';
     var tk=curName(c).ticker?String(curName(c).ticker).replace(/^\$/,'').toLowerCase():'logo';lastName='outpix-'+tk;
     var logo=lastSVG?'<div class="ob lg"><div class="oh"><span class="lbl">Logo</span><span class="dls">'+(currentId?'<button class="cpy shr" data-share>'+(sharedIds[currentId]?'Post on X':'Share to gallery')+'</button>':'')+'<button class="cpy" data-dl="png">PNG</button><button class="cpy" data-dl="svg">SVG</button></span></div><div class="lgart">'+logoArt()+'</div>'+lopts(c)+'<div class="chips lst lstyles"'+(useMine&&customLogo||showingAi()||isPixA()?' hidden':'')+'>'+Object.keys(LOGO_STYLES).map(function(k){var P=LOGO_STYLES[k].premium;return '<span class="chip'+(k===lastStyle?' on':'')+(P?' prem'+(premOK()?'':' lock'):'')+'" data-st="'+k+'"'+(P?' title="Holder finish \u00b7 hold 2M+ $OUTPIX"':'')+'>'+LOGO_STYLES[k].name+'</span>'}).join('')+'</div>'+bgRow()+'</div>':'';
-    out.innerHTML=(lastSVG?packHTML():'')+logo+(lastSVG?motionHTML():'')+
+    out.innerHTML=(lastSVG?packHTML():'')+logo+(lastSVG&&currentId?'<div id="plaunch"></div>':'')+(lastSVG?motionHTML():'')+
       block('names','Name ideas',names,false,namesTxt)+
       block('tag','Tagline','<div class="ot big">'+esc(c.tagline)+'</div>',false,c.tagline)+
       block('bio','X bio · '+String(c.x_bio||'').length+' chars','<div class="ot">'+esc(c.x_bio)+'</div>',false,c.x_bio)+
@@ -762,8 +762,20 @@
       block('mascot','Mascot','<div class="mwrap"><div class="mimg" id="mimg"><div class="mph"><b>Turn the prompt into a mascot</b><span>1024\u00d71024 PNG \u00b7 1 free per day, then 2 credits</span><button class="btn btn-w btn-sm" data-m="go">Generate mascot</button></div></div><div class="mtxt"><span class="lbl">Prompt</span><div class="ot" style="color:var(--tx2);font-size:15px">'+esc(c.mascot_prompt)+'</div></div></div>',true,c.mascot_prompt);
     lastMascot=c.mascot_prompt||'';lastMascotUrl='';
     kitData=c;
-    if(lastSVG){vMount(c);kitDraw();postDraw()}
+    if(lastSVG){vMount(c);kitDraw();postDraw();ponsMount()}
   }
+  // the panel that launches this token on Pons (pons.js)
+  function ponsMount(){var el=document.getElementById('plaunch');if(!el||!window.outpixPons)return;var n=curName(kitData),h=hist.filter(function(x){return x.id===currentId})[0];
+    window.outpixPons.mount(el,{id:currentId,name:n.name||'',ticker:String(n.ticker||'').replace(/^\$/,''),token:(h&&h.live)||'',sig:[logoPick,lastStyle,bgColor,useMine&&customLogo?customLogo.url:'',showingAi()?aiLogo.url:''].join('|').slice(0,300),image:launchImage})}
+  function launchImage(){return new Promise(function(done,fail){
+    if(isPixA()){try{return done(pixelPNG(kitData.pixel_art,kitData))}catch(e){return fail(e)}}
+    var src=useMine&&customLogo?customLogo.img:(showingAi()?aiLogo.img:null),S=1000;
+    function put(im){try{var cv=document.createElement('canvas');cv.width=cv.height=S;var x=cv.getContext('2d');x.fillStyle='#0b0b0c';x.fillRect(0,0,S,S);var w=im.naturalWidth||im.width||S,h=im.naturalHeight||im.height||S,k=Math.min(S/w,S/h);x.imageSmoothingQuality='high';x.drawImage(im,(S-w*k)/2,(S-h*k)/2,w*k,h*k);
+      var u=cv.toDataURL('image/png');done(u.length>2600000?cv.toDataURL('image/jpeg',.93):u)}catch(e){fail(new Error('This logo cannot be exported. Pick another one.'))}}
+    if(src)return put(src);
+    var im=new Image();im.onload=function(){put(im)};im.onerror=function(){fail(new Error('Pick a logo first.'))};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(lastSVG)})}
+  out.addEventListener('click',function(){setTimeout(ponsMount,60)}); // keeps the launch logo in step with the picked logo
+  document.addEventListener('outpix:live',function(e){hist.forEach(function(x){if(x.id===e.detail.id)x.live=e.detail.token});renderHist()});
   function loading(){
     var sk='<div class="sk" style="width:70%"></div><div class="sk"></div><div class="sk" style="width:55%"></div>';
     out.innerHTML='<div class="ob lg"><div class="oh"><span class="lbl">Logo</span></div><div class="lgart sk2"></div></div>'+['Name ideas','Tagline','X bio','Pons listing'].map(function(l){return '<div class="ob"><div class="oh"><span class="lbl">'+l+'</span></div>'+sk+'</div>'}).join('')+'<div class="ob wide"><div class="oh"><span class="lbl">Launch thread</span></div>'+sk+sk+'</div>';

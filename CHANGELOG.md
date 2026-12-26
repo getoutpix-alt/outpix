@@ -4,6 +4,7 @@ What shipped on [outpix.xyz](https://www.outpix.xyz), newest first.
 
 ## 2026-12-26: Video Studio, holder perks, burn tracker and colour logos
 
+- Launch on Pons: take a result live on Robinhood Chain from the Create page. Pons pays the gas and the launch fee.
 - Holder perks in Video Studio: Gold, Liquid and Iris styles, videos up to 2 minutes and up to 15 AI scripts a day.
 - Burn tracker: total burned, share of supply and every transaction, read live from Robinhood Chain.
 - Token pages for holders: banner, story, links, contract and a Video Studio video.

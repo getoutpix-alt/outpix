@@ -12,6 +12,7 @@ export default async function handler(req, res) {
     const sh = new Set(shared || [])
     const looks = {}; for (const g of (gal || []).map(parse)) if (g && g.id) looks[g.id] = { style: g.style, bg: g.bg, img: g.img ? 1 : 0 } // the finish it was shared with
     const items = (list || []).map(parse).filter(Boolean).map(x => ({ ...x, shared: sh.has(x.id), look: sh.has(x.id) ? looks[x.id] : undefined }))
+    if (items.length) { const live = await redis(items.map(x => ['GET', `opx:live:${x.id}`])); items.forEach((x, i) => { const l = parse(live[i]); if (l) x.live = l.token }) }
     return res.status(200).json({ items })
   } catch (e) { console.error('history', e.message); return res.status(200).json({ items: [] }) }
 }
