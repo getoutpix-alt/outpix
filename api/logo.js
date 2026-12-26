@@ -13,7 +13,7 @@ export default async function handler(req, res) {
   const STYLE = {
     symbol: 'Crypto token logo, app icon, one bold centered symbol with clean geometric cut-outs, modern flat vector, strong silhouette, built on a geometric grid, even gaps, consistent corner radius, generous margin',
     letter: 'Modern split monogram logo, one large letter built from 3 to 5 chunky separate pieces with angled cuts, softly rounded corners and thin even gaps, optical balance, premium brand lettermark, app icon',
-    mascot: 'Negative-space animal or character head logo, bold symmetric silhouette with eyes nose and markings carved out, confident, flat vector, app icon, centered',
+    mascot: 'Negative-space head logo of exactly the character described above and nothing else, bold symmetric silhouette with its facial features carved out as cut-outs, confident, flat vector, app icon, centered',
     pixel: 'Retro pixel art avatar, classic NFT profile picture style, chunky 32x32 pixel grid with big visible square pixels, bold 1-pixel black outline around every shape, flat colours with at most two shade steps per colour, head and shoulders portrait facing slightly to the side, simple expressive face, no anti-aliasing, no gradients, no dithering noise, sharp hard pixel edges',
     emblem: 'Round coin badge emblem logo, symbol embossed in the centre, rim detail, app icon, centered',
     '3d': 'Glossy 3D rendered object, soft studio lighting, rounded toy-like forms, octane render, app icon, centered'
