@@ -16,11 +16,14 @@ const PAIRS = { ETH: 'ETH', USDG: '0x5fc5360d0400a0fd4f2af552add042d716f1d168', 
 const SAY = {
   unauthorized: 'Pons did not accept this API key. Check it and try again.', name_blocked: 'Pons does not allow this name or ticker. Pick another one.',
   duplicate_launch: 'This name and ticker was just launched. Wait ten minutes or change it.', rate_limited: 'Too many requests to Pons. Try again in a moment.',
-  budget_exhausted: "Pons has used up today's free launch budget. It resets at 00:00 UTC.", daily_limit_reached: 'This key has reached its launches for today. It resets at 00:00 UTC.',
+  budget_exhausted: "Pons has used up today's free launch budget. Nothing was launched. Try again after 00:00 UTC.", daily_limit_reached: 'This key has reached its launches for today. It resets at 00:00 UTC.',
   sponsor_paused: 'Pons has paused API launches for now. Try again later.', moderation_rejected: 'Pons rejected this logo. Try a different one.',
   gas_too_high: 'Gas was too high, so nothing was launched. Try again.', expired: 'The launch was not sent in time. Nothing was launched, try again.', reverted: 'The launch did not go through. No token was made, try again.',
   idempotency_conflict: 'The details changed. Check the launch again.', economics_changed: 'Pons changed its launch terms. Try again.'
 }
+// Pons shares one daily launch budget between every wallet. Once it says the budget is gone, say so before people fill in the form.
+const noBudget = d => ((d && d.error) || {}).code === 'budget_exhausted'
+const markBudget = () => redis([['SET', 'opx:ponsbudget', '1', 'EX', Math.max(60, Math.min(1800, 86400 - Math.floor(Date.now() / 1000) % 86400))]])
 const idOf = v => String(v || '').replace(/[^a-z0-9]/gi, '').slice(0, 16)
 const clean = (v, n) => String(v || '').trim().slice(0, n)
 
@@ -129,7 +132,8 @@ export default async function handler(req, res) {
     }
     let open = false
     try { const s = await pons('/status'); open = s.ok && !!s.data.accepting_launches } catch (e) { console.error('pons status', e.message) }
-    return res.status(200).json({ open, outpix: !!KEY, wallet: WALLET, pairs: Object.keys(PAIRS), perDay: PER_USER })
+    let full = false; if (hasRedis) try { full = !!(await redis([['GET', 'opx:ponsbudget']]))[0] } catch (e) { console.error('budget flag', e.message) }
+    return res.status(200).json({ open, full, outpix: !!KEY, wallet: WALLET, pairs: Object.keys(PAIRS), perDay: PER_USER })
   }
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
   if (!hasRedis) return res.status(503).json({ error: 'Not available yet.' })
@@ -174,8 +178,9 @@ export default async function handler(req, res) {
     if (b.action === 'check') { // validates and simulates at Pons, launches nothing
       const lim = await takeLimit('ponscheck', user, clientIp(req), { user: 40, ip: 80, global: 2000, cooldown: 2 })
       if (!lim.ok) return res.status(429).json({ error: lim.error })
+      if ((await redis([['GET', 'opx:ponsbudget']]))[0]) return res.status(400).json({ error: SAY.budget_exhausted })
       const p = await pons('/launches/preview', key, f.body)
-      if (!p.ok) return res.status(400).json({ error: said(p.data) })
+      if (!p.ok) { if (noBudget(p.data)) await markBudget(); return res.status(400).json({ error: said(p.data) }) }
       return res.status(200).json({ ok: true })
     }
     if (b.action !== 'launch' || b.agree !== true) return res.status(400).json({ error: 'Confirm the launch first.' })
@@ -194,7 +199,8 @@ export default async function handler(req, res) {
     if (outpix) await redis([['SADD', 'opx:ponslost', maybe]])
     const p = await pons('/launches', key, f.body, idem)
     if (!p.ok) {
-      if (p.status < 500) { await redis([['DEL', `opx:ponslock:${id}`], ['SREM', 'opx:ponslost', maybe || '-']]); if (lim) await lim.refund() } // refused before anything was queued
+      if (noBudget(p.data)) await markBudget()
+      if (p.status < 500 || ((p.data || {}).error || {}).code === 'sponsor_paused') { await redis([['DEL', `opx:ponslock:${id}`], ['SREM', 'opx:ponslost', maybe || '-']]); if (lim) await lim.refund() } // refused before anything was queued
       return res.status(p.status === 429 ? 429 : 400).json({ error: said(p.data) })
     }
     const lch = String(p.data.id || '')

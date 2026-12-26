@@ -36,13 +36,14 @@
         '<p class="plnote">There is no opening buy. Pons charges a high tax on buys in the first 3 seconds, so wait a moment before you buy. Pons has no description field in this launch, so post your listing text on X. Outpix is independent and not run by Pons.</p>';
       cfg().then(function(c){var p=$('[data-plf=pair]');if(!p)return;p.innerHTML=c.pairs.map(function(k){return '<option'+(k===s.pair?' selected':'')+'>'+esc(k)+'</option>'}).join('');
         var o=$('[data-ox]');if(c.outpix)o.hidden=false;else if(s.mode==='outpix'){s.mode='';paint()}if(c.wallet)$('[data-oxw]').textContent='Outpix wallet '+c.wallet.slice(0,6)+'\u2026'+c.wallet.slice(-4)+'. '+c.perDay+' launch a day.';
+        if(c.open&&c.full&&s.step==='form'&&!s.msg){s.msg="Pons has used up today's free launch budget. Launches open again after 00:00 UTC.";paint()}
         if(!c.open&&s.step==='form'){s.msg=c.down?'Could not reach Pons. Try again in a minute.':'Pons is not taking API launches right now. Try again later.';paint()}});
       paint();pic()}
     function pic(){if(!s.img)ctx.image().then(function(u){s.img=u;var b=$('.plimg');if(b&&u)b.innerHTML='<img src="'+u+'" alt="Logo for this launch">'}).catch(function(){});
     }
     function paint(){var g=$('[data-plc=go]');if(!g)return;var busy=s.step==='checking'||s.step==='sending'||s.step==='waiting';
       g.disabled=busy;g.textContent=s.step==='checking'?'Checking\u2026':s.step==='sending'?'Sending\u2026':s.step==='waiting'?'Launching\u2026':s.step==='ready'?'Launch $'+s.sym+' now':'Check launch';
-      $('.plmsg').textContent=s.msg;$('.plmsg').classList.toggle('ok',s.step==='ready'||s.step==='waiting');var k=$('.plk'),w=$('.plw');if(k)k.hidden=s.mode!=='own';if(w){w.hidden=s.mode!=='outpix';if(s.mode==='outpix'&&!s.pay&&!s.payEd&&window.outpixWallet){s.pay=window.outpixWallet;$('[data-plf=pay]').value=s.pay}var ad=$('.plad');ad.textContent=/^0x[0-9a-fA-F]{40}$/.test(s.pay.trim())?s.pay.trim():''}
+      $('.plmsg').textContent=s.msg;$('.plmsg').classList.toggle('ok',!s.bad&&(s.step==='ready'||s.step==='waiting'));var k=$('.plk'),w=$('.plw');if(k)k.hidden=s.mode!=='own';if(w){w.hidden=s.mode!=='outpix';if(s.mode==='outpix'&&!s.pay&&!s.payEd&&window.outpixWallet){s.pay=window.outpixWallet;$('[data-plf=pay]').value=s.pay}var ad=$('.plad');ad.textContent=/^0x[0-9a-fA-F]{40}$/.test(s.pay.trim())?s.pay.trim():''}
       s.el.querySelectorAll('input,select').forEach(function(i){i.disabled=busy})}
     function reset(){if(s.step==='ready'){s.step='form';s.body=null}s.msg=''}
     async function check(){
@@ -53,13 +54,13 @@
       s.step='checking';s.msg='';paint();
       try{s.img=await ctx.image();if(!s.img)throw new Error('Pick a logo first.');var bx=$('.plimg');if(bx)bx.innerHTML='<img src="'+s.img+'" alt="Logo for this launch">';
         s.body={id:ctx.id,mode:s.mode,key:s.mode==='own'?s.key.trim():undefined,payout:s.mode==='outpix'?s.pay.trim():undefined,name:s.name,symbol:s.sym,pair:s.pair,image:s.img,socials:{twitter:s.x,website:s.web,telegram:s.tg}};
-        await post(Object.assign({action:'check'},s.body));s.step='ready';s.msg='Pons accepted the details. Nothing is live yet.'}
+        await post(Object.assign({action:'check'},s.body));s.step='ready';s.bad=false;s.msg='Pons accepted the details. Nothing is live yet.'}
       catch(e){if(e.token){s.token=e.token;return draw()}s.step='form';s.msg=e.message}
       paint()}
     async function launch(){
-      s.step='sending';s.msg='';paint();
+      s.step='sending';s.bad=false;s.msg='';paint();
       try{var d=await post(Object.assign({action:'launch',agree:true},s.body));s.step='waiting';s.msg='In line at Pons. Keep this page open.';paint();wait(d.launch,d.wait,0)}
-      catch(e){if(e.token){s.token=e.token;return draw()}s.step='ready';s.msg=e.message;paint()}}
+      catch(e){if(e.token){s.token=e.token;return draw()}s.step='ready';s.bad=true;s.msg=e.message;paint()}}
     async function wait(l,ms,n){
       await new Promise(function(r){setTimeout(r,ms||2000)});
       try{var d=await post({action:'poll',id:ctx.id,launch:l,mode:s.mode,key:s.body.key});
@@ -68,7 +69,7 @@
         s.msg=d.held?'Gas is high, so Pons is holding the launch. Keep this page open.':d.status==='submitted'?'Sent to Robinhood Chain. Almost there.':'In line at Pons. Keep this page open.';paint();
         if(n<120)return wait(l,d.wait,n+1)}
       catch(e){if(n<120&&(e.retry||n<5))return wait(l,4000,n+1)}
-      s.step='ready';s.msg='Still waiting for Pons. Look at your launches on ponsfamily.com before you try again.';paint()}
+      s.step='ready';s.bad=true;s.msg='Still waiting for Pons. Look at your launches on ponsfamily.com before you try again.';paint()}
     s.el.onclick=function(e){var b=e.target.closest('[data-plc]');if(!b)return;var p=b.dataset.plc;
       if(p==='open'){s.open=true;draw()}else if(p==='close'){s.open=false;draw()}else if(p==='ca'){navigator.clipboard&&navigator.clipboard.writeText(s.token);b.textContent='Copied'}
       else if(p==='go'){if(s.step==='ready')launch();else if(s.step==='form')check()}};
