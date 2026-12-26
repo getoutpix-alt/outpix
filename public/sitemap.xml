@@ -5,6 +5,7 @@
   <url><loc>https://www.outpix.xyz/gallery</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
   <url><loc>https://www.outpix.xyz/launch</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
   <url><loc>https://www.outpix.xyz/docs</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.outpix.xyz/changelog</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.outpix.xyz/app</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.outpix.xyz/recap</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
 </urlset>

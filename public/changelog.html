@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Changelog · Outpix</title>
+<meta name="description" content="What shipped on Outpix, dated and newest first.">
+<link rel="alternate" type="application/rss+xml" title="Outpix changelog" href="/changelog.xml">
+<meta name="theme-color" content="#09090A">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="wallet.css">
+<link rel="stylesheet" href="docs.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a href="index.html" class="logo" aria-label="Outpix home"><img src="logo.svg" alt="" width="28" height="28">outpix</a>
+    <div class="tacts"><a href="https://ponsfamily.com/launchpad/0xa595bb280e72c0823075f158621be5db0b1b7ba3" target="_blank" rel="noopener" class="btn btn-o btn-sm tbuy">Buy $OUTPIX</a><div id="wallet"><button class="btn btn-w btn-sm wbtn" disabled>Connect</button></div></div>
+  </div>
+</header>
+
+<main class="wrap dlay">
+  <aside class="toc" aria-label="On this page">
+    <div class="lbl">Changelog</div>
+    <a href="#2026-12-26">December 26, 2026</a><a href="#2026-12-25">December 25, 2026</a><a href="#2026-12-24">December 24, 2026</a>
+    <a href="docs">Back to docs</a>
+  </aside>
+
+  <article class="doc">
+    <header class="dhead">
+      <div class="eb">Changelog</div>
+      <h1>What shipped</h1>
+      <p class="sub">Every release, dated and newest first. The code behind it is on <a href="https://github.com/getoutpix-alt/outpix/commits/main" target="_blank" rel="noopener">GitHub</a>.</p>
+    </header>
+
+    <section id="2026-12-26">
+      <div class="lbl"><time datetime="2026-12-26">December 26, 2026</time></div>
+      <h2>Colour logos and clearer facts</h2>
+      <ul><li>Aura logo finish and seven gradient backgrounds: Sunrise, Lagoon, Candy, Citrus, Orchid, Ember, Nebula.</li><li>Logos are planned before they are drawn, matched to a fitting finish and colours, then centred and scaled automatically.</li><li>Pixel logos are drawn on a 16x16 grid with a full palette, and appear only when Pixel is picked.</li><li>App, docs and pricing pages rewritten to match what is live. Planned tools are labelled as not built yet.</li></ul>
+    </section>
+
+    <section id="2026-12-25">
+      <div class="lbl"><time datetime="2026-12-25">December 25, 2026</time></div>
+      <h2>$OUTPIX launch day</h2>
+      <ul><li>$OUTPIX launched on Pons at 15:00 UTC. Contract and buy links are live across the site.</li><li>Credit packs can be paid in $OUTPIX, checked onchain before credits are added.</li><li>Holder perks: daily credits, exports without a watermark, Holo and Obsidian logo finishes.</li><li>Animated logos as GIF or MP4, one-click launch pack, public token pages and a weekly recap card.</li><li>Concept B is rendered as an image, and image logos can be shared to the gallery.</li></ul>
+    </section>
+
+    <section id="2026-12-24">
+      <div class="lbl"><time datetime="2026-12-24">December 24, 2026</time></div>
+      <h2>Public beta</h2>
+      <ul><li>Launch Copy: names, tagline, bio, thread and Pons listing from one sentence.</li><li>Logo types, launch videos in seven styles, post images, X banner, PFP, stickers and memes.</li><li>Gallery with likes, trending and remix, creator profiles, share cards, leaderboard and weekly challenge.</li><li>Credits: free daily outputs, holder credits and USDG top-ups on Robinhood Chain.</li><li>Site and API published as open source under the MIT license.</li></ul>
+    </section>
+
+  </article>
+</main>
+
+<nav class="bnav" aria-label="Main">
+  <a href="index.html"><svg viewBox="0 0 24 24"></svg>Explore</a>
+  <a href="create"><svg viewBox="0 0 24 24"></svg>Create</a>
+  <a href="app#studio"><svg viewBox="0 0 24 24"></svg>Studio</a>
+  <a href="app#pay"><svg viewBox="0 0 24 24"></svg>Pay</a>
+  <a href="app#token"><svg viewBox="0 0 24 24"></svg>Token</a>
+</nav>
+
+<div class="toast" id="toast"></div>
+<script src="launch.js"></script>
+<script src="docs.js"></script>
+<script type="module" src="assets/wallet.js"></script>
+</body>
+</html>

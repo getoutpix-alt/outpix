@@ -28,6 +28,10 @@ npm install
 npm run build
 ```
 
+## Changelog and token
+
+Releases are listed in [CHANGELOG.md](CHANGELOG.md) and at [outpix.xyz/changelog](https://www.outpix.xyz/changelog). The only $OUTPIX contract, on Robinhood Chain (chain ID 4663): `0xa595bb280e72c0823075f158621be5db0b1b7ba3`
+
 ## Contributing
 
 Pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).

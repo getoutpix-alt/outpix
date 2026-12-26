@@ -1,0 +1,26 @@
+# Changelog
+
+What shipped on [outpix.xyz](https://www.outpix.xyz), newest first.
+
+## 2026-12-26: Colour logos and clearer facts
+
+- Aura logo finish and seven gradient backgrounds: Sunrise, Lagoon, Candy, Citrus, Orchid, Ember, Nebula.
+- Logos are planned before they are drawn, matched to a fitting finish and colours, then centred and scaled automatically.
+- Pixel logos are drawn on a 16x16 grid with a full palette, and appear only when Pixel is picked.
+- App, docs and pricing pages rewritten to match what is live. Planned tools are labelled as not built yet.
+
+## 2026-12-25: $OUTPIX launch day
+
+- $OUTPIX launched on Pons at 15:00 UTC. Contract and buy links are live across the site.
+- Credit packs can be paid in $OUTPIX, checked onchain before credits are added.
+- Holder perks: daily credits, exports without a watermark, Holo and Obsidian logo finishes.
+- Animated logos as GIF or MP4, one-click launch pack, public token pages and a weekly recap card.
+- Concept B is rendered as an image, and image logos can be shared to the gallery.
+
+## 2026-12-24: Public beta
+
+- Launch Copy: names, tagline, bio, thread and Pons listing from one sentence.
+- Logo types, launch videos in seven styles, post images, X banner, PFP, stickers and memes.
+- Gallery with likes, trending and remix, creator profiles, share cards, leaderboard and weekly challenge.
+- Credits: free daily outputs, holder credits and USDG top-ups on Robinhood Chain.
+- Site and API published as open source under the MIT license.

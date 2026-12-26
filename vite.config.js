@@ -15,7 +15,7 @@ const ICONS = {
   More: '<path d="M10.3 3.6a1.8 1.8 0 0 1 3.4 0l.3.9a1.8 1.8 0 0 0 2.5 1l.8-.4a1.8 1.8 0 0 1 2.4 2.4l-.4.8a1.8 1.8 0 0 0 1 2.5l.9.3a1.8 1.8 0 0 1 0 3.4l-.9.3a1.8 1.8 0 0 0-1 2.5l.4.8a1.8 1.8 0 0 1-2.4 2.4l-.8-.4a1.8 1.8 0 0 0-2.5 1l-.3.9a1.8 1.8 0 0 1-3.4 0l-.3-.9a1.8 1.8 0 0 0-2.5-1l-.8.4a1.8 1.8 0 0 1-2.4-2.4l.4-.8a1.8 1.8 0 0 0-1-2.5l-.9-.3a1.8 1.8 0 0 1 0-3.4l.9-.3a1.8 1.8 0 0 0 1-2.5l-.4-.8a1.8 1.8 0 0 1 2.4-2.4l.8.4a1.8 1.8 0 0 0 2.5-1z"/><circle cx="12" cy="12" r="3" class="ac"/>'
 }
 // One bottom nav for every page: Explore, Create, Gallery, Studio, More (sheet with everything else).
-const NAV_ON = { 'index.html': 'Explore', 'create.html': 'Create', 'gallery.html': 'Gallery', 'token.html': 'Gallery', 'docs.html': 'More', 'launch.html': 'More' }
+const NAV_ON = { 'index.html': 'Explore', 'create.html': 'Create', 'gallery.html': 'Gallery', 'token.html': 'Gallery', 'docs.html': 'More', 'changelog.html': 'More', 'launch.html': 'More' }
 const stdNav = (s, f) => s.replace(/<nav class="bnav"[^>]*>[\s\S]*?<\/nav>/, () => {
   const on = NAV_ON[f], app = f === 'app.html'
   const items = [['Explore', 'index.html'], ['Create', 'create'], ['Gallery', 'gallery'], ['Studio', app ? '#studio" data-p="studio' : 'app#studio'], ['More', '#more" data-more="1']]
@@ -41,7 +41,7 @@ const FOOTER = `<footer class="ft">
         <div><h5>Create</h5><a href="create">Launch Copy</a><a href="create?challenge=1">Weekly challenge</a><a href="app#studio">Studio</a><a href="app#pay">Pricing</a></div>
         <div><h5>Discover</h5><a href="gallery">Gallery</a><a href="gallery?tab=creators">Top creators</a><a href="recap">Weekly recap</a></div>
         <div><h5>$OUTPIX</h5><a href="launch">Token</a><a href="app#token">Holder tiers</a><a href="https://ponsfamily.com/launchpad/0xa595bb280e72c0823075f158621be5db0b1b7ba3" target="_blank" rel="noopener" data-buy>Buy on Pons</a></div>
-        <div><h5>Resources</h5><a href="docs">Docs</a><a href="docs#roadmap">Roadmap</a><a href="docs#brand">Brand kit</a><a href="https://github.com/getoutpix-alt/outpix" target="_blank" rel="noopener">GitHub</a></div>
+        <div><h5>Resources</h5><a href="docs">Docs</a><a href="changelog">Changelog</a><a href="docs#roadmap">Roadmap</a><a href="docs#brand">Brand kit</a><a href="https://github.com/getoutpix-alt/outpix" target="_blank" rel="noopener">GitHub</a></div>
       </div>
     </div>
     <div class="ft-word" aria-hidden="true">outpix</div>
