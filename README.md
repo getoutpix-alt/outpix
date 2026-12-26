@@ -15,7 +15,7 @@ The onchain AI studio for token launches on Robinhood Chain. Live at [outpix.xyz
   - `history.js` — a user's saved launches
   - `gallery.js` — public gallery, creator profiles, weekly challenge and launch counter
   - `og.js`, `s.js`, `t.js` — share cards, share pages and public token pages
-- `public/launch.js` — fill in the $OUTPIX contract and Pons link after launch to switch on every Buy button
+- `public/launch.js` — the $OUTPIX contract address and Pons link used by every Buy button
 
 ## Environment variables (set in Vercel, never in this repo)
 

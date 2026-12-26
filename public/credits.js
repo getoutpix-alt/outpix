@@ -20,7 +20,7 @@
     if (!A() || !A().authenticated) { box.innerHTML = '<div class="crh"><b>Credits</b><span>Connect to see your free launches and credits.</span></div>'; return }
     if (!st) { box.innerHTML = '<div class="crh"><b>Credits</b><span>Loading\u2026</span></div>'; return }
     var f = st.free, h = st.holder
-    var hold = !h.token ? '<span class="crv mu">Unlocks when $OUTPIX launches</span>'
+    var hold = !h.token ? '<span class="crv mu">Not available right now</span>'
       : !st.wallet ? '<button class="cpy" data-cr="link">Link wallet to check</button>'
       : h.daily ? '<span class="crv">' + h.left + ' / ' + h.daily + ' today</span>' : '<span class="crv mu">Hold ' + fmt(h.tiers[0] ? h.tiers[0].min : 0) + '+ to unlock</span>'
     box.innerHTML =

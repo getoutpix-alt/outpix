@@ -2,7 +2,6 @@
   var $=function(s){return document.querySelector(s)};
   var toastT=$('#toast'),tm;
   function toast(m){toastT.textContent=m;toastT.classList.add('on');clearTimeout(tm);tm=setTimeout(function(){toastT.classList.remove('on')},2200)}
-  document.querySelectorAll('.soon').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();toast('Coming soon. Follow us for the launch.')})});
 
   var idea=$('#idea'),cnt=$('#cnt'),go=$('#go'),out=$('#out'),quota=$('#quota'),vibe='degen';
   try{var saved=sessionStorage.getItem('opx_idea');if(saved)idea.value=saved}catch(e){}

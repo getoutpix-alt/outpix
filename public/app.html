@@ -19,7 +19,7 @@
 <header class="top">
   <div class="wrap top-in">
     <a href="index.html" class="logo" aria-label="Outpix home"><img src="logo.svg" alt="" width="28" height="28">outpix</a>
-    <div class="tacts"><a href="#" class="btn btn-o btn-sm soon tbuy">Buy $OUTPIX</a><div id="wallet"><button class="btn btn-w btn-sm wbtn" disabled>Connect</button></div></div>
+    <div class="tacts"><a href="https://ponsfamily.com/launchpad/0xa595bb280e72c0823075f158621be5db0b1b7ba3" target="_blank" rel="noopener" class="btn btn-o btn-sm tbuy">Buy $OUTPIX</a><div id="wallet"><button class="btn btn-w btn-sm wbtn" disabled>Connect</button></div></div>
   </div>
 </header>
 
@@ -28,11 +28,10 @@
 <section class="page" id="studio">
   <div class="wrap">
     <div class="eb">Studio</div>
-    <h2>Everything a launch needs. <span>Tap around.</span></h2>
-    <a class="livecard" href="create"><span class="lv"><i class="wdot"></i>Live now</span><span class="lt"><b>Launch Copy</b><span>Names, tagline, X bio and launch thread from one idea.</span></span><span class="btn btn-w btn-sm">Try it</span></a>
+    <h2>Everything a launch needs. <span>Live today.</span></h2>
+    <a class="livecard" href="create"><span class="lv"><i class="wdot"></i>Live now</span><span class="lt"><b>Launch Copy</b><span>Every tool below runs from one page and one sentence.</span></span><span class="btn btn-w btn-sm">Try it</span></a>
     <div class="grid g3">
-      <div class="card">
-        <div class="viz" id="kitViz">
+      <div class="card"><div class="viz" id="kitViz">
           <span class="hint">tap ↻</span>
           <div class="spr" id="spr"></div>
           <span class="fchip" style="top:34px;left:22px">logo.png</span>
@@ -40,71 +39,27 @@
           <span class="fchip" style="bottom:30px;left:22px">pfp.png</span>
           <span class="fchip" style="bottom:30px;right:22px">sticker.webp</span>
         </div>
-        <div class="txt"><h4>Launch Kit</h4><p>One prompt returns a matching logo, X banner, profile picture and sticker set. Tap for a new mascot.</p></div>
-      </div>
-      <div class="card">
-        <div class="viz" id="dialViz">
-          <span class="hint">pick a mode</span>
-          <div class="dial">
-            <span class="lab on" data-a="0" data-p="Image|$0.03" style="top:6px;left:50%;transform:translateX(-50%)">IMAGE</span>
-            <span class="lab" data-a="90" data-p="Video|$0.40" style="right:4px;top:50%;transform:translateY(-50%)">VIDEO</span>
-            <span class="lab" data-a="180" data-p="Voice|$0.10" style="bottom:6px;left:50%;transform:translateX(-50%)">VOICE</span>
-            <span class="lab" data-a="270" data-p="3D|$0.30" style="left:10px;top:50%;transform:translateY(-50%)">3D</span>
-            <div class="needle" id="needle"></div>
-            <div class="key hub" id="hub">Image<br>$0.03</div>
-          </div>
-        </div>
-        <div class="txt"><h4>Studio</h4><p>Text-to-image, image-to-video, voice and 3D in one workspace, with a full history of every output.</p></div>
-      </div>
-      <div class="card">
-        <div class="viz" id="memeViz">
+        <div class="txt"><h4>Launch kit</h4><p>One sentence returns a matching logo, X banner, profile picture and sticker set.</p></div></div>
+      <div class="card"><div class="viz" id="logoViz"><span class="hint">tap for a new finish</span><div id="logoArt" style="width:150px;height:150px"></div></div><div class="txt"><h4>Logo studio</h4><p>Three logo concepts per launch, eleven finishes and colourful gradient backgrounds, as PNG or SVG.</p></div></div>
+      <div class="card"><div class="viz" id="memeViz">
           <span class="hint">tap the mascot</span>
           <div style="position:relative">
             <div class="face" id="face"><i class="e l"></i><i class="e r"></i><i class="m"></i></div>
             <div class="bubble" id="bubble" style="left:84px;top:-34px">gm.</div>
           </div>
         </div>
-        <div class="txt"><h4>Meme Engine</h4><p>Turn your mascot into reaction memes, GIFs and templates your community can remix all day.</p></div>
-      </div>
-      <div class="card">
-        <div class="viz" id="filmViz">
+        <div class="txt"><h4>Memes</h4><p>Six ready-to-post memes per set, built around your mascot or logo.</p></div></div>
+      <div class="card"><div class="viz" id="filmViz">
           <span class="hint">tap to play / pause</span>
           <div style="width:100%;display:grid;justify-items:center">
             <div class="film"><div class="strip" id="strip"></div><div class="playhead"></div></div>
             <div class="bars" id="bars"></div>
-            <div class="ctrl"><span class="key on" id="playKey">❚❚</span><span id="tc">0:00 / 0:05</span><span>16:9 · 9:16</span></div>
+            <div class="ctrl"><span class="key on" id="playKey">❚❚</span><span id="tc">0:00 / 0:07</span><span>1:1 · 9:16 · 16:9</span></div>
           </div>
         </div>
-        <div class="txt"><h4>Trailer Maker</h4><p>Short launch videos with voice-over, cut to the right length and size for X and Telegram.</p></div>
-      </div>
-      <div class="card">
-        <div class="viz" id="agentViz">
-          <span class="hint">tap to send</span>
-          <div class="track">
-            <span class="res" id="res">idle</span>
-            <div class="key node a">AGENT</div>
-            <div class="line"></div>
-            <div class="pkt" id="pkt"></div>
-            <div class="key node b">OUTPIX</div>
-          </div>
-        </div>
-        <div class="txt"><h4>Agent API</h4><p>Every model is open to AI agents, paid per request via x402 with a spending budget per agent.</p></div>
-      </div>
-      <div class="card">
-        <div class="viz" id="rcptViz">
-          <span class="hint">tap to print</span>
-          <div class="printer">
-            <div class="key slot"></div>
-            <div class="paper" id="paper">
-              <div>OUTPIX RECEIPT</div><div class="ln" style="width:80%"></div>
-              <div>launch-kit · 50 cr</div><div class="ln" style="width:60%"></div>
-              <div id="hash">0x7a1e…c04b</div><div class="ln" style="width:70%"></div>
-              <span class="stamp">SIGNED</span>
-            </div>
-          </div>
-        </div>
-        <div class="txt"><h4>Onchain receipts</h4><p>Every paid generation gets a signed receipt that anyone can verify onchain.</p></div>
-      </div>
+        <div class="txt"><h4>Launch videos</h4><p>Seven-second launch videos in seven styles, sized for X and Telegram.</p></div></div>
+      <div class="card"><div class="viz" style="cursor:default"><span class="fchip" style="top:34px;left:22px">logo.gif</span><span class="fchip" style="top:34px;right:22px">video.mp4</span><span class="fchip" style="position:static;font-size:14px;padding:12px 18px">launch-pack.zip</span><span class="fchip" style="bottom:30px;left:22px">memes</span><span class="fchip" style="bottom:30px;right:22px">copy.txt</span></div><div class="txt"><h4>Launch pack</h4><p>Everything you made for a token, downloaded in one zip.</p></div></div>
+      <div class="card"><div class="viz" style="cursor:default"><a class="btn btn-o btn-sm" href="gallery">Open the gallery</a></div><div class="txt"><h4>Gallery</h4><p>Share a launch, get a public token page, collect likes and join the weekly challenge.</p></div></div>
     </div>
   </div>
 </section>
@@ -113,80 +68,41 @@
 <section class="page" id="pay">
   <div class="wrap">
     <div class="eb">Pay</div>
-    <h2>One wallet. <span>Pay per output.</span></h2>
-    <p class="sub">Top up once on Robinhood Chain. One credit equals $0.01, and unused credits never expire.</p>
-    <div class="grid g4">
+    <h2>Free every day. <span>Credits when you need more.</span></h2>
+    <p class="sub">Free outputs are used first, then $OUTPIX holder credits, then paid credits. Paid credits never expire.</p>
+    <div class="grid gp" style="margin-top:32px">
       <div class="card">
-        <div class="viz" style="cursor:default">
-          <div class="topup">
-            <div class="lbl">Top up USDG</div>
-            <div class="amt">$<span id="usd">100</span></div>
-            <div class="gauge"><div id="gauge"></div></div>
-            <input type="range" min="10" max="500" step="10" value="100" id="usdR" aria-label="Top-up amount">
-            <div class="mono" style="margin-top:10px;font-size:11px;color:var(--mu)">= <span id="cr">10,000</span> credits</div>
-          </div>
-        </div>
-        <div class="txt"><h4>USDG or ETH</h4><p>Send from your wallet and it becomes credits instantly. Drag to try.</p></div>
+        <div class="ptop"><span class="lbl" style="margin:0">Cost per output</span><span class="tagc">No subscription</span></div>
+        <ul class="ptab">
+          <li class="ni"><span class="nm">Full launch<span>Copy, logos, banner, PFP, launch video</span></span><span class="pr">1 credit<small>2 free a day</small></span></li>
+          <li class="ni"><span class="nm">Meme set<span>6 memes</span></span><span class="pr">1 credit<small>2 free a day</small></span></li>
+          <li class="ni"><span class="nm">Mascot<span>1024 x 1024 image</span></span><span class="pr">2 credits<small>1 free a day</small></span></li>
+          <li class="ni"><span class="nm">AI sticker pack<span>Telegram-ready stickers</span></span><span class="pr">6 credits<small>1 free a day</small></span></li>
+        </ul>
       </div>
       <div class="card">
-        <div class="viz" id="burnViz">
-          <span class="hint">tap to spend</span>
-          <div style="text-align:center">
-            <div class="key coin" id="coin">$OUTPIX</div>
-            <div class="counters"><div><b id="bc">0</b>credits</div><div><b id="bb">0</b>burned</div></div>
-          </div>
-        </div>
-        <div class="txt"><h4>Pay with $OUTPIX</h4><p>Get 20% more credits, and half of the $OUTPIX spent is burned.</p></div>
-      </div>
-      <div class="card">
-        <div class="viz" id="refViz">
-          <span class="hint">tap to fail a job</span>
-          <div style="width:100%;display:grid;justify-items:center;position:relative">
-            <div class="job" id="job"><span><i class="spin"></i>trailer.mp4</span><span>40 cr</span></div>
-            <div class="rcoin" id="rcoin"></div>
-            <div class="back" id="back">balance 1,200 cr</div>
-          </div>
-        </div>
-        <div class="txt"><h4>Auto-refund</h4><p>If a generation fails, the credits return to your balance.</p></div>
-      </div>
-      <div class="card">
-        <div class="viz" style="cursor:default">
-          <div style="display:grid;justify-items:center;gap:16px">
-            <div class="tag" id="tag">$0.50<small>50 credits</small></div>
-            <div class="chips" id="pchips" style="justify-content:center;margin:0;max-width:220px">
-              <span class="chip on" data-c="50">Kit</span><span class="chip" data-c="40">Video</span><span class="chip" data-c="10">Voice</span><span class="chip" data-c="30">3D</span><span class="chip" data-c="3">Image</span>
-            </div>
-          </div>
-        </div>
-        <div class="txt"><h4>Price before you run</h4><p>Pick outputs and see the exact cost before a single credit moves.</p></div>
+        <div class="ptop"><span class="lbl" style="margin:0">Credit packs</span><span class="tagc">Robinhood Chain</span></div>
+        <ul class="ptab">
+          <li class="ni"><span class="nm">1M $OUTPIX<span>Starter</span></span><span class="pr">30 credits<small></small></span></li>
+          <li class="ni"><span class="nm">4M $OUTPIX<span>Builder</span></span><span class="pr">150 credits<small></small></span></li>
+          <li class="ni"><span class="nm">10M $OUTPIX<span>Studio</span></span><span class="pr">420 credits<small></small></span></li>
+          <li class="ni"><span class="nm">5 USDG<span>Starter</span></span><span class="pr">25 credits<small></small></span></li>
+          <li class="ni"><span class="nm">20 USDG<span>Builder</span></span><span class="pr">120 credits<small></small></span></li>
+          <li class="ni"><span class="nm">50 USDG<span>Studio</span></span><span class="pr">350 credits<small></small></span></li>
+        </ul>
       </div>
     </div>
-    <div class="grid gp" style="margin-top:16px">
-      <div class="card">
-        <div class="ptop"><span class="lbl" style="margin:0">Price per output</span><span class="tagc">No subscription</span></div>
-        <ul class="ptab">
-          <li><span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.4"><rect x="2" y="2" width="5" height="5"/><rect x="9" y="2" width="5" height="5"/><rect x="2" y="9" width="5" height="5"/><rect x="9" y="9" width="5" height="5"/></svg></span><span class="nm">Launch Kit<span>Logo, banner, PFP, 6 stickers</span></span><span class="pr">$0.50<small>50 credits</small></span></li>
-          <li><span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.4"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M7 6l3 2-3 2z" fill="#fff"/></svg></span><span class="nm">Launch video<span>Video · 5 seconds</span></span><span class="pr">$0.40<small>40 credits</small></span></li>
-          <li><span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.4"><path d="M8 2l5 3v6l-5 3-5-3V5z"/></svg></span><span class="nm">3D model<span>3D · 1 asset</span></span><span class="pr">$0.30<small>30 credits</small></span></li>
-          <li><span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.4"><path d="M3 6v4M6 4v8M9 5v6M12 7v2"/></svg></span><span class="nm">Voice-over<span>Voice · 1 minute</span></span><span class="pr">$0.10<small>10 credits</small></span></li>
-          <li><span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.4"><rect x="2" y="2" width="12" height="12" rx="1.5"/><circle cx="6" cy="6" r="1.2"/><path d="M2 12l4-4 3 3 2-2 3 3"/></svg></span><span class="nm">HD image<span>Image · 1 image</span></span><span class="pr">$0.06<small>6 credits</small></span></li>
-          <li><span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.4"><rect x="2" y="2" width="12" height="12" rx="1.5"/><circle cx="6" cy="6" r="1.2"/><path d="M2 12l4-4 3 3 2-2 3 3"/></svg></span><span class="nm">Standard image<span>Image · 1 image</span></span><span class="pr">$0.03<small>3 credits</small></span></li>
-          <li><span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.4"><path d="M3 13L13 3M8 3h5v5"/></svg></span><span class="nm">Upscale<span>Image · 4x</span></span><span class="pr">$0.02<small>2 credits</small></span></li>
-        </ul>
-      </div>
-      <div class="card wh pad" style="justify-content:space-between">
-        <div>
-          <div class="lbl">Pay with $OUTPIX</div>
-          <div class="big">+20%</div>
-          <p style="font-size:16px">bonus credits on every top-up paid in $OUTPIX.</p>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card"><div class="viz" id="refViz">
+          <span class="hint">tap to fail a job</span>
+          <div style="width:100%;display:grid;justify-items:center;position:relative">
+            <div class="job" id="job"><span><i class="spin"></i>mascot.png</span><span>2 cr</span></div>
+            <div class="rcoin" id="rcoin"></div>
+            <div class="back" id="back">balance 25 cr</div>
+          </div>
         </div>
-        <ul class="cmp" style="margin-top:28px">
-          <li style="border-color:rgba(0,0,0,.15)"><span>USDG</span><span>1 : 1</span></li>
-          <li style="border-color:rgba(0,0,0,.15)"><span>ETH</span><span>1 : 1</span></li>
-          <li style="border-color:rgba(0,0,0,.15)"><span>$OUTPIX</span><span>1 : 1.2</span></li>
-          <li><span>Failed job</span><span>auto-refund</span></li>
-        </ul>
-      </div>
+        <div class="txt"><h4>Failed generations are free</h4><p>If a generation fails, the credits return to your balance.</p></div></div>
+      <div class="card wh pad" style="justify-content:space-between"><div><div class="lbl">How to top up</div><p style="font-size:17px;line-height:1.55">Connect on the Create page, pick a pack in the Credits panel and confirm in your wallet. The payment is checked onchain and the credits are added right after.</p></div><p style="margin-top:22px"><a href="create" class="btn btn-sm" style="background:#0b0b0c;color:#fff">Open Create</a></p></div>
     </div>
   </div>
 </section>
@@ -195,30 +111,25 @@
 <section class="page" id="token">
   <div class="wrap">
     <div class="eb">$OUTPIX</div>
-    <h2>Hold it. Use it. <span>Burn it.</span></h2>
-    <p class="sub">$OUTPIX unlocks free daily generations, cheaper credits and premium tools. Fixed supply, fair launch on Pons, liquidity locked at creation.</p>
+    <h2>Hold it. <span>Create every day.</span></h2>
+    <p class="sub">$OUTPIX gives holders daily studio credits, clean exports and extra logo finishes. Fixed supply, launched on Pons with permanently locked liquidity.</p>
     <div class="holdbar">
       <span class="lbl" style="margin:0">How much do you hold?</span>
       <input type="range" min="0" max="6" step="1" value="4" id="holdR" aria-label="$OUTPIX held">
-      <span class="v" id="holdV">1M</span>
+      <span class="v" id="holdV">2M</span>
     </div>
     <div class="grid g3" style="margin-top:16px">
-      <div class="card tier pad" data-min="2"><div class="n">Explorer</div><div class="h">100K</div><div class="u">$OUTPIX held</div><ul><li>10 free images daily</li><li>Community template library</li></ul></div>
-      <div class="card tier pad" data-min="4"><div class="n">Creator</div><div class="h">1M</div><div class="u">$OUTPIX held</div><ul><li>40 images + 2 videos daily</li><li>Premium Launch Kit styles</li><li>Faster queue</li></ul></div>
-      <div class="card tier pad" data-min="5"><div class="n">Studio</div><div class="h">5M</div><div class="u">$OUTPIX held</div><ul><li>100 images + 5 videos daily</li><li>All premium templates</li><li>Priority queue</li><li>Commercial license badge</li></ul></div>
+      <div class="card tier pad" data-min="2"><div class="n">Tier 1</div><div class="h">500K</div><div class="u">$OUTPIX held</div><ul><li>5 credits a day</li><li>No watermark on exports</li><li>Holder badge</li></ul></div>
+      <div class="card tier pad" data-min="4"><div class="n">Tier 2</div><div class="h">2M</div><div class="u">$OUTPIX held</div><ul><li>15 credits a day</li><li>No watermark on exports</li><li>Holo and Obsidian logo finishes</li></ul></div>
+      <div class="card tier pad" data-min="6"><div class="n">Tier 3</div><div class="h">10M</div><div class="u">$OUTPIX held</div><ul><li>50 credits a day</li><li>No watermark on exports</li><li>Holo and Obsidian logo finishes</li></ul></div>
     </div>
     <div class="card split stats" style="margin-top:16px">
-      <div class="stat"><b>1B</b><span>Fixed supply. No new tokens, ever.</span></div>
-      <div class="stat"><b>50%</b><span>Of $OUTPIX spent on credits is burned.</span></div>
-      <div class="stat"><b>0</b><span>Presale or private round. Fair launch only.</span></div>
-      <div class="stat"><b>≤3%</b><span>Team cap, one public wallet, 6-month hold.</span></div>
+      <div class="stat"><b>1B</b><span>Fixed total supply.</span></div>
+      <div class="stat"><b>10.1M</b><span>Burned so far, 1.01% of supply. <a href="https://robin.etherscan.io/tx/0xa588f9c3d3f24672bed9928386dcf48ca9bc195b54a00c43e02c419525fe6396" target="_blank" rel="noopener" style="text-decoration:underline">Burn 1</a>, <a href="https://robin.etherscan.io/tx/0xa6c3cee52e832b03187427f3ab04f2f2f38534a167b4b4f9e782e50e0c39b133" target="_blank" rel="noopener" style="text-decoration:underline">Burn 2</a>.</span></div>
+      <div class="stat"><b>0</b><span>Presale or private round. Launched on Pons.</span></div>
+      <div class="stat"><b>LP</b><span>Pons locks the pool's liquidity permanently.</span></div>
     </div>
-    <div class="card split built" style="margin-top:16px">
-      <div><div class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M4 17h10M14 7l6 5-6 5"/></svg></div><h4>Multi-provider routing</h4><p>If one AI provider changes price or goes down, jobs move to another automatically.</p></div>
-      <div><div class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3c3 4 6 6.5 6 11a6 6 0 0 1-12 0c0-2.5 1.5-4 3-5.5.5 2 1.5 3 3 3-1-3 0-6 0-8.5z"/></svg></div><h4>Usage burns supply</h4><p>Every credit bought with $OUTPIX burns tokens. More creators, fewer tokens.</p></div>
-      <div><div class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div><h4>Locked from day one</h4><p>Liquidity is locked at creation. The team wallet is capped and public.</p></div>
-    </div>
-    <div class="ca"><span>CONTRACT</span><code>Announced at launch on Pons</code><a href="#" class="btn btn-w btn-sm soon">Buy on Pons <span class="arr"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h8M7.5 3.5L11 7l-3.5 3.5"/></svg></span></a></div>
+    <div class="ca"><span>CONTRACT</span><code data-ca>0xa595bb280e72c0823075f158621be5db0b1b7ba3</code><a href="https://ponsfamily.com/launchpad/0xa595bb280e72c0823075f158621be5db0b1b7ba3" target="_blank" rel="noopener" class="btn btn-w btn-sm" data-buy>Buy on Pons <span class="arr"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h8M7.5 3.5L11 7l-3.5 3.5"/></svg></span></a></div>
   </div>
 </section>
 
@@ -229,17 +140,17 @@
     <h2>Product first. <span>Then the token.</span></h2>
     <div class="card road" style="margin-top:48px">
       <div class="rtabs" id="rtabs">
-        <button class="rtab"><small>Phase 0</small><b>Build</b></button>
-        <button class="rtab on"><small>Phase 1</small><b>Launch</b></button>
-        <button class="rtab"><small>Phase 2</small><b>Grow</b></button>
-        <button class="rtab"><small>Phase 3</small><b>Expand</b></button>
+        <button class="rtab"><small>Done</small><b>Build</b></button>
+        <button class="rtab"><small>Done</small><b>Launch</b></button>
+        <button class="rtab on"><small>In progress</small><b>Grow</b></button>
+        <button class="rtab"><small>Later</small><b>Expand</b></button>
       </div>
-      <div class="rtrack"><div class="rfill" id="rfill" style="width:50%"></div></div>
+      <div class="rtrack"><div class="rfill" id="rfill" style="width:75%"></div></div>
       <div class="rbody">
-        <div class="rp"><ul><li>Launch Copy: names, copy, three logo options, pixel avatars</li><li>Animated logos, launch videos, memes, launch pack</li><li>Gallery, token pages, profiles, badges, weekly challenge</li></ul><span class="rst">Done · free beta shipped</span></div>
-        <div class="rp on"><ul><li>$OUTPIX fair launch on Pons, Dec 25, 15:00 UTC</li><li>Holder credits and holder badge go live</li><li>Contract and Buy buttons on outpix.xyz</li></ul><span class="rst">Now · launch day</span></div>
-        <div class="rp"><ul><li>Studio: text-to-image and image-to-video</li><li>Trailer Maker with voice-over</li><li>Pay with $OUTPIX, bonus and burn, onchain receipts</li></ul><span class="rst">Next · grow</span></div>
-        <div class="rp"><ul><li>Agent API via x402</li><li>Per-agent budgets</li><li>Partner launchpads</li></ul><span class="rst">Later · expand</span></div>
+        <div class="rp"><ul><li>Launch Copy: names, copy, three logo options, pixel avatars</li><li>Animated logos, launch videos, memes, launch pack</li><li>Gallery, token pages, profiles, badges, weekly challenge</li></ul><span class="rst">Done · live beta</span></div>
+        <div class="rp"><ul><li>$OUTPIX launched on Pons, December 25, 15:00 UTC</li><li>Holder credits, holder badge and holder finishes</li><li>Pay for credits with $OUTPIX or USDG</li></ul><span class="rst">Done · live</span></div>
+        <div class="rp on"><ul><li>Not built yet: image and video workspace</li><li>Not built yet: voice-over for launch videos</li><li>Not built yet: public burn tracker</li></ul><span class="rst">Next · planned</span></div>
+        <div class="rp"><ul><li>Not built yet: Agent API via x402</li><li>Not built yet: tools for partner launchpads</li></ul><span class="rst">Later · planned</span></div>
       </div>
     </div>
   </div>
@@ -248,7 +159,7 @@
 
 <footer>
   <div class="wrap">
-    <div class="foot"><span>© 2026 Outpix · Robinhood Chain</span><nav><a href="#" class="soon">X</a><a href="#" class="soon">Telegram</a><a href="#" class="soon">Docs</a></nav></div>
+    <div class="foot"><span>© 2026 Outpix · Robinhood Chain</span><nav><a href="https://x.com/getoutpix" target="_blank" rel="noopener">X</a><a href="https://github.com/getoutpix-alt/outpix" target="_blank" rel="noopener">GitHub</a><a href="docs">Docs</a></nav></div>
     <p class="legal">$OUTPIX is a utility token for accessing Outpix. Token prices move with the market, and features and timelines may evolve as Outpix grows.</p>
   </div>
 </footer>
@@ -261,7 +172,8 @@
   <a href="#roadmap" data-p="roadmap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Roadmap</a>
 </nav>
 
-<div class="toast" id="toast">Coming soon. Follow us for the launch.</div>
+<div class="toast" id="toast"></div>
+<script src="logo-render.js"></script>
 <script src="app.js"></script>
 <script type="module" src="assets/wallet.js"></script>
 </body>

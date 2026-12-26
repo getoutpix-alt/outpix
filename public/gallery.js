@@ -91,5 +91,4 @@
   }).catch(function(){grid.innerHTML='<div class="gempty"><b>Could not load the gallery.</b><span>Refresh to try again.</span></div>'})}
   load();
   var t=document.getElementById('toast'),tm;
-  document.querySelectorAll('.soon').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();t.textContent='Coming soon. Follow us for the launch.';t.classList.add('on');clearTimeout(tm);tm=setTimeout(function(){t.classList.remove('on')},2200)})});
 })();

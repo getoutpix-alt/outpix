@@ -1,6 +1,5 @@
 // $OUTPIX launch settings.
-// After the token is live on Pons, fill in the contract address (and the Pons page link)
-// and redeploy: every "Buy $OUTPIX" / "Buy on Pons" button and contract field switches on by itself.
+// $OUTPIX has been live on Pons since December 25, 2026. Every buy button and contract field reads from here.
 window.OUTPIX_LAUNCH = {
   ca: '0xa595bb280e72c0823075f158621be5db0b1b7ba3',   // contract address
   pons: 'https://ponsfamily.com/launchpad/0xa595bb280e72c0823075f158621be5db0b1b7ba3', // $OUTPIX on Pons

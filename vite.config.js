@@ -40,7 +40,7 @@ const FOOTER = `<footer class="ft">
       <div class="ft-cols">
         <div><h5>Create</h5><a href="create">Launch Copy</a><a href="create?challenge=1">Weekly challenge</a><a href="app#studio">Studio</a><a href="app#pay">Pricing</a></div>
         <div><h5>Discover</h5><a href="gallery">Gallery</a><a href="gallery?tab=creators">Top creators</a><a href="recap">Weekly recap</a></div>
-        <div><h5>$OUTPIX</h5><a href="launch">Token</a><a href="app#token">Holder tiers</a><a href="#" class="soon" data-buy>Buy on Pons</a></div>
+        <div><h5>$OUTPIX</h5><a href="launch">Token</a><a href="app#token">Holder tiers</a><a href="https://ponsfamily.com/launchpad/0xa595bb280e72c0823075f158621be5db0b1b7ba3" target="_blank" rel="noopener" data-buy>Buy on Pons</a></div>
         <div><h5>Resources</h5><a href="docs">Docs</a><a href="docs#roadmap">Roadmap</a><a href="docs#brand">Brand kit</a><a href="https://github.com/getoutpix-alt/outpix" target="_blank" rel="noopener">GitHub</a></div>
       </div>
     </div>
@@ -88,15 +88,11 @@ const brand = () => ({
       let s = fs.readFileSync(p, 'utf8')
       if (s.includes('href="fx.css"')) continue
       s = s.replace(/<img src="logo\.svg"/g, '<img src="logo-3d.webp"')
-      s = s.split('<a href="#" class="soon">X</a>').join('<a href="https://x.com/getoutpix" target="_blank" rel="noopener">X</a>')
       s = navIcons(stdNav(s, f))
       s = seo(s, f)
       s = s.replace(/<link rel="icon"[^>]*>/, '<link rel="icon" href="/favicon.ico" sizes="48x48">\n<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">\n<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">')
       s = s.split('X and Telegram live').join('X community live')
       // launch wiring: contract field and buy buttons switch on from launch.js
-      s = s.split('<code>Announced at launch on Pons</code>').join('<code data-ca>Announced at launch on Pons</code>')
-      s = s.split('<a href="#" class="btn btn-w btn-sm soon">Buy on Pons').join('<a href="#" class="btn btn-w btn-sm soon" data-buy>Buy on Pons')
-      s = s.split('<a href="#" class="soon">Docs</a>').join('<a href="docs">Docs</a>')
       if (/<footer>[\s\S]*?<\/footer>/.test(s)) s = s.replace(/<footer>[\s\S]*?<\/footer>/, FOOTER)
       else s = s.replace('<nav class="bnav"', FOOTER + '\n\n<nav class="bnav"')
       s = s.replace('</head>', '<link rel="stylesheet" href="fx.css">\n</head>')

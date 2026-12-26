@@ -1,6 +1,5 @@
 (function(){
   var t=document.getElementById('toast'),tm;
-  document.querySelectorAll('.soon').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();t.textContent='Coming soon. Follow us for the launch.';t.classList.add('on');clearTimeout(tm);tm=setTimeout(function(){t.classList.remove('on')},2200)})});
   // highlight the section in view
   var links=[].slice.call(document.querySelectorAll('.toc a')),map={};
   links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a});
