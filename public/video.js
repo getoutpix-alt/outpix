@@ -147,7 +147,7 @@
   // ---------- AI voice ----------
   // VO.clips: scene id -> decoded line. VO.said: scene id -> the words and voice that were recorded, to notice later edits.
   function voOn() { return P.scenes.some(function (s) { return VO.clips[s.id] }) }
-  function line(s) { if (s.say != null) return s.say; var a = String(s.title || '').replace(/\*/g, '').trim(), b = s.kind === 'count' ? '' : String(s.body || '').split('\n').map(function (x) { return x.trim() }).filter(Boolean).join(', '); return (a + (a && b ? (/[.!?:]$/.test(a) ? ' ' : '. ') : '') + b).slice(0, 160) }
+  function line(s) { if (s.say != null) return s.say; var a = String(s.title || '').replace(/\*/g, '').trim(), b = s.kind === 'count' ? '' : String(s.body || '').split('\n').map(function (x) { return x.trim() }).filter(Boolean).join(', '); return (a + (a && b ? (s.kind === 'stat' || /[.!?:]$/.test(a) ? ' ' : '. ') : '') + b).slice(0, 160) }
   function voHint() { var n = P.scenes.reduce(function (a, s) { return a + line(s).trim().length }, 0), el = $('#voh'); if (!el) return; el.textContent = n > 700 ? n + ' of 700 characters, please shorten it' : LIM.voices + ' free voices a day'; el.classList.toggle('bad', n > 700) }
   function voStale() { return voOn() && P.scenes.some(function (s) { return (VO.said[s.id] || '') !== (line(s).trim() ? P.voice + '|' + line(s).trim() : '') }) }
   function voState() { var on = voOn(); $('#vok').hidden = !on; $('#vokt').textContent = voStale() ? 'You changed the script or voice. Make the voice again to hear it.' : 'The voice is in your video. Press play to hear it.'; if (!VO.busy) $('#vogo').textContent = on ? 'Make it again' : 'Make the voice'; voHint() }
