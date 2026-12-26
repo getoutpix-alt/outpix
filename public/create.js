@@ -843,7 +843,7 @@
     busy=false;go.disabled=false;go.innerHTML=label;
   });
   // sample finishes beside the form
-  var csl=document.getElementById('csl');if(csl)csl.innerHTML=['navy','aura','chrome','gold'].map(function(k){return logoSVG(['M18 12L39 23H61L82 12V58A32 32 0 0 1 18 58Z','M36 34a12 12 0 1 0 .01 0Z','M64 34a12 12 0 1 0 .01 0Z','M36 41a5 5 0 1 0 .01 0Z','M64 41a5 5 0 1 0 .01 0Z','M50 58L56 65L50 73L44 65Z'],k)}).join('');
+  var csl=document.getElementById('csl');if(csl)csl.innerHTML=['navy','aura','chrome','gold'].map(function(k){return logoSVG(['M16 46H70V68A20 20 0 0 1 50 88H36A20 20 0 0 1 16 68Z','M74 50H78A13 13 0 0 1 78 76H72V69H78A6 6 0 0 0 78 57H74Z','M28 20h8v14h-8zM31 14h2v6h-2zM31 34h2v6h-2z','M52 14h8v18h-8zM55 8h2v6h-2zM55 32h2v8h-2z'],k)}).join('');
   // sent here by the homepage prompt: start as soon as login has loaded, or after six seconds without it
   (function(){var go1;try{go1=sessionStorage.getItem('opx_go');sessionStorage.removeItem('opx_go')}catch(e){}if(!go1||idea.value.trim().length<3)return;
     go.disabled=true;go.firstChild.textContent='Starting\u2026 ';
