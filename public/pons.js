@@ -71,7 +71,7 @@
       else if(p==='go'){if(s.step==='ready')launch();else if(s.step==='form')check()}};
     s.el.oninput=s.el.onchange=function(e){var i=e.target;if(i.name==='plmode'){s.mode=i.value;reset();return paint()}var f=i.dataset&&i.dataset.f;if(!f)return;var v=i.type==='checkbox'?i.checked:i.value;if(s[f]===v)return;
       if(f==='sym'){v=v.toUpperCase().replace(/[^A-Z0-9]/g,'');if(i.value!==v)i.value=v}s[f]=v;reset();paint()};
-    if(again&&s.open&&!s.token){paint();pic()}else draw();
+    if(again&&!s.token){if(s.open){paint();pic()}}else draw();
   }
   window.outpixPons={mount:mount};
 })();
