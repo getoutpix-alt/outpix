@@ -1,5 +1,5 @@
 import crypto from 'node:crypto'
-import { charge, noPixel } from './_lib.js'
+import { charge, noPixel, takeLimit, clientIp } from './_lib.js'
 import { fitLogo } from './_path.js'
 
 const APP_ID = process.env.VITE_PRIVY_APP_ID
@@ -42,6 +42,7 @@ async function verifyPrivy(token) {
    otherwise kept in memory per instance as a fallback. */
 const IP_LIMIT = Number(process.env.OUTPIX_IP_LIMIT) || 20
 const GLOBAL_CAP = Number(process.env.OUTPIX_DAILY_CAP) || 300
+const GUEST_CAP = Number(process.env.OUTPIX_GUEST_CAP) || 40 // launches a day in total without signing in
 const COOLDOWN = 15 // seconds between two generations by the same user
 const R_URL = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL
 const R_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN
@@ -197,9 +198,22 @@ export default async function handler(req, res) {
 
   let user
   try { user = await verifyPrivy((req.headers.authorization || '').replace(/^Bearer\s+/i, '')) } catch { user = null }
-  if (!user) return res.status(401).json({ error: 'Please connect to use Launch Copy.' })
-
   const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {})
+  // a visitor who signs in after the trial keeps that launch
+  if (user && body.claim) {
+    const gid = String(body.claim).replace(/[^a-f0-9]/g, '').slice(0, 12)
+    if (gid.length !== 12 || !(R_URL && R_TOKEN)) return res.status(404).json({ error: 'That trial launch is no longer here.' })
+    try {
+      const [raw] = await redis([['GETDEL', `opx:guest:${gid}`]])
+      if (!raw) return res.status(404).json({ error: 'That trial launch is no longer here.' })
+      const g = JSON.parse(raw), item = { id: gid, t: g.t, idea: g.idea, vibe: g.vibe, copy: g.copy }
+      await redis([['LPUSH', `opx:h:${user}`, JSON.stringify(item)], ['LTRIM', `opx:h:${user}`, 0, 19], ['SET', `opx:item:${gid}`, JSON.stringify({ user, copy: g.copy }), 'EX', 2592000], ['SADD', 'opx:stats:users', user]])
+      return res.status(200).json({ item })
+    } catch (e) { console.error('claim', e.message); return res.status(502).json({ error: 'Could not save the trial launch. Try again.' }) }
+  }
+  const guest = !user && body.guest === true
+  if (!user && !guest) return res.status(401).json({ error: 'Please connect to use Launch Copy.' })
+
   const idea = String(body.idea || '').trim().slice(0, 400)
   const vibe = VIBES[body.vibe] ? body.vibe : 'degen'
   if (idea.length < 3) return res.status(400).json({ error: 'Describe your token idea first.' })
@@ -212,8 +226,11 @@ export default async function handler(req, res) {
   let typeA = logoType, typeB = logoType
   const logoBrief = `\nLogo brief: concept A (logo_paths) is ${auto ? 'the type you choose in logo_kinds.a' : LOGO_TYPES[typeA]}${typeA === 'letter' ? ', constructed as ' + LETTER_CUTS[Math.floor(Math.random() * LETTER_CUTS.length)] : ''}. The mark must be original: never recreate or closely resemble the logo of an existing company or project. Concept B is drawn by an image model from logo_image_prompt_b as ${auto ? 'the type you choose in logo_kinds.b' : LOGO_TYPES[typeB] + ', but a clearly different idea and composition from concept A'}.${auto ? ' ' + AUTO_HOW + ' The types are: ' + AUTO_KINDS.map(k => k + ' = ' + LOGO_TYPES[k]).join('; ') + '. Do not draw a letter, an initial or a monogram in either concept, and do not let the silhouette read as one.' : ''} Both must show what the TOKEN IDEA is about, the thing it actually does or is (for an AI agent: the agent itself combined with its subject, e.g. a robot head with a scanning eye for a wallet checker), and fit the name. Never introduce an animal, character or object that neither the idea nor the name is literally about, and never pick a metaphor that needs explaining. One main subject only, no scenes, no extra objects. Do NOT use shields, up arrows, trend lines, candlesticks, bar charts, rockets, generic coins with a dollar sign or circuit patterns unless the name itself is literally about that thing. logo_image_prompt describes concept A for an image model in at most 30 words: exactly one main subject from the idea, named plainly, and its shape, no style words about colour or rendering.`
 
-  const ip = String(req.headers['x-real-ip'] || (req.headers['x-forwarded-for'] || '').split(',')[0] || 'unknown').trim()
-  const lim = await charge('copy', user, ip, { user: Number(process.env.OUTPIX_FREE_COPY) || 2, ip: IP_LIMIT, global: GLOBAL_CAP, cooldown: COOLDOWN })
+  const ip = clientIp(req)
+  // One launch a day without signing in, per network, with a small total cap. IPv6 counts per /64, because one person owns the whole block.
+  const net = ip.includes(':') ? ip.split(':').slice(0, 4).join(':') : ip
+  const lim = guest ? await takeLimit('guest', net, net, { user: 1, ip: 1, global: GUEST_CAP, cooldown: 0 }) : await charge('copy', user, ip, { user: Number(process.env.OUTPIX_FREE_COPY) || 2, ip: IP_LIMIT, global: GLOBAL_CAP, cooldown: COOLDOWN })
+  if (!lim.ok && guest) return res.status(429).json({ error: lim.reason ? (lim.reason === 'global' ? "Today's free trials are used up. Sign in for 2 free launches a day." : 'Your free trial for today is used. Sign in for 2 free launches a day.') : lim.error, code: lim.reason ? 'guest_used' : undefined })
   if (!lim.ok) return res.status(lim.status).json({ error: lim.error, code: lim.code })
   const left = lim.left, live = body.stream === true
   const line = o => { if (!live || res.writableEnded || res.destroyed) return; if (!res.headersSent) { res.statusCode = 200; res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8'); res.setHeader('X-Accel-Buffering', 'no') } res.write(JSON.stringify(o) + '\n') }
@@ -275,12 +292,14 @@ export default async function handler(req, res) {
     const id = crypto.randomBytes(6).toString('hex')
     if (R_URL && R_TOKEN) {
       try {
-        await redis([['LPUSH', `opx:h:${user}`, JSON.stringify({ id, t: Date.now(), idea, vibe, copy: out })], ['LTRIM', `opx:h:${user}`, 0, 19],
+        if (guest) await redis([['SET', `opx:guest:${id}`, JSON.stringify({ t: Date.now(), idea, vibe, copy: out }), 'EX', 86400], ['INCR', 'opx:stats:launches']])
+        else await redis([['LPUSH', `opx:h:${user}`, JSON.stringify({ id, t: Date.now(), idea, vibe, copy: out })], ['LTRIM', `opx:h:${user}`, 0, 19],
           ['SET', `opx:item:${id}`, JSON.stringify({ user, copy: out }), 'EX', 2592000], ['INCR', 'opx:stats:launches'], ['SADD', 'opx:stats:users', user]])
       } catch (e) { console.error('history save', e.message) }
     }
-    if (live) { line({ copy: out, left, id }); return res.end() }
-    return res.status(200).json({ copy: out, left, id })
+    const done = guest ? { copy: out, left, trial: id } : { copy: out, left, id }
+    if (live) { line(done); return res.end() }
+    return res.status(200).json(done)
   } catch (e) {
     console.error('copy', e.message); await lim.refund()
     if (res.headersSent) { line({ error: 'Generation failed. No use was counted, try again.' }); return res.end() }

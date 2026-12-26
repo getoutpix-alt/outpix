@@ -9,6 +9,8 @@ What shipped on [outpix.xyz](https://www.outpix.xyz), newest first.
 - Burn tracker: total burned, share of supply and every transaction, read live from Robinhood Chain.
 - Token pages for holders: banner, story, links, contract and a Video Studio video.
 - Launch Copy shows your names, tagline and thread as they are written, with a live status while the logo is drawn.
+- Try one launch without signing in. Sign in afterwards and it is saved to your account.
+- Check any wallet's holder tier, read from Robinhood Chain.
 - Gallery cards say whether a launch is a Concept or Live on Pons.
 - Surprise me now picks logo types that suit your idea. Letter logos are only drawn when you pick Letter.
 - Fixed: wallets made with email, Google or X sign-in can now sign, so linking a wallet for holder perks works.

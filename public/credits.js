@@ -17,7 +17,7 @@
     return d
   }
   function render() {
-    if (!A() || !A().authenticated) { box.innerHTML = '<div class="crh"><b>Credits</b><span>Connect to see your free launches and credits.</span></div>'; return }
+    if (!A() || !A().authenticated) { box.innerHTML = '<div class="crh"><b>Credits</b><span>Your first launch needs no sign in. Connect for 2 free launches a day and your credits.</span></div>'; return }
     if (!st) { box.innerHTML = '<div class="crh"><b>Credits</b><span>Loading\u2026</span></div>'; return }
     var f = st.free, h = st.holder
     var hold = !h.token ? '<span class="crv mu">Not available right now</span>'

@@ -415,7 +415,7 @@
     if(!slot){loadAiLogo(c,id,1);aiLogos[2]={};return setTimeout(function(){if(currentId===id)loadAiLogo(c,id,2)},2600)}
     var set=function(v){aiLogos[slot]=v;showingAi()};
     set({});var A=window.outpixAuth,prompt=slot===1?(c.logo_image_prompt_b||c.logo_image_prompt):c.logo_image_prompt,kind=(reroll&&REKIND)||(slot===1?(c.logo_kind_b||c.logo_kind||'symbol'):(c.logo_kind||'symbol'));
-    if(!prompt||!A||!A.authenticated){set({err:'Image logos are not available for this launch.'});return refreshThumbs()}
+    if(!prompt||!A||!A.authenticated){set({err:prompt?'Sign in to see this logo.':'Image logos are not available for this launch.'});return refreshThumbs()}
     try{var token=await A.getToken();var r=await fetch('/api/logo',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({prompt:prompt,kind:kind,letter:String(curName(c).ticker||'').replace(/^\$/,''),mesh:reroll?'any':slot===1?lookOf(c).mesh:'',slot:slot})});var d=await r.json().catch(function(){return{}});
       if(currentId!==id)return;if(!r.ok)throw new Error(d.error||'Render failed.');
       var im=new Image();im.crossOrigin='anonymous';im.onload=function(){if(currentId!==id)return;
@@ -749,7 +749,7 @@
     kitData=c;lastPaths=pathsFor(c,logoPick===1?1:0);lastSVG=lastPaths.length?vecSVG():'';
     var tk=curName(c).ticker?String(curName(c).ticker).replace(/^\$/,'').toLowerCase():'logo';lastName='outpix-'+tk;
     var logo=lastSVG?'<div class="ob lg"><div class="oh"><span class="lbl">Logo</span><span class="dls">'+(currentId?'<button class="cpy shr" data-share>'+(sharedIds[currentId]?'Post on X':'Share to gallery')+'</button>':'')+'<button class="cpy" data-dl="png">PNG</button><button class="cpy" data-dl="svg">SVG</button></span></div><div class="lgart">'+logoArt()+'</div>'+lopts(c)+'<div class="chips lst lstyles"'+(useMine&&customLogo||showingAi()||isPixA()?' hidden':'')+'>'+Object.keys(LOGO_STYLES).map(function(k){var P=LOGO_STYLES[k].premium;return '<span class="chip'+(k===lastStyle?' on':'')+(P?' prem'+(premOK()?'':' lock'):'')+'" data-st="'+k+'"'+(P?' title="Holder finish \u00b7 hold 2M+ $OUTPIX"':'')+'>'+LOGO_STYLES[k].name+'</span>'}).join('')+'</div>'+bgRow()+'</div>':'';
-    out.innerHTML=(lastSVG?packHTML():'')+logo+(lastSVG&&currentId?'<div id="plaunch"></div>':'')+(lastSVG?motionHTML():'')+
+    out.innerHTML=trialBar()+(lastSVG?packHTML():'')+logo+(lastSVG&&currentId?'<div id="plaunch"></div>':'')+(lastSVG?motionHTML():'')+
       block('names','Name ideas',names,false,namesTxt)+
       block('tag','Tagline','<div class="ot big">'+esc(c.tagline)+'</div>',false,c.tagline)+
       block('bio','X bio · '+String(c.x_bio||'').length+' chars','<div class="ot">'+esc(c.x_bio)+'</div>',false,c.x_bio)+
@@ -800,6 +800,20 @@
     for(;;){var c=await rd.read();if(c.done)break;buf+=dec.decode(c.value,{stream:true});var a=buf.split('\n');buf=a.pop();a.forEach(take)}
     take(buf);return last;
   }
+  // one launch a day without signing in; signing in afterwards keeps it
+  var TRIAL=false,TK='opx_trial';
+  function trial(){try{return JSON.parse(localStorage.getItem(TK)||'null')}catch(e){return null}}
+  function trialUsed(){var t=trial();return !!t&&t.d===new Date().toISOString().slice(0,10)}
+  function markTrial(id){try{localStorage.setItem(TK,JSON.stringify({d:new Date().toISOString().slice(0,10),id:id}))}catch(e){}}
+  function trialBar(){return TRIAL&&!currentId?'<div class="ob wide gst gtr"><div><b>This is your free trial</b><p>Sign in to keep this launch, get two image logos for it and write 2 more today.</p></div><button class="btn btn-w btn-sm" data-signin>Sign in</button></div>':''}
+  out.addEventListener('click',function(e){if(e.target.closest('[data-signin]')){var A=window.outpixAuth;if(A&&A.login)A.login()}});
+  async function claimTrial(){
+    var A=window.outpixAuth,t=trial();if(!A||!A.ready||!A.authenticated||!t||!t.id||claimTrial.on)return;claimTrial.on=true;
+    try{var r=await fetch('/api/copy',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+await A.getToken()},body:JSON.stringify({claim:t.id})}),d=await r.json().catch(function(){return{}});
+      if(r.ok||r.status===404)markTrial('');
+      if(d.item){TRIAL=false;hist=[d.item].concat(hist.filter(function(x){return x.id!==d.item.id}));if(!busy){render(d.item.copy,d.item.id)}renderHist();toast('Your trial launch is saved')}
+    }catch(e){console.error('trial',e)}claimTrial.on=false}
+  document.addEventListener('outpix:auth',claimTrial);setTimeout(claimTrial,1600);
   function fail(m){out.innerHTML='<div class="err">'+esc(m)+'</div>'}
 
   var label=go.innerHTML,busy=false;
@@ -808,15 +822,17 @@
     var text=idea.value.trim();
     if(text.length<3){idea.focus();toast('Describe your token idea first.');return}
     var A=window.outpixAuth;
-    if(!A||!A.ready){toast('Loading login, try again in a second.');return}
-    if(!A.authenticated){A.login();return}
+    var authed=!!(A&&A.ready&&A.authenticated);
+    if(!authed&&(!A||!A.ready)&&performance.now()<6000){toast('Loading login, try again in a second.');return}
+    if(!authed&&trialUsed()){if(A&&A.login)A.login();else toast('Login is still loading. Try again in a second.');return}
     busy=true;go.disabled=true;go.firstChild.textContent='Writing… ';loading();
     out.scrollIntoView({behavior:'smooth',block:'start'});
     try{
-      var token=await A.getToken();
-      var r=await fetch('/api/copy',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({stream:true,idea:text,vibe:vibe,logo:ltype,name:(document.getElementById('tname')||{}).value||'',ticker:(document.getElementById('ttick')||{}).value||''})});
+      var hd={'content-type':'application/json'};if(authed)hd.authorization='Bearer '+await A.getToken();
+      var r=await fetch('/api/copy',{method:'POST',headers:hd,body:JSON.stringify({stream:true,guest:!authed,idea:text,vibe:vibe,logo:ltype,name:(document.getElementById('tname')||{}).value||'',ticker:(document.getElementById('ttick')||{}).value||''})});
       var d=await readParts(r);
-      if(!r.ok||!d.copy){if(d.code==='no_credits'&&window.outpixCredits)window.outpixCredits.show();throw new Error(d.error||(r.ok?'The connection dropped. If your launch was finished, it is in Your launches after a refresh.':'Something went wrong. Try again.'))}
+      if(!r.ok||!d.copy){if(d.code==='no_credits'&&window.outpixCredits)window.outpixCredits.show();if(d.code==='guest_used'){markTrial('');if(A&&A.login)A.login()}throw new Error(d.error||(r.ok?'The connection dropped. If your launch was finished, it is in Your launches after a refresh.':'Something went wrong. Try again.'))}
+      if(d.trial){markTrial(d.trial);TRIAL=true}
       render(d.copy,d.id);if(window.outpixCredits)window.outpixCredits.refresh();
       if(d.id){hist.unshift({id:d.id,t:Date.now(),idea:text,vibe:vibe,copy:d.copy});renderHist()}
     }catch(e){fail(e.message)}

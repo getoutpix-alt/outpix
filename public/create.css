@@ -199,3 +199,5 @@
 .gst span{font-family:var(--mono);font-size:13px;color:var(--mu)}
 
 #out{scroll-margin-top:96px}
+
+.gtr{flex-wrap:wrap;border-color:rgba(93,255,154,.35)}.gtr>div{flex:1;min-width:220px}.gtr p{margin:4px 0 0;font-size:14.5px;line-height:1.5;color:var(--tx2)}
