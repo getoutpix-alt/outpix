@@ -34,7 +34,7 @@ export default async function handler(req, res) {
   if (!hasRedis) return res.status(503).json({ error: 'Not available yet.' })
   if (req.method === 'GET') {
     res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate')
-    res.setHeader('Vercel-CDN-Cache-Control', 'max-age=20, stale-while-revalidate=60')
+    res.setHeader('Vercel-CDN-Cache-Control', 'max-age=10, stale-while-revalidate=20')
     const id = idOf(req.query.id); if (!id) return res.status(400).json({ error: 'Bad request.' })
     try {
       const p = parse((await redis([['GET', `opx:page:${id}`]]))[0])

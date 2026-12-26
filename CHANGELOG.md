@@ -7,6 +7,7 @@ What shipped on [outpix.xyz](https://www.outpix.xyz), newest first.
 - Holder perks in Video Studio: Gold, Liquid and Iris styles, videos up to 2 minutes and up to 15 AI scripts a day.
 - Burn tracker: total burned, share of supply and every transaction, read live from Robinhood Chain.
 - Token pages for holders: banner, story, links, contract and a Video Studio video.
+- Fixed: wallets made with email, Google or X sign-in can now sign, so linking a wallet for holder perks works.
 - Fixed: image logos no longer come out as pixel art unless Pixel is picked.
 - Video Studio: announcement, feature, milestone, countdown, roadmap and update videos with your own text, logo and pictures.
 - Nine video styles, six fonts, five text motions, any colour, and original music made in the browser.

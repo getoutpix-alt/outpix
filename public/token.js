@@ -6,7 +6,7 @@
   var id = (location.pathname.match(/\/t\/([a-z0-9]{4,16})/i) || [])[1] || (location.search.match(/[?&]id=([a-z0-9]{4,16})/i) || [])[1]
   var HEART = '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.6 1.2 5.2 3 1.6-1.8 3.1-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg>'
   var ago = function (t) { var m = Math.max(1, Math.round((Date.now() - t) / 6e4)); return m < 60 ? m + 'm ago' : m < 1440 ? Math.round(m / 60) + 'h ago' : Math.round(m / 1440) + 'd ago' }
-  var PG = null, MINE = false, PERK = {}, VP = null
+  var PG = null, MINE = false, PERK = {}, VP = null, FRESH = 0
   var DOM = function (u) { return u.replace(/^https:\/\//, '').replace(/\/$/, '') }
   function api(path, o) { return fetch(path, o).then(function (r) { return r.json().catch(function () { return {} }).then(function (d) { if (!r.ok) { var e = new Error(d.error || 'Something went wrong. Try again.'); e.code = d.code; throw e } return d }) }) }
   async function auth() { return { 'content-type': 'application/json', authorization: 'Bearer ' + await window.outpixAuth.getToken() } }
@@ -37,7 +37,7 @@
   // editing, for the creator
   async function owner() {
     var U = window.outpixAuth; if (!ITEM || !U || !U.authenticated) return
-    try { var h = await auth(), r = await Promise.all([api('/api/gallery?me=1', { headers: h }), api('/api/credits', { headers: h })]); if (r[0].cid !== ITEM.by) return; MINE = true; PERK = (r[1].holder && r[1].holder.perks) || {}; var b = document.getElementById('tedit'); if (b) b.hidden = false } catch (e) { console.error('owner', e.message) }
+    try { var h = await auth(), r = await Promise.all([api('/api/gallery?me=1', { headers: h }), api('/api/credits', { headers: h })]); if (r[0].cid !== ITEM.by) return; MINE = true; PERK = (r[1].holder && r[1].holder.perks) || {}; var b = document.getElementById('tedit'); if (b) b.hidden = false; if (!FRESH) { FRESH = 1; var f = await api('/api/page?id=' + ITEM.id + '&fresh=' + Date.now(), { cache: 'no-store' }); FRESH = 2; if ((f.page && f.page.t) !== (PG && PG.t)) { PG = f.page || null; extras() } } } catch (e) { console.error('owner', e.message) }
   }
   document.addEventListener('outpix:auth', owner)
   function vsVideo() { try { var v = JSON.parse(localStorage.getItem('opx_video_v1') || 'null'); if (!v || !v.scenes) return null; delete v.logo; v.scenes = v.scenes.filter(function (s) { return s.kind !== 'image' }); return v.scenes.length ? v : null } catch (e) { return null } }
@@ -82,7 +82,7 @@
       '</section>' +
       (more.length ? '<section class="tmore"><h3>More from ' + esc(it.byn || 'this creator') + '</h3><div class="tmg">' + more.slice(0, 6).map(function (m) { return '<a href="/t/' + esc(m.id) + '"><span>' + L.art(m) + '</span><b>$' + esc(m.ticker) + '</b></a>' }).join('') + '</div></section>' : '') +
       '<section class="tcta"><b>Launching a token?</b><span>Type one sentence and get the name, logo, copy, video and memes in minutes.</span><a class="btn btn-w btn-sm" href="create">Write your launch</a></section>'
-    var im = new Image(); im.onload = function () { IMG = im; mo() }; fetch('/api/page?id=' + it.id, { cache: 'no-cache' }).then(function (r) { return r.json() }).then(function (d) { PG = d.page || null; extras() }).catch(function (e) { console.error('page extras', e) }); owner(); im.src = it.img ? '/api/img?id=' + it.id : URL.createObjectURL(new Blob([L.svg(it.logo_paths, it.style, it.bg)], { type: 'image/svg+xml' }))
+    var im = new Image(); im.onload = function () { IMG = im; mo() }; fetch('/api/page?id=' + it.id, { cache: 'no-cache' }).then(function (r) { return r.json() }).then(function (d) { if (FRESH === 2) return; PG = d.page || null; extras() }).catch(function (e) { console.error('page extras', e) }); owner(); im.src = it.img ? '/api/img?id=' + it.id : URL.createObjectURL(new Blob([L.svg(it.logo_paths, it.style, it.bg)], { type: 'image/svg+xml' }))
   }
   function mo() { var cv = document.getElementById('tmcv'); if (!cv || !IMG) return; if (stop) stop(); stop = M.preview(cv, IMG, MS) }
   function dl(name, blob) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove() }, 1500) }
