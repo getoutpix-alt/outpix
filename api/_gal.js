@@ -26,7 +26,7 @@ export async function loadItems({ likes = true } = {}) {
   }
   items.forEach(it => { const p = profs[it.by]; if (p && p.n) it.byn = p.n })
   // launches that went live on pons are real tokens, everything else is a concept
-  if (items.length) { const lv = await redis(items.map(i => ['EXISTS', `opx:live:${i.id}`])); items.forEach((it, i) => { if (Number(lv[i])) it.live = 1 }) }
+  if (items.length) { const lv = await redis(items.map(i => ['EXISTS', `opx:live:${i.id}`])); items.forEach((it, i) => { if (Number(lv[i])) it.live = 1; it.status = it.live ? 'live token on pons' : 'concept, not a token' }) }
   if (likes && items.length) {
     const [lk] = await redis([['HMGET', 'opx:likes', ...items.map(i => i.id)]])
     items.forEach((it, i) => { it.likes = Number((lk || [])[i]) || 0 })
