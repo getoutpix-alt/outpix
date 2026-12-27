@@ -185,6 +185,9 @@ export default async function handler(req, res) {
     }
     if (b.action !== 'launch' || b.agree !== true) return res.status(400).json({ error: 'Confirm the launch first.' })
 
+    // the creator types the ticker as the last step, so a stray tap or an old open tab never launches a token
+    if (clean(b.confirm, 20).toUpperCase() !== f.body.symbol) return res.status(400).json({ error: `Nothing was launched. Reload the page and type ${f.body.symbol} to confirm.` })
+
     // one launch per saved result, and a retry of the same details never makes a second token
     const idem = crypto.createHash('sha256').update(JSON.stringify([user, id, b.mode, payout || '', f.body, outpix ? '' : crypto.createHash('sha256').update(key).digest('hex')])).digest('hex').slice(0, 48)
     const [lock, held] = await redis([['SET', `opx:ponslock:${id}`, idem, 'EX', 600, 'NX'], ['GET', `opx:ponslock:${id}`]])

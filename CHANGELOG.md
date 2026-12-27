@@ -4,6 +4,7 @@ What shipped on [outpix.xyz](https://www.outpix.xyz), newest first.
 
 ## 2026-12-27: AI voice and a new look
 
+- Launch on Pons now has a final check: you see the token, the pair and where the creator fees go, then type the ticker before anything goes live.
 - AI voice in Video Studio, picked in the community vote: six voices read one line per scene, and the music dips under them.
 - Scenes stretch to fit the spoken line, and AI scripts now come with narration you can edit.
 - Tap a voice in Video Studio to hear it before you pick it.

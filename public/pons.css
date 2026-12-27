@@ -38,3 +38,11 @@
 .pla input:checked{background:#fff}.pla input:checked::before{content:"";width:5px;height:10px;border:solid #000;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
 .plfee{margin:16px 0 0;padding-top:14px;border-top:1px solid var(--bd);font-size:14px;line-height:1.55;color:var(--tx2)}
 .plk p.plad{font-family:var(--mono);font-size:14px;color:var(--tx);overflow-wrap:anywhere}.plk p.plad:empty{display:none}
+.plz{margin-top:24px;padding:22px;border:1px solid rgba(255,201,163,.45);border-radius:18px;background:rgba(255,201,163,.05)}
+.plz[hidden],.plb .btn[hidden]{display:none}
+.plz>b{display:block;font-family:var(--disp);font-size:20px;font-weight:600}
+.plz p{font-size:15px;line-height:1.55;color:var(--tx2);margin:6px 0 16px;max-width:62ch}
+.plz dl{margin:0 0 18px}.plz dl div{display:flex;justify-content:space-between;gap:20px;padding:11px 0;border-top:1px solid var(--bd);font-size:15px;line-height:1.45}
+.plz dt{color:var(--tx2);flex:none}.plz dd{margin:0;text-align:right;min-width:0;overflow-wrap:anywhere}
+.plz input{width:100%;max-width:320px;height:50px;background:var(--s2);border:1px solid var(--bd2);border-radius:12px;color:var(--tx);font:600 17px var(--sans);padding:0 14px;outline:none}
+@media(max-width:600px){.plz{padding:18px}.plz input{max-width:none}}
