@@ -2,6 +2,11 @@
 
 What shipped on [outpix.xyz](https://www.outpix.xyz), newest first.
 
+## 2026-12-28: Wallet backup
+
+- Back up wallet: copy the private key or seed phrase of the wallet made for you at sign-in, and use it in any wallet app. Outpix never sees or saves it.
+- Docs explain how to claim creator fees on Pons.
+
 ## 2026-12-27: AI voice and a new look
 
 - Launch on Pons now has a final check: you see the token, the pair and where the creator fees go, then type the ticker before anything goes live.
